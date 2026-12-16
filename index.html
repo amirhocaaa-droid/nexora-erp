@@ -753,7 +753,117 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'undo.removed': ['تم الحذف', 'Deleted'],
     'undo.done': ['تم التراجع — استُعيد السجل', 'Undone — record restored'],
     'undo.none': ['لا يوجد ما يمكن التراجع عنه', 'Nothing to undo'],
-    'app.ver': ['الإصدار 2.5.1 — أوامر سريعة وتنبيهات', 'Version 2.5.1 — Quick commands & alerts'],
+    'nav.po': ['أوامر الشراء PO', 'Purchase orders (PO)'],
+    'po.title': ['أوامر الشراء والتخطيط الذكي', 'Purchase orders & smart planning'],
+    'po.sub': ['تحليل المخزون والمبيعات قبل إصدار أمر الشراء — القرار بيدك', 'Stock & sales analysis before issuing a PO — you decide'],
+    'po.plan': ['تخطيط أمر شراء', 'Plan a PO'],
+    'po.planTitle': ['تخطيط أمر شراء — تحليل المنتجات', 'PO planning — product analysis'],
+    'po.reports': ['تقارير المشتريات', 'PO reports'],
+    'po.kpiOpen': ['أوامر مفتوحة', 'Open POs'],
+    'po.kpiReorder': ['تحتاج إعادة طلب', 'Need reorder'],
+    'po.kpiReorderSub': ['مبني على معدل البيع والمخزون', 'Based on sales rate & stock'],
+    'po.kpiPrice': ['تغيّر سعر الشراء', 'Price changed'],
+    'po.kpiPriceSub': ['راجع الربحية قبل الشراء', 'Review margin first'],
+    'po.kpiReview': ['تحتاج مراجعة', 'Review required'],
+    'po.kpiReviewSub': ['بيانات ناقصة أو هامش سالب', 'Missing data or negative margin'],
+    'po.number': ['رقم أمر الشراء', 'PO number'],
+    'po.expected': ['التسليم المتوقع', 'Expected delivery'],
+    'po.items': ['البنود', 'Lines'],
+    'po.totalEx': ['الإجمالي قبل الضريبة', 'Total ex VAT'],
+    'po.totalInc': ['الإجمالي شامل الضريبة', 'Total inc VAT'],
+    'po.decision': ['القرار', 'Decision'],
+    'po.d.reorder': ['إعادة طلب', 'Reorder'],
+    'po.d.price': ['تغيّر السعر', 'Price changed'],
+    'po.d.review': ['مراجعة مطلوبة', 'Review required'],
+    'po.d.none': ['لا تشترِ الآن', 'Do not purchase'],
+    'po.d.new': ['منتج جديد', 'New product'],
+    'po.s.draft': ['مسودة', 'Draft'],
+    'po.s.pending': ['بانتظار الاعتماد', 'Pending approval'],
+    'po.s.approved': ['معتمد', 'Approved'],
+    'po.s.sent': ['مُرسل للمورد', 'Sent to supplier'],
+    'po.s.received': ['مُستلم', 'Received'],
+    'po.s.cancelled': ['ملغي', 'Cancelled'],
+    'po.suggestions': ['اقتراحات الشراء', 'Purchase suggestions'],
+    'po.newProducts': ['منتجات جديدة', 'New products'],
+    'po.addNew': ['إضافة منتج جديد', 'Add a new product'],
+    'po.showAll': ['عرض كل المنتجات', 'Show all products'],
+    'po.available': ['المتاح', 'Available'],
+    'po.daily': ['معدل/يوم', 'Rate/day'],
+    'po.openQty': ['في PO مفتوح', 'On open PO'],
+    'po.need': ['الاحتياج', 'Required'],
+    'po.qty': ['الكمية', 'Qty'],
+    'po.unitCost': ['سعر الوحدة', 'Unit cost'],
+    'po.unitCostEx': ['سعر الوحدة قبل الضريبة', 'Unit cost ex VAT'],
+    'po.marginPct': ['الهامش %', 'Margin %'],
+    'po.lead': ['مدة التوريد (يوم)', 'Lead time (days)'],
+    'po.cover': ['فترة التغطية (يوم)', 'Coverage (days)'],
+    'po.safety': ['مخزون الأمان (يوم)', 'Safety stock (days)'],
+    'po.days': ['يوم', 'days'],
+    'po.anySupplier': ['كل الموردين', 'All suppliers'],
+    'po.toReview': ['مراجعة نهائية', 'Final review'],
+    'po.reviewTitle': ['مراجعة أمر الشراء قبل الإصدار', 'Review PO before issuing'],
+    'po.issue': ['اعتماد وإصدار PO', 'Approve & issue PO'],
+    'po.issued': ['تم إصدار أمر الشراء', 'PO issued'],
+    'po.approveChk': ['راجعت الكميات والأسعار وأعتمد إصدار أمر الشراء', 'I reviewed quantities and prices and approve this PO'],
+    'po.mustApprove': ['يجب تأكيد الاعتماد أولاً', 'You must confirm approval first'],
+    'po.nothingSelected': ['لم تختر أي منتج', 'No products selected'],
+    'po.notesPh': ['ملاحظات للمورد — اختياري (مثال: التغليف، موعد الشحن)', 'Notes for the supplier — optional'],
+    'po.pickSupplier': ['اختر المورد أولاً', 'Choose a supplier first'],
+    'po.noSuggestions': ['لا توجد اقتراحات — كل المنتجات مغطاة', 'No suggestions — all products covered'],
+    'po.noNew': ['لم تُضف منتجات جديدة', 'No new products added'],
+    'po.linesSel': ['البنود المختارة', 'Selected lines'],
+    'po.existing': ['منتجات موجودة', 'Existing products'],
+    'po.new': ['جديد', 'New'],
+    'po.warnReview': ['بنود تحتاج مراجعة قبل الإرسال', 'Lines needing review before sending'],
+    'po.assumeHint': ['الكمية المقترحة = الاحتياج (معدل البيع × (مدة التوريد + التغطية)) + مخزون الأمان − المتاح − الكميات في أوامر شراء مفتوحة. لا كميات سالبة.', 'Suggested qty = demand (rate × (lead + coverage)) + safety − available − open POs. Never negative.'],
+    'po.dupFound': ['المنتج موجود مسبقاً', 'Product already exists'],
+    'po.dupInPo': ['المنتج مكرر داخل نفس الأمر', 'Duplicated inside this PO'],
+    'po.qtyPositive': ['الكمية يجب أن تكون أكبر من صفر', 'Quantity must be greater than zero'],
+    'po.modelHint': ['استخدم نفس الموديل الموجود في تقارير المنصات', 'Use the same model number as the marketplace reports'],
+    'po.sellPrice': ['سعر البيع المقترح', 'Proposed selling price'],
+    'po.viewTitle': ['أمر شراء', 'Purchase order'],
+    'po.createdBy': ['أنشأه', 'Created by'],
+    'po.approvedAt': ['تاريخ الاعتماد', 'Approved at'],
+    'po.receiveConfirm': ['سيُنشأ أمر استلام (فاتورة مشتريات) لأمر {n} ويزيد المخزون ويُنشئ القيد المحاسبي. متابعة؟', 'A purchase invoice will be created for {n}, stock increases and the entry is posted. Continue?'],
+    'po.received': ['تم الاستلام — زاد المخزون وأُنشئ القيد', 'Received — stock updated and entry posted'],
+    'po.alreadyReceived': ['هذا الأمر مُستلم مسبقاً', 'Already received'],
+    'po.fromPo': ['استلام أمر شراء', 'From PO'],
+    'po.noItems': ['لا توجد بنود في الأمر', 'No lines in this PO'],
+    'po.printTitle': ['أمر شراء', 'Purchase Order'],
+    'po.deliveryInfo': ['بيانات التسليم', 'Delivery'],
+    'po.signBuyer': ['المشتريات', 'Purchasing'],
+    'po.signManager': ['المدير', 'Manager'],
+    'po.signSupplier': ['المورد', 'Supplier'],
+    'po.vatRecoverable': ['قابلة للاسترداد', 'recoverable'],
+    'po.vatNotRecoverable': ['غير قابلة للاسترداد', 'not recoverable'],
+    'po.reason': ['السبب', 'Reason'],
+    'po.oldCost': ['آخر سعر', 'Old cost'],
+    'po.newCost': ['السعر الجديد', 'New cost'],
+    'po.changePct': ['التغير %', 'Change %'],
+    'po.sellPriceCol': ['سعر البيع', 'Selling price'],
+    'po.fees': ['رسوم المنصات', 'Platform fees'],
+    'po.profitPerUnit': ['ربح الوحدة', 'Profit/unit'],
+    'po.totalProfit': ['إجمالي الربح المتوقع', 'Expected total profit'],
+    'po.reportEmpty': ['لا توجد بيانات لهذا التقرير', 'No data for this report'],
+    'po.r.reorder': ['قائمة إعادة الطلب', 'Reorder list'],
+    'po.r.new': ['المنتجات الجديدة', 'New products list'],
+    'po.r.price': ['مقارنة الأسعار', 'Price comparison'],
+    'po.r.review': ['تحتاج مراجعة', 'Needs review'],
+    'po.r.profit': ['الربحية المتوقعة', 'Expected profitability'],
+    'po.r.allpo': ['كل أوامر الشراء', 'All purchase orders'],
+    'po.leadHint': ['عادةً ١٤ يوماً — اسأل المورد عن مدة التسليم الفعلية', 'Usually 14 days — ask the supplier for the real lead time'],
+    'po.vatRecHint': ['نعم إذا كانت شركتك مسجلة وتسترد ضريبة المدخلات. لا إذا كانت الضريبة تُحمَّل عليك كتكلفة', 'Yes if your company is VAT-registered and recovers input VAT. No if VAT is a real cost to you'],
+    'po.formulaNote': ['الكمية المقترحة = (معدل البيع × (مدة التوريد + فترة التغطية)) + مخزون الأمان − المتاح − الكميات في أوامر شراء لم تُستلم', 'Suggested qty = (daily sales x (lead + cover)) + safety - available - open PO qty'],
+    'po.setTitle': ['تخطيط المشتريات', 'Purchase planning'],
+    'po.setLead': ['مدة التوريد الافتراضية (يوم)', 'Default lead time (days)'],
+    'po.setCover': ['فترة التغطية (يوم)', 'Coverage period (days)'],
+    'po.setSafety': ['مخزون الأمان (يوم)', 'Safety stock (days)'],
+    'po.setHistory': ['فترة تحليل المبيعات (يوم)', 'Sales history window (days)'],
+    'po.setVatRec': ['ضريبة المدخلات قابلة للاسترداد', 'Input VAT is recoverable'],
+    'po.analyzedAll': ['تم تحليل', 'Analyzed'],
+    'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
+    'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
+    'app.ver': ['الإصدار 2.6 — تخطيط أوامر الشراء الذكي', 'Version 2.6 — Smart purchase-order planning'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -1641,6 +1751,7 @@ NX.icon = function (name) {
     return: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10H9"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     shield: '<path d="M12 2.5 20 6v6c0 5-3.4 8.2-8 9.5-4.6-1.3-8-4.5-8-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+    po: '<path d="M9 4h6a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 2-2Z"/><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 12h6M9 16h4"/>',
     backup: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
     layers: '<path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>'
   };
@@ -2450,7 +2561,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.5.1';
+NX.APP_VERSION = '2.6';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -2494,7 +2605,8 @@ NX.DB = (function () {
     'priceHistory', 'movements', 'platforms', 'pricingRules', 'templates', 'orders', 'orderItems',
     'returns', 'agentSupports', 'expenses', 'importLogs', 'templateRuns', 'auditLogs',
     'carriers', 'carrierContracts',
-    'accounts', 'journals', 'entries', 'entryLines'];
+    'accounts', 'journals', 'entries', 'entryLines',
+    'purchaseOrders', 'purchaseOrderItems'];
 
   function emptyState() {
     const s = { meta: defaultMeta() };
@@ -2506,7 +2618,9 @@ NX.DB = (function () {
       version: NX.APP_VERSION, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
       lang: 'ar', theme: 'light', currency: 'SAR',
       company: { name: 'شركتي للتجارة الإلكترونية', nameEn: 'My E-Commerce Co.', taxNumber: '300000000000003', address: 'الرياض، المملكة العربية السعودية', phone: '+966 55 000 0000', email: 'info@example.com' },
-      vatRate: 15, lowStock: 5, demo: false, lastBackup: null, lastUser: null
+      vatRate: 15, lowStock: 5, demo: false, lastBackup: null, lastUser: null,
+      /* تخطيط المشتريات */
+      poLeadDays: 14, poCoverDays: 30, poSafetyDays: 7, poHistoryDays: 90, vatRecoverable: true
     };
   }
 
@@ -4121,6 +4235,284 @@ NX.acc = (function () {
 })();
 
 
+/* ==== 19_po.js ==== */
+/* ============================================================
+   19. PURCHASE PLANNING ENGINE (PO)
+   ------------------------------------------------------------
+   يحلّل كل منتج قبل إصدار أمر الشراء:
+   المخزون · المتاح · المحجوز · المبيعات · معدل البيع ·
+   الكميات في أوامر شراء مفتوحة · مدة التوريد · مخزون الأمان
+   ثم يصنّف القرار ويحسب الكمية المقترحة والربحية المتوقعة.
+   كل قرار له "سبب" مكتوب — لا تخمين.
+   ============================================================ */
+NX.po = (function () {
+  const S = () => NX.state;
+  const FINAL = s => s !== 'cancelled' && s !== 'returned' && s !== 'refunded';
+  const OPEN_PO = { draft: 1, pending: 1, approved: 1, sent: 1 };
+
+  function shift(iso, n) {
+    const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  /* ---------- إعدادات التخطيط (قابلة للتعديل من الإعدادات) ---------- */
+  function settings() {
+    const m = S().meta || {};
+    return {
+      leadDays: NX.numOr(m.poLeadDays, 14),
+      coverDays: NX.numOr(m.poCoverDays, 30),
+      safetyDays: NX.numOr(m.poSafetyDays, 7),
+      historyDays: NX.numOr(m.poHistoryDays, 90),
+      vatRate: NX.numOr(m.vatRate, 15),
+      vatRecoverable: m.vatRecoverable !== false,
+      reorderFactor: NX.numOr(m.poReorderFactor, 1)
+    };
+  }
+
+  /* ---------- المبيعات الفعلية خلال فترة ---------- */
+  function salesUnits(productId, days) {
+    const st = S();
+    const since = shift(NX.today(), -(days || settings().historyDays));
+    const ords = {};
+    st.orders.forEach(o => { ords[o.id] = o; });
+    let units = 0, orderCount = 0;
+    st.orderItems.forEach(it => {
+      if (it.productId !== productId) return;
+      const o = ords[it.orderId];
+      if (!o || !FINAL(o.status)) return;
+      if (String(o.saleDate || o.date || '') < since) return;
+      units += NX.numOr(it.qty, 0);
+      orderCount++;
+    });
+    return { units: NX.round(units, 3), orderCount };
+  }
+
+  /* ---------- كميات في أوامر شراء مفتوحة (لم تُستلم) ---------- */
+  function openQty(productId) {
+    const st = S();
+    const set = {};
+    st.purchaseOrders.forEach(p => { if (OPEN_PO[p.status]) set[p.id] = 1; });
+    return NX.round(NX.sum(st.purchaseOrderItems.filter(i => i.productId === productId && set[i.poId]), i => NX.numOr(i.qty, 0)), 3);
+  }
+
+  /* ---------- مخزون محجوز لطلبات لم تُشحن بعد ---------- */
+  function reservedQty(productId) {
+    const st = S();
+    const ords = {};
+    st.orders.forEach(o => { ords[o.id] = o; });
+    return NX.round(NX.sum(st.orderItems.filter(it => {
+      if (it.productId !== productId) return false;
+      const o = ords[it.orderId];
+      return o && FINAL(o.status) && o.delivery === 'pending';
+    }), i => NX.numOr(i.qty, 0)), 3);
+  }
+
+  /* ---------- تغيّر سعر الشراء ---------- */
+  function lastPriceChange(product) {
+    const h = S().priceHistory.filter(x => x.productId === product.id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!h.length) return null;
+    const last = h[h.length - 1];
+    const delta = NX.round(NX.numOr(last.newCost, 0) - NX.numOr(last.oldCost, 0), 2);
+    if (Math.abs(delta) < 0.01) return null;
+    return { oldCost: NX.numOr(last.oldCost, 0), newCost: NX.numOr(last.newCost, 0), delta, date: last.date, pct: NX.numOr(last.oldCost, 0) ? NX.round(delta / NX.numOr(last.oldCost, 1) * 100, 1) : 0 };
+  }
+
+  /* ---------- محرك الربحية: يعتمد محرك التسعير المعتمد في النظام ---------- */
+  function activePlatforms() { return S().platforms.filter(p => p.active !== false); }
+
+  function computeBasis(unitCostExVat, vatRate) {
+    const cfg = settings();
+    const cost = NX.numOr(unitCostExVat, 0);
+    const vat = NX.round(cost * NX.numOr(vatRate, 0) / 100, 2);
+    /* إذا كانت ضريبة المدخلات غير قابلة للاسترداد تُحمَّل على التكلفة الفعلية */
+    const basis = cfg.vatRecoverable ? cost : NX.round(cost + vat, 2);
+    return { cost, vat, basis, recoverable: cfg.vatRecoverable };
+  }
+
+  /* يحسب على كل منصة ثم يعطي المتوسط — نفس قواعد الربح في النظام */
+  function profit(unitCostExVat, vatRate, qty, product, opts) {
+    const cfg = settings();
+    const o = opts || {};
+    const b = computeBasis(unitCostExVat, vatRate);
+    const plats = activePlatforms();
+    const list = plats.length ? plats : [{}];
+    const margin = product ? NX.numOr(product.targetMargin, 20) : NX.numOr(o.margin, 20);
+    const minPrice = product ? NX.numOr(product.minPrice, 0) : 0;
+    const runs = list.map(pf => {
+      const r = NX.Pricing.compute({
+        costExVat: b.basis,
+        vatRate: 0,
+        outVatRate: NX.numOr(pf.outVatRate, cfg.vatRate),
+        platform: pf,
+        profitMode: 'pctPrice',
+        profitValue: margin,
+        price: (o.sellPrice !== undefined && o.sellPrice !== null && o.sellPrice !== '') ? NX.numOr(o.sellPrice, 0) : null,
+        minPrice: minPrice
+      });
+      return r;
+    });
+    const avg = f => NX.round(NX.sum(runs, f) / runs.length, 2);
+    const price = avg(r => NX.numOr(r.price, 0));
+    const netProfit = avg(r => NX.numOr(r.netProfit, 0));
+    const marginPct = price > 0 ? NX.round(netProfit / price * 100, 2) : 0;
+    const fees = avg(r => NX.numOr(r.feesNet, 0));
+    const q = NX.numOr(qty, 0);
+    return {
+      unitCostExVat: b.cost, vatPerUnit: b.vat, unitCostIncVat: NX.round(b.cost + b.vat, 2),
+      landedPerUnit: b.basis, sellPrice: price, fees: fees, platforms: plats.length,
+      profitPerUnit: netProfit, marginPct: marginPct, qty: q,
+      totalProfit: NX.round(netProfit * q, 2),
+      totalCostExVat: NX.round(b.cost * q, 2),
+      totalCostIncVat: NX.round((b.cost + b.vat) * q, 2),
+      vatRecoverable: cfg.vatRecoverable,
+      isLoss: netProfit < 0,
+      assumptions: {
+        vatRecoverable: cfg.vatRecoverable, platforms: plats.length,
+        sellSource: (o.sellPrice ? 'manual' : 'solved'), marginTarget: margin
+      }
+    };
+  }
+
+  /* ---------- سعر البيع المعتمد للمقارنة ---------- */
+  function sellPriceOf(product) {
+    if (!product) return { price: 0, source: 'none' };
+    const pp = product.platformPrices || {};
+    const vals = Object.keys(pp).map(k => NX.numOr(pp[k], 0)).filter(v => v > 0);
+    if (vals.length) return { price: NX.round(NX.sum(vals) / vals.length, 2), source: 'platforms' };
+    const p = profit(product.lastCostExVat, product.vatRate !== undefined ? product.vatRate : settings().vatRate, 1, product);
+    if (p.sellPrice > 0) return { price: p.sellPrice, source: 'solved' };
+    return { price: 0, source: 'none' };
+  }
+
+  /* ---------- متوسط رسوم المنصات على سعر بيع (للعرض) ---------- */
+  function avgFees(sell) {
+    const plats = activePlatforms();
+    if (!plats.length) return { fees: 0, count: 0, note: 'NO_PLATFORMS' };
+    const runs = plats.map(pf => NX.Pricing.compute({ costExVat: 0, vatRate: 0, platform: pf, price: NX.numOr(sell, 0), profitMode: 'pctPrice', profitValue: 0 }));
+    return { fees: NX.round(NX.sum(runs, r => NX.numOr(r.feesNet, 0)) / runs.length, 2), count: plats.length };
+  }
+
+  /* ---------- التحليل الكامل لمنتج موجود ---------- */
+  function analyze(product, ctx) {
+    const c = ctx || {};
+    const cfg = settings();
+    const lead = NX.numOr(c.leadDays !== undefined ? c.leadDays : (product.leadTimeDays || cfg.leadDays), cfg.leadDays);
+    const cover = NX.numOr(c.coverDays !== undefined ? c.coverDays : cfg.coverDays, cfg.coverDays);
+    const safetyDays = NX.numOr(c.safetyDays !== undefined ? c.safetyDays : cfg.safetyDays, cfg.safetyDays);
+    const hist = NX.numOr(cfg.historyDays, 90);
+
+    const stock = NX.round(NX.A.stock(product.id), 3);
+    const reserved = reservedQty(product.id);
+    const available = NX.round(stock - reserved, 3);
+    const s = salesUnits(product.id, hist);
+    const daily = NX.round(s.units / Math.max(1, hist), 3);
+    const monthly = NX.round(daily * 30, 2);
+    const open = openQty(product.id);
+    const need = NX.round(daily * (lead + cover), 2);
+    const safety = NX.round(daily * safetyDays, 2);
+    const raw = need + safety - available - open;
+    const suggested = Math.max(0, Math.ceil(raw));
+
+    const reasons = [];
+    let decision = 'none';
+
+    /* نقص بيانات حقيقي → مراجعة (لا تخمين) */
+    const missing = [];
+    if (!String(product.model || '').trim() && !String(product.barcode || '').trim()) missing.push('لا يوجد موديل ولا باركود للتحقق من هوية المنتج');
+    if (NX.numOr(product.lastCostExVat, 0) <= 0) missing.push('لا توجد تكلفة شراء مسجّلة');
+    if (!product.supplierId && !c.supplierId) missing.push('المنتج غير مرتبط بمورد');
+
+    const change = lastPriceChange(product);
+    const p = profit(product.lastCostExVat, product.vatRate !== undefined ? product.vatRate : cfg.vatRate, suggested || 1, product);
+    const days = daily > 0 ? Math.round(available / daily) : null;
+
+    if (missing.length) {
+      decision = 'review';
+      missing.forEach(m => reasons.push(m));
+      if (suggested > 0) reasons.push('الكمية المقترحة ' + suggested + ' — تحتاج تأكيد البيانات أولاً');
+    } else if (p.sellPrice > 0 && (p.isLoss || p.marginPct < 0)) {
+      decision = 'review';
+      reasons.push('الهامش المتوقع سالب (' + p.marginPct + '%) بسعر بيع ' + p.sellPrice);
+    } else if (change && suggested > 0) {
+      decision = 'price';
+      reasons.push('تغيّر سعر الشراء ' + (change.delta > 0 ? 'بالزيادة' : 'بالنخفاض') + ' ' + Math.abs(change.delta) + ' (' + change.pct + '%) بتاريخ ' + NX.date(change.date));
+      if (p.marginPct < 10) reasons.push('الهامش بعد التغيّر ' + p.marginPct + '% — راجع السعر قبل الشراء');
+    } else if (suggested > 0) {
+      decision = 'reorder';
+      reasons.push('معدل بيع ' + daily + '/يوم · المتاح ' + available + ' · مفتوح في PO ' + open + ' → يحتاج ' + suggested);
+      if (days !== null && days <= lead) reasons.push('المخزون يكفي ' + days + ' يوم فقط مقابل مدة توريد ' + lead + ' يوم');
+    } else {
+      decision = 'none';
+      reasons.push('المتاح ' + available + ' + المفتوح ' + open + ' يكفي لفترة التغطية (' + (lead + cover) + ' يوم)');
+    }
+
+    return {
+      product, decision, reasons,
+      stock, reserved, available, openQty: open,
+      unitsSold: s.units, orderCount: s.orderCount, historyDays: hist,
+      daily: daily, monthly,
+      lead, cover, safetyDays,
+      need, safety, raw: NX.round(raw, 2), suggested,
+      lastCost: NX.round(NX.numOr(product.lastCostExVat, 0), 2),
+      priceChange: change,
+      profitability: p,
+      daysOfStock: days,
+      assumptions: {
+        historyDays: hist, lead, cover, safetyDays,
+        vatRecoverable: cfg.vatRecoverable, vatRate: cfg.vatRate,
+        formula: 'الاحتياج (معدل البيع × (مدة التوريد + التغطية)) + مخزون الأمان − المتاح − المفتوح'
+      }
+    };
+  }
+
+  /* ---------- كل المرشحين ---------- */
+  function candidates(supplierId, opts) {
+    const o = opts || {};
+    const cfg = settings();
+    return S().products
+      .filter(p => p.status !== 'inactive')
+      .filter(p => !supplierId || p.supplierId === supplierId || o.includeAll)
+      .map(p => analyze(p, { leadDays: o.leadDays, coverDays: o.coverDays, safetyDays: o.safetyDays, supplierId }))
+      .sort((a, b) => {
+        const rank = { reorder: 0, price: 1, review: 2, none: 3 };
+        const d = (rank[a.decision] || 0) - (rank[b.decision] || 0);
+        return d !== 0 ? d : (b.suggested * b.lastCost) - (a.suggested * a.lastCost);
+      });
+  }
+
+  /* ---------- منع التكرار ---------- */
+  function findDuplicate(model, barcode, sku, exceptId) {
+    const m = String(model || '').trim().toLowerCase();
+    const b = String(barcode || '').trim();
+    const k = String(sku || '').trim().toLowerCase();
+    return S().products.find(p => {
+      if (exceptId && p.id === exceptId) return false;
+      if (m && String(p.model || '').trim().toLowerCase() === m) return true;
+      if (b && String(p.barcode || '').trim() === b) return true;
+      if (k && String(p.sku || '').trim().toLowerCase() === k) return true;
+      return false;
+    }) || null;
+  }
+
+  /* ---------- أرقام أوامر الشراء ---------- */
+  function nextNumber() {
+    const y = new Date().getFullYear();
+    const pre = 'PO-' + y + '-';
+    const nums = S().purchaseOrders.map(p => String(p.number || '')).filter(n => n.indexOf(pre) === 0)
+      .map(n => Number(n.slice(pre.length)) || 0);
+    const next = (nums.length ? Math.max.apply(null, nums) : 0) + 1;
+    return pre + String(next).padStart(4, '0');
+  }
+
+  return {
+    settings, salesUnits, openQty, reservedQty, lastPriceChange, avgFees,
+    sellPriceOf, profit, analyze, candidates, findDuplicate, nextNumber,
+    OPEN_PO, shift
+  };
+})();
+
+
 /* ==== 20_ui.js ==== */
 /* ============================================================
    8. UI CORE — router, shell, tables, forms, modals, toasts
@@ -4131,11 +4523,11 @@ NX.page = function (name, cfg) { NX.pages[name] = cfg; };
 /* ---------- permissions ---------- */
 NX.PERMS = {
   admin: { all: true, routes: [], manage: [], export: true, settings: true },
-  purchasing: { routes: ['dashboard', 'suppliers', 'purchases', 'products', 'inventory', 'carriers', 'templates', 'accounting', 'reports', 'analytics'], manage: ['suppliers', 'purchases', 'products', 'inventory', 'carriers'], export: true },
+  purchasing: { routes: ['dashboard', 'suppliers', 'purchases', 'po', 'products', 'inventory', 'carriers', 'templates', 'accounting', 'reports', 'analytics'], manage: ['suppliers', 'purchases', 'po', 'products', 'inventory', 'carriers'], export: true },
   pricing: { routes: ['dashboard', 'products', 'purchases', 'pricing', 'platforms', 'templates', 'reports'], manage: ['pricing', 'platforms', 'templates'], export: true },
   sales: { routes: ['dashboard', 'sales', 'analytics', 'products', 'carriers', 'templates', 'reports'], manage: ['sales', 'templates'], export: true },
-  accountant: { routes: ['dashboard', 'purchases', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers'], manage: ['sales', 'accounting', 'reports', 'carriers'], export: true, settings: true },
-  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'pricing', 'platforms', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
+  accountant: { routes: ['dashboard', 'purchases', 'po', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers'], manage: ['sales', 'accounting', 'reports', 'carriers'], export: true, settings: true },
+  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'po', 'pricing', 'platforms', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
 };
 NX.perm = function () { return NX.PERMS[NX.session ? NX.session.role : 'viewer'] || NX.PERMS.viewer; };
 NX.canRoute = function (route) { const p = NX.perm(); return !!(p.all || p.routes.indexOf(route) >= 0); };
@@ -4268,7 +4660,7 @@ NX.fieldHtml = function (f, value) {
         return '<option value="' + NX.esc(ov) + '"' + (String(ov) === String(v) ? ' selected' : '') + '>' + NX.esc(ol) + '</option>';
       }).join('') + '</select>';
   } else if (f.type === 'textarea') {
-    input = '<textarea class="inp" id="' + id + '" data-k="' + f.key + '" rows="' + (f.rows || 3) + '"' + (f.disabled ? ' disabled' : '') + '>' + NX.esc(v) + '</textarea>';
+    input = '<textarea class="inp" id="' + id + '" data-k="' + f.key + '" rows="' + (f.rows || 3) + '"' + (f.disabled ? ' disabled' : '') + (f.placeholder ? ' placeholder="' + NX.esc(f.placeholder) + '"' : '') + '>' + NX.esc(v) + '</textarea>';
   } else if (f.type === 'checkbox') {
     return '<div class="' + cls + '"><label class="switch"><input type="checkbox" id="' + id + '" data-k="' + f.key + '"' + (v ? ' checked' : '') + '><i></i><span>' + NX.esc(f.label) + '</span></label>' +
       (f.hint ? '<div class="hint">' + NX.esc(f.hint) + '</div>' : '') + '</div>';
@@ -4583,6 +4975,7 @@ NX.NAV = [
     group: 'nav.ops', items: [
       { route: 'suppliers', icon: 'suppliers', label: 'nav.suppliers' },
       { route: 'purchases', icon: 'cart', label: 'nav.purchases' },
+      { route: 'po', icon: 'po', label: 'nav.po' },
       { route: 'products', icon: 'box', label: 'nav.products' },
       { route: 'inventory', icon: 'layers', label: 'nav.inventory' },
       { route: 'carriers', icon: 'truck', label: 'nav.carriers' }
@@ -8281,7 +8674,7 @@ NX.page('settings', {
 
     view.innerHTML = NX.header(NX.t('set.title'), NX.t('set.sub')) +
       '<div class="card"><div class="tabs">' +
-      [['general', NX.t('set.general')], ['backup', NX.t('set.backup')], ['data', NX.t('set.dataManagement')]]
+      [['general', NX.t('set.general')], ['po', NX.t('po.setTitle')], ['backup', NX.t('set.backup')], ['data', NX.t('set.dataManagement')]]
         .map(t => '<button data-set-tab="' + t[0] + '" class="' + (tab === t[0] ? 'active' : '') + '">' + t[1] + '</button>').join('') +
       '</div><div class="card-b" id="setBody"></div></div>';
 
@@ -8318,6 +8711,29 @@ NX.page('settings', {
         NX.DB.log('settings', 'meta', '', 'general settings updated');
         NX.setTheme(v.theme, false);
         NX.setLang(v.lang, false);
+        NX.toast(NX.t('set.savedOk'), 'ok');
+        NX.render();
+      };
+    }
+
+    if (tab === 'po') {
+      body.innerHTML = '<div class="form-grid">' +
+        NX.fieldHtml({ key: 'poLeadDays', label: NX.t('po.setLead'), type: 'number', step: '1', min: 0, hint: NX.t('po.leadHint') }, m.poLeadDays || 14) +
+        NX.fieldHtml({ key: 'poCoverDays', label: NX.t('po.setCover'), type: 'number', step: '1', min: 1 }, m.poCoverDays || 30) +
+        NX.fieldHtml({ key: 'poSafetyDays', label: NX.t('po.setSafety'), type: 'number', step: '1', min: 0 }, m.poSafetyDays || 7) +
+        NX.fieldHtml({ key: 'poHistoryDays', label: NX.t('po.setHistory'), type: 'number', step: '1', min: 7 }, m.poHistoryDays || 90) +
+        NX.fieldHtml({ key: 'vatRecoverable', label: NX.t('po.setVatRec'), type: 'checkbox', hint: NX.t('po.vatRecHint') }, m.vatRecoverable !== false) +
+        '</div><div class="btn-row mt16"><button class="btn primary" id="savePo">' + NX.icon('check') + NX.t('a.save') + '</button></div>' +
+        '<div class="hint mt12">' + NX.esc(NX.t('po.formulaNote')) + '</div>';
+      body.querySelector('#savePo').onclick = () => {
+        const v = NX.readForm(body, [{ key: 'poLeadDays', type: 'number' }, { key: 'poCoverDays', type: 'number' }, { key: 'poSafetyDays', type: 'number' }, { key: 'poHistoryDays', type: 'number' }, { key: 'vatRecoverable', type: 'checkbox' }]);
+        st.meta.poLeadDays = NX.numOr(v.poLeadDays, 14);
+        st.meta.poCoverDays = Math.max(1, NX.numOr(v.poCoverDays, 30));
+        st.meta.poSafetyDays = NX.numOr(v.poSafetyDays, 7);
+        st.meta.poHistoryDays = Math.max(7, NX.numOr(v.poHistoryDays, 90));
+        st.meta.vatRecoverable = !!v.vatRecoverable;
+        NX.DB.save();
+        NX.DB.log('settings', 'meta', '', 'PO planning settings updated');
         NX.toast(NX.t('set.savedOk'), 'ok');
         NX.render();
       };
@@ -9741,6 +10157,735 @@ NX.page('accounting', {
     return r;
   };
 
+})();
+
+
+/* ==== 33_po_page.js ==== */
+/* ============================================================
+   25. PURCHASE ORDERS (PO) — شاشات التخطيط والاعتماد
+   ============================================================ */
+(function () {
+
+  const money = v => NX.money(v);
+  const num = (v, d) => NX.num(v, d === undefined ? 2 : d);
+  const DEC = {
+    reorder: ['b-pos', 'po.d.reorder'],
+    price: ['b-warn', 'po.d.price'],
+    review: ['b-info', 'po.d.review'],
+    none: ['b-mute', 'po.d.none'],
+    new: ['b-info', 'po.d.new']
+  };
+  function decBadge(d) {
+    const c = DEC[d] || DEC.none;
+    return '<span class="badge ' + c[0] + '">' + NX.t(c[1]) + '</span>';
+  }
+  const statusBadge = s => {
+    const map = {
+      draft: 'b-mute', pending: 'b-warn', approved: 'b-info', sent: 'b-info', received: 'b-pos', cancelled: 'b-neg'
+    };
+    return '<span class="badge ' + (map[s] || 'b-mute') + '">' + NX.t('po.s.' + s) + '</span>';
+  };
+
+  /* ============================================================
+     الصفحة الرئيسية
+     ============================================================ */
+  NX.page('po', {
+    perm: 'po',
+    navLabel: 'nav.po',
+    sub: () => NX.t('po.sub'),
+    render(view, params) {
+      const st = NX.state;
+      const manage = NX.canManage('po');
+      const pos = st.purchaseOrders.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.number).localeCompare(String(a.number)));
+      const openList = pos.filter(p => p.status !== 'received' && p.status !== 'cancelled');
+      const al = (() => { try { return NX.po.candidates('', {}); } catch (e) { return []; } })();
+      const reorder = al.filter(x => x.decision === 'reorder').length;
+      const priceCh = al.filter(x => x.decision === 'price').length;
+      const reviewN = al.filter(x => x.decision === 'review').length;
+
+      view.innerHTML = NX.header(NX.t('po.title'), NX.t('po.sub'),
+        (manage ? '<button class="btn" id="poReports">' + NX.icon('chart') + NX.t('po.reports') + '</button>' +
+          '<button class="btn primary" id="poNew">' + NX.icon('calc') + NX.t('po.plan') + '</button>' : '')) +
+        '<div class="grid g-4 mb16">' +
+        '<div class="card card-b kpi"><div class="k-lbl">' + NX.t('po.kpiOpen') + '</div><div class="k-val">' + num(openList.length, 0) + '</div><div class="mini">' + money(NX.sum(openList, p => NX.numOr(p.totalIncVat, 0))) + '</div></div>' +
+        '<div class="card card-b kpi"><div class="k-lbl">' + NX.t('po.kpiReorder') + '</div><div class="k-val text-pos">' + num(reorder, 0) + '</div><div class="mini">' + NX.t('po.kpiReorderSub') + '</div></div>' +
+        '<div class="card card-b kpi"><div class="k-lbl">' + NX.t('po.kpiPrice') + '</div><div class="k-val" style="color:#b45309">' + num(priceCh, 0) + '</div><div class="mini">' + NX.t('po.kpiPriceSub') + '</div></div>' +
+        '<div class="card card-b kpi"><div class="k-lbl">' + NX.t('po.kpiReview') + '</div><div class="k-val">' + num(reviewN, 0) + '</div><div class="mini">' + NX.t('po.kpiReviewSub') + '</div></div>' +
+        '</div>' +
+        '<div id="poTable"></div>';
+
+      const rows = pos.map(p => ({
+        id: p.id, number: p.number, supplier: NX.opt.supplierName(p.supplierId),
+        date: p.date, expectedDate: p.expectedDate || '', status: p.status,
+        items: NX.sum(st.purchaseOrderItems.filter(i => i.poId === p.id), i => 1),
+        total: NX.numOr(p.totalIncVat, 0), createdBy: p.createdBy || ''
+      }));
+
+      const table = NX.table({
+        columns: [
+          { key: 'number', label: NX.t('po.number'), render: r => '<b class="mono">' + NX.esc(r.number) + '</b>' },
+          { key: 'supplier', label: NX.t('w.supplier') },
+          { key: 'date', label: NX.t('w.date'), render: r => NX.date(r.date) },
+          { key: 'expectedDate', label: NX.t('po.expected'), render: r => r.expectedDate ? NX.date(r.expectedDate) : '—' },
+          { key: 'items', label: NX.t('po.items'), num: true, dec: 0 },
+          { key: 'total', label: NX.t('po.totalInc'), money: true },
+          { key: 'status', label: NX.t('w.status'), render: r => statusBadge(r.status) }
+        ],
+        rows,
+        filters: [{ key: 'status', label: NX.t('w.status'), options: ['draft', 'approved', 'sent', 'received', 'cancelled'].map(s => ({ value: s, label: NX.t('po.s.' + s) })) }],
+        exportName: 'purchase-orders', sheetName: 'PO',
+        searchKeys: ['number', 'supplier', 'createdBy'],
+        rowClick: r => poView(r.id),
+        actions: r => '<button class="btn xs" data-po-view="' + r.id + '">' + NX.icon('eye') + '</button>'
+      });
+      view.querySelector('#poTable').appendChild(table);
+
+      view.addEventListener('click', async e => {
+        if (e.target.closest('#poNew')) { planner(); return; }
+        if (e.target.closest('#poReports')) { reports(); return; }
+        const v = e.target.closest('[data-po-view]');
+        if (v) { poView(v.getAttribute('data-po-view')); return; }
+      });
+
+      if (params && params.open) setTimeout(() => poView(params.open), 80);
+    }
+  });
+
+  /* ============================================================
+     خطوة 1 — التخطيط (تحليل + اختيار الكميات)
+     ============================================================ */
+  function planner() {
+    const cfg = NX.po.settings();
+    const plan = {
+      supplierId: '', date: NX.today(), expectedDate: NX.po.shift(NX.today(), cfg.leadDays),
+      leadDays: cfg.leadDays, coverDays: cfg.coverDays, safetyDays: cfg.safetyDays,
+      showAll: false, q: '', lines: {}, newLines: []
+    };
+    let analysis = [];
+
+    const api = NX.modal({
+      title: NX.t('po.planTitle'), size: 'wide',
+      body:
+        '<div id="planHead"></div>' +
+        '<div class="alert a-info mb12" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('po.assumeHint') + '</div></div>' +
+        '<div class="flex aic jcb mb8" style="gap:8px;flex-wrap:wrap">' +
+        '<b>' + NX.t('po.suggestions') + ' <span class="mini" id="planCount"></span></b>' +
+        '<div class="flex gap8">' +
+        '<label class="mini" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="planAll"> ' + NX.t('po.showAll') + '</label>' +
+        '<input class="inp" id="planQ" placeholder="' + NX.esc(NX.t('a.search')) + '" style="max-width:200px">' +
+        '</div></div>' +
+        '<div id="planTable"></div>' +
+        '<div class="divider"></div>' +
+        '<div class="flex aic jcb mb8"><b>' + NX.t('po.newProducts') + ' <span class="mini" id="newCount"></span></b>' +
+        '<button class="btn sm" id="addNew">' + NX.icon('plus') + NX.t('po.addNew') + '</button></div>' +
+        '<div id="newTable"></div>' +
+        '<div id="planTotals" class="mt12"></div>',
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        { label: NX.t('po.toReview'), cls: 'primary', onClick: a => review(a) }
+      ]
+    });
+
+    api.body.querySelector('#planHead').innerHTML = '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
+      NX.fieldHtml({ key: 'poSupplier', label: NX.t('w.supplier') + ' *', type: 'select', options: [{ value: '', label: NX.t('po.anySupplier') }].concat(NX.opt.suppliers(true)), placeholder: false }, '') +
+      NX.fieldHtml({ key: 'poDate', label: NX.t('w.date'), type: 'date' }, plan.date) +
+      NX.fieldHtml({ key: 'poExpected', label: NX.t('po.expected'), type: 'date' }, plan.expectedDate) +
+      NX.fieldHtml({ key: 'poLead', label: NX.t('po.lead'), type: 'number', step: '1' }, plan.leadDays) +
+      NX.fieldHtml({ key: 'poCover', label: NX.t('po.cover'), type: 'number', step: '1' }, plan.coverDays) +
+      NX.fieldHtml({ key: 'poSafety', label: NX.t('po.safety'), type: 'number', step: '1' }, plan.safetyDays) +
+      '</div>';
+
+    function readHead() {
+      const b = api.body;
+      plan.supplierId = b.querySelector('[data-k="poSupplier"]').value;
+      plan.date = b.querySelector('[data-k="poDate"]').value || NX.today();
+      plan.expectedDate = b.querySelector('[data-k="poExpected"]').value || NX.po.shift(plan.date, plan.leadDays);
+      plan.leadDays = NX.numOr(b.querySelector('[data-k="poLead"]').value, cfg.leadDays);
+      plan.coverDays = NX.numOr(b.querySelector('[data-k="poCover"]').value, cfg.coverDays);
+      plan.safetyDays = NX.numOr(b.querySelector('[data-k="poSafety"]').value, cfg.safetyDays);
+    }
+
+    function recompute() {
+      readHead();
+      analysis = NX.po.candidates(plan.supplierId, {
+        includeAll: true, leadDays: plan.leadDays, coverDays: plan.coverDays, safetyDays: plan.safetyDays
+      });
+      analysis.forEach(a => {
+        const cur = plan.lines[a.product.id];
+        if (cur) { cur.analysis = a; return; }
+        if (a.suggested > 0) {
+          plan.lines[a.product.id] = {
+            productId: a.product.id, name: a.product.name, model: a.product.model || '',
+            qty: a.suggested, cost: a.lastCost, vatRate: a.product.vatRate !== undefined ? a.product.vatRate : cfg.vatRate,
+            decision: a.decision, analysis: a, checked: a.decision !== 'review' ? true : false
+          };
+        }
+      });
+      drawTable();
+      drawTotals();
+    }
+
+    function drawTable() {
+      const wrap = api.body.querySelector('#planTable');
+      const q = plan.q.toLowerCase();
+      let list = analysis.filter(a => plan.showAll || a.suggested > 0 || a.decision === 'price' || a.decision === 'review');
+      if (q) list = list.filter(a => (a.product.name + ' ' + (a.product.model || '') + ' ' + (a.product.barcode || '') + ' ' + (a.product.sku || '')).toLowerCase().indexOf(q) >= 0);
+      list = list.slice(0, 120);
+      api.body.querySelector('#planCount').textContent = '(' + list.length + ')';
+      if (!list.length) {
+        wrap.innerHTML = '<div class="empty">' + NX.icon('cart') + '<div>' + NX.esc(NX.t('po.noSuggestions')) + '</div>' +
+          '<div class="mini text-muted">' + NX.t('po.analyzedAll') + ' ' + analysis.length + ' — ' + NX.esc(NX.t('po.coveredAll')) + '</div>' +
+          '<button class="btn sm" id="planShowAll">' + NX.icon('search') + ' ' + esc_(NX.t('po.showAllBtn')) + '</button></div>';
+        const sb = wrap.querySelector('#planShowAll');
+        if (sb) sb.addEventListener('click', () => {
+          const c = api.body.querySelector('#planAll');
+          if (c) c.checked = true;
+          plan.showAll = true; drawTable();
+        });
+        return;
+      }
+      wrap.innerHTML = '<div class="tw" style="max-height:46vh;overflow:auto"><table class="dt po-tbl"><thead><tr>' +
+        '<th style="width:34px"></th><th>' + NX.t('w.name') + '</th><th>' + NX.t('po.decision') + '</th>' +
+        '<th class="num">' + NX.t('w.stock') + '</th><th class="num">' + NX.t('po.available') + '</th>' +
+        '<th class="num">' + NX.t('po.daily') + '</th><th class="num">' + NX.t('po.openQty') + '</th>' +
+        '<th class="num">' + NX.t('po.need') + '</th><th class="num">' + NX.t('po.qty') + '</th>' +
+        '<th class="num">' + NX.t('po.unitCost') + '</th><th class="num">' + NX.t('po.marginPct') + '</th></tr></thead><tbody>' +
+        list.map(a => {
+          const ln = plan.lines[a.product.id];
+          const chk = ln && ln.checked;
+          const qtyVal = ln ? ln.qty : a.suggested;
+          const costVal = ln ? ln.cost : a.lastCost;
+          return '<tr data-pid="' + a.product.id + '" class="' + (chk ? 'sel-row' : '') + '">' +
+            '<td><input type="checkbox" data-chk="' + a.product.id + '"' + (chk ? ' checked' : '') + '></td>' +
+            '<td class="wrap"><b>' + NX.esc(a.product.name) + '</b><div class="mini">' + NX.esc(a.product.model || '—') + ' · ' + NX.esc(a.product.brand || '') + '</div>' +
+            '<div class="mini po-reason">' + NX.esc(a.reasons.join(' · ')) + '</div></td>' +
+            '<td>' + decBadge(a.decision) + '</td>' +
+            '<td class="num">' + num(a.stock, 0) + '</td>' +
+            '<td class="num">' + num(a.available, 0) + '</td>' +
+            '<td class="num">' + num(a.daily, 2) + '</td>' +
+            '<td class="num">' + num(a.openQty, 0) + '</td>' +
+            '<td class="num">' + num(a.need + a.safety, 0) + '</td>' +
+            '<td><input class="inp num" type="number" min="0" step="1" data-qty="' + a.product.id + '" value="' + qtyVal + '" style="width:78px"></td>' +
+            '<td><input class="inp num" type="number" min="0" step="0.01" data-cost="' + a.product.id + '" value="' + costVal + '" style="width:92px"></td>' +
+            '<td class="num"><span class="' + (a.profitability.marginPct < 0 ? 'text-neg' : 'text-pos') + '">' + num(a.profitability.marginPct, 1) + '%</span></td>' +
+            '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+
+    api.body.addEventListener('click', e => {
+      const chk = e.target.closest('[data-chk]');
+      if (chk) {
+        const pid = chk.getAttribute('data-chk');
+        const a = analysis.find(x => x.product.id === pid);
+        if (!plan.lines[pid] && a) plan.lines[pid] = { productId: pid, name: a.product.name, model: a.product.model || '', qty: a.suggested, cost: a.lastCost, vatRate: a.product.vatRate !== undefined ? a.product.vatRate : cfg.vatRate, decision: a.decision, analysis: a, checked: true };
+        else plan.lines[pid].checked = chk.checked;
+        drawTotals();
+        const row = chk.closest('tr');
+        if (row) row.classList.toggle('sel-row', chk.checked);
+        return;
+      }
+      if (e.target.closest('#addNew')) { newProductForm(); }
+    });
+
+    api.body.addEventListener('input', e => {
+      const q = e.target.closest('[data-qty]');
+      if (q) { const pid = q.getAttribute('data-qty'); if (plan.lines[pid]) plan.lines[pid].qty = Math.max(0, NX.numOr(q.value, 0)); drawTotals(); return; }
+      const c = e.target.closest('[data-cost]');
+      if (c) { const pid = c.getAttribute('data-cost'); if (plan.lines[pid]) plan.lines[pid].cost = Math.max(0, NX.numOr(c.value, 0)); drawTotals(); return; }
+      if (e.target.id === 'planQ') { plan.q = e.target.value; drawTable(); return; }
+    });
+    api.body.addEventListener('change', e => {
+      if (e.target.id === 'planAll') { plan.showAll = e.target.checked; drawTable(); return; }
+      if (e.target.closest('[data-k="poSupplier"]') || e.target.closest('[data-k="poLead"]') || e.target.closest('[data-k="poCover"]') || e.target.closest('[data-k="poSafety"]')) recompute();
+    });
+
+    function newProductForm() {
+      NX.openForm({
+        title: NX.t('po.addNew'), size: 'wide',
+        fields: [
+          { key: 'name', label: NX.t('w.name'), required: true, full: true },
+          { key: 'brand', label: NX.t('w.brand') },
+          { key: 'model', label: NX.t('w.model'), required: true, hint: NX.t('po.modelHint') },
+          { key: 'barcode', label: NX.t('w.barcode') },
+          { key: 'sku', label: NX.t('w.sku') },
+          { key: 'cost', label: NX.t('po.unitCostEx'), type: 'number', step: '0.01', required: true },
+          { key: 'vatRate', label: NX.t('w.vatRate'), type: 'number', step: '0.5' },
+          { key: 'qty', label: NX.t('po.qty'), type: 'number', step: '1', required: true },
+          { key: 'sellPrice', label: NX.t('po.sellPrice'), type: 'number', step: '0.01' },
+          { key: 'linkSupplier', label: NX.t('prod.linkedSupplier'), type: 'checkbox' }
+        ],
+        values: { vatRate: cfg.vatRate, qty: 1, linkSupplier: true },
+        onSubmit(vals) {
+          const dup = NX.po.findDuplicate(vals.model, vals.barcode, vals.sku);
+          if (dup) { NX.toast(NX.t('po.dupFound') + ': ' + dup.name, 'err'); return false; }
+          if (plan.newLines.some(l => String(l.model).toLowerCase() === String(vals.model).toLowerCase())) { NX.toast(NX.t('po.dupInPo'), 'err'); return false; }
+          if (NX.numOr(vals.qty, 0) <= 0) { NX.toast(NX.t('po.qtyPositive'), 'err'); return false; }
+          plan.newLines.push({
+            name: vals.name, brand: vals.brand || '', model: vals.model, barcode: vals.barcode || '', sku: vals.sku || '',
+            qty: NX.numOr(vals.qty, 0), cost: NX.numOr(vals.cost, 0), vatRate: NX.numOr(vals.vatRate, cfg.vatRate),
+            sellPrice: NX.numOr(vals.sellPrice, 0), linkSupplier: !!vals.linkSupplier, decision: 'new'
+          });
+          drawNew();
+          drawTotals();
+          NX.toast(NX.t('msg.created'), 'ok');
+        }
+      });
+    }
+
+    function drawNew() {
+      const wrap = api.body.querySelector('#newTable');
+      api.body.querySelector('#newCount').textContent = '(' + plan.newLines.length + ')';
+      if (!plan.newLines.length) { wrap.innerHTML = '<div class="mini text-muted">' + NX.t('po.noNew') + '</div>'; return; }
+      wrap.innerHTML = '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.model') + '</th><th>' + NX.t('w.barcode') + '</th>' +
+        '<th class="num">' + NX.t('po.qty') + '</th><th class="num">' + NX.t('po.unitCost') + '</th><th class="num">' + NX.t('w.total') + '</th><th></th></tr></thead><tbody>' +
+        plan.newLines.map((l, i) => '<tr><td><b>' + NX.esc(l.name) + '</b><div class="mini">' + NX.esc(l.brand) + '</div></td>' +
+          '<td class="mono">' + NX.esc(l.model) + '</td><td class="mono">' + NX.esc(l.barcode || '—') + '</td>' +
+          '<td class="num">' + num(l.qty, 0) + '</td><td class="num">' + money(l.cost) + '</td>' +
+          '<td class="num">' + money(l.cost * l.qty) + '</td>' +
+          '<td><button class="btn xs danger" data-rmnew="' + i + '">' + NX.icon('trash') + '</button></td></tr>').join('') +
+        '</tbody></table></div>';
+    }
+
+    api.body.addEventListener('click', e => {
+      const rm = e.target.closest('[data-rmnew]');
+      if (!rm) return;
+      plan.newLines.splice(Number(rm.getAttribute('data-rmnew')), 1);
+      drawNew(); drawTotals();
+    });
+
+    function picked() {
+      return Object.keys(plan.lines).map(k => plan.lines[k]).filter(l => l.checked && NX.numOr(l.qty, 0) > 0);
+    }
+
+    function drawTotals() {
+      const lines = picked();
+      const ex = NX.sum(lines, l => NX.numOr(l.cost, 0) * NX.numOr(l.qty, 0));
+      const vat = NX.sum(lines, l => NX.numOr(l.cost, 0) * NX.numOr(l.vatRate, 0) / 100 * NX.numOr(l.qty, 0));
+      const nex = NX.sum(plan.newLines, l => NX.numOr(l.cost, 0) * NX.numOr(l.qty, 0));
+      const nvat = NX.sum(plan.newLines, l => NX.numOr(l.cost, 0) * NX.numOr(l.vatRate, 0) / 100 * NX.numOr(l.qty, 0));
+      api.body.querySelector('#planTotals').innerHTML =
+        '<div class="kv">' +
+        '<dt>' + NX.t('po.linesSel') + '</dt><dd><b>' + num(lines.length, 0) + '</b> ' + NX.t('po.existing') + ' + <b>' + num(plan.newLines.length, 0) + '</b> ' + NX.t('po.new') + '</dd>' +
+        '<dt>' + NX.t('po.totalEx') + '</dt><dd class="mono">' + money(ex + nex) + '</dd>' +
+        '<dt>' + NX.t('w.vat') + '</dt><dd class="mono">' + money(vat + nvat) + '</dd>' +
+        '<dt><b>' + NX.t('po.totalInc') + '</b></dt><dd class="mono"><b>' + money(ex + nex + vat + nvat) + '</b></dd>' +
+        '</div>';
+    }
+
+    function review(a) {
+      const lines = picked();
+      if (!plan.supplierId) { NX.toast(NX.t('po.pickSupplier'), 'err'); return; }
+      if (!lines.length && !plan.newLines.length) { NX.toast(NX.t('po.nothingSelected'), 'err'); return; }
+      a.close();
+      reviewScreen(plan, lines);
+    }
+
+    api._plan = plan;
+    recompute();
+    drawNew();
+    return api;
+  }
+
+  /* ============================================================
+     خطوة 2 — المراجعة النهائية والاعتماد
+     ============================================================ */
+  function reviewScreen(plan, lines) {
+    const cfg = NX.po.settings();
+    const sup = NX.state.suppliers.find(s => s.id === plan.supplierId) || null;
+    const rowsEx = lines.map(l => {
+      const p = NX.po.profit(l.cost, l.vatRate, l.qty, l.analysis ? l.analysis.product : null);
+      return Object.assign({ line: l, p });
+    });
+    const newRows = plan.newLines.map(l => {
+      const p = NX.po.profit(l.cost, l.vatRate, l.qty, null, { sellPrice: l.sellPrice || undefined });
+      return { line: l, p };
+    });
+    const ex = NX.sum(rowsEx, r => r.p.totalCostExVat) + NX.sum(newRows, r => r.p.totalCostExVat);
+    const vat = NX.sum(rowsEx, r => r.p.vatPerUnit * r.line.qty) + NX.sum(newRows, r => r.p.vatPerUnit * r.line.qty);
+    const inc = NX.round(ex + vat, 2);
+    const warnings = lines.filter(l => l.analysis && (l.analysis.decision === 'review' || l.analysis.decision === 'price'));
+
+    const api = NX.modal({
+      title: NX.t('po.reviewTitle'), size: 'wide',
+      body:
+        '<div class="kv mb12">' +
+        '<dt>' + NX.t('w.supplier') + '</dt><dd><b>' + NX.esc(sup ? sup.name : NX.t('po.anySupplier')) + '</b></dd>' +
+        '<dt>' + NX.t('w.date') + '</dt><dd>' + NX.date(plan.date) + '</dd>' +
+        '<dt>' + NX.t('po.expected') + '</dt><dd>' + NX.date(plan.expectedDate) + '</dd>' +
+        '<dt>' + NX.t('w.paymentTerms') + '</dt><dd>' + NX.esc((sup && sup.paymentTerms) || '—') + '</dd>' +
+        '<dt>' + NX.t('po.lead') + '</dt><dd>' + num(plan.leadDays, 0) + ' ' + NX.t('po.days') + '</dd>' +
+        '<dt>' + NX.t('po.createdBy') + '</dt><dd>' + NX.esc(NX.session ? NX.session.name : '—') + '</dd>' +
+        '</div>' +
+        (warnings.length ? '<div class="alert a-warn mb12" style="font-size:11.5px">' + NX.icon('alert') + '<div><b>' + NX.t('po.warnReview') + '</b><div class="mini">' + NX.esc(warnings.map(w => w.name).join(' · ')) + '</div></div></div>' : '') +
+        '<h4 class="mb8">' + NX.t('po.existing') + ' (' + rowsEx.length + ')</h4>' +
+        tableHtml(rowsEx, false) +
+        '<h4 class="mb8 mt16">' + NX.t('po.newProducts') + ' (' + newRows.length + ')</h4>' +
+        (newRows.length ? tableHtml(newRows, true) : '<div class="mini text-muted">' + NX.t('po.noNew') + '</div>') +
+        '<div class="divider"></div>' +
+        '<div class="kv">' +
+        '<dt>' + NX.t('po.totalEx') + '</dt><dd class="mono">' + money(ex) + '</dd>' +
+        '<dt>' + NX.t('w.vat') + ' (' + (cfg.vatRecoverable ? NX.t('po.vatRecoverable') : NX.t('po.vatNotRecoverable')) + ')</dt><dd class="mono">' + money(vat) + '</dd>' +
+        '<dt><b>' + NX.t('po.totalInc') + '</b></dt><dd class="mono"><b>' + money(inc) + '</b></dd>' +
+        '</div>' +
+        NX.fieldHtml({ key: 'poNotes', label: NX.t('w.notes'), type: 'textarea', placeholder: NX.t('po.notesPh') }, '') +
+        '<label class="chk-row mt12"><input type="checkbox" id="poApprove"> <span>' + NX.t('po.approveChk') + '</span></label>',
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        { label: NX.t('po.issue'), cls: 'primary', onClick: a => approve(a) }
+      ]
+    });
+
+    function tableHtml(rows, isNew) {
+      if (!rows.length) return '<div class="mini text-muted">—</div>';
+      return '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.model') + '</th>' +
+        '<th class="num">' + NX.t('po.qty') + '</th><th class="num">' + NX.t('po.unitCost') + '</th><th class="num">' + NX.t('w.vat') + '</th>' +
+        '<th class="num">' + NX.t('w.total') + '</th><th class="num">' + NX.t('po.marginPct') + '</th></tr></thead><tbody>' +
+        rows.map(r => '<tr><td><b>' + NX.esc(r.line.name) + '</b>' + (isNew ? ' <span class="badge b-info">' + NX.t('po.new') + '</span>' : '') + '</td>' +
+          '<td class="mono">' + NX.esc(r.line.model || '—') + '</td>' +
+          '<td class="num">' + num(r.line.qty, 0) + '</td><td class="num">' + money(r.p.unitCostExVat) + '</td>' +
+          '<td class="num">' + money(r.p.vatPerUnit) + '</td>' +
+          '<td class="num">' + money(r.p.totalCostIncVat) + '</td>' +
+          '<td class="num"><span class="' + (r.p.marginPct < 0 ? 'text-neg' : 'text-pos') + '">' + num(r.p.marginPct, 1) + '%</span></td></tr>').join('') +
+        '</tbody></table></div>';
+    }
+
+    function approve(a) {
+      if (!a.body.querySelector('#poApprove').checked) { NX.toast(NX.t('po.mustApprove'), 'err'); return; }
+      if (!plan.supplierId) { NX.toast(NX.t('po.pickSupplier'), 'err'); return; }
+      const notes = a.body.querySelector('[data-k="poNotes"]').value;
+      const po = issue(plan, lines, { ex, vat, inc, notes });
+      a.close();
+      NX.toast(NX.t('po.issued') + ' · ' + po.number, 'ok');
+      setTimeout(() => poView(po.id), 120);
+    }
+
+    return api;
+  }
+
+  /* إنشاء أمر الشراء فعلياً (بعد الاعتماد) */
+  function issue(plan, lines, totals) {
+    const st = NX.state;
+    const now = new Date().toISOString();
+    const number = NX.po.nextNumber();
+    const sup = st.suppliers.find(s => s.id === plan.supplierId);
+    const po = NX.DB.add('purchaseOrders', {
+      number, supplierId: plan.supplierId, date: plan.date, expectedDate: plan.expectedDate,
+      paymentTerms: (sup && sup.paymentTerms) || '', notes: totals.notes || '',
+      status: 'approved', createdBy: NX.session ? NX.session.name : '', approvedBy: NX.session ? NX.session.name : '',
+      approvedAt: now, leadDays: plan.leadDays, coverDays: plan.coverDays, safetyDays: plan.safetyDays,
+      totalExVat: NX.round(totals.ex, 2), totalVat: NX.round(totals.vat, 2), totalIncVat: NX.round(totals.inc, 2),
+      demo: false, createdAt: now
+    }, { silent: true });
+
+    lines.forEach(l => {
+      const a = l.analysis || {};
+      NX.DB.add('purchaseOrderItems', {
+        poId: po.id, productId: l.productId, isNew: false, name: l.name, model: l.model,
+        qty: NX.numOr(l.qty, 0), unitCostExVat: NX.round(NX.numOr(l.cost, 0), 2),
+        vatRate: NX.numOr(l.vatRate, 0), decision: l.decision,
+        reason: (a.reasons || []).join(' · '),
+        snapshot: {
+          stock: a.stock, available: a.available, openQty: a.openQty, daily: a.daily,
+          need: a.need, safety: a.safety, suggested: a.suggested, marginPct: a.profitability ? a.profitability.marginPct : null,
+          assumptions: a.assumptions || null
+        },
+        demo: false
+      }, { silent: true });
+    });
+
+    plan.newLines.forEach(l => {
+      /* يُنشأ سجل المنتج الآن — بعد الاعتماد فقط */
+      const prod = NX.DB.add('products', {
+        name: l.name, nameEn: '', brand: l.brand || '', model: l.model || '', barcode: l.barcode || '', sku: l.sku || '',
+        category: '', weight: '', lastCostExVat: NX.round(l.cost, 2), vatRate: NX.numOr(l.vatRate, 0),
+        costIncVat: NX.round(l.cost * (1 + NX.numOr(l.vatRate, 0) / 100), 2),
+        minPrice: 0, targetMargin: 20, supplierId: l.linkSupplier ? plan.supplierId : '',
+        agentSupport: 0, priceManual: 0, url: '', notes: 'أُنشئ من أمر شراء ' + number, status: 'active',
+        demo: false, lastCostDate: plan.date, createdByPO: number
+      }, { silent: true });
+      NX.DB.add('priceHistory', { productId: prod.id, supplierId: plan.supplierId, invoiceId: '', oldCost: 0, newCost: NX.round(l.cost, 2), date: plan.date, demo: false }, { silent: true });
+      NX.DB.add('purchaseOrderItems', {
+        poId: po.id, productId: prod.id, isNew: true, name: l.name, model: l.model, barcode: l.barcode || '',
+        qty: NX.numOr(l.qty, 0), unitCostExVat: NX.round(NX.numOr(l.cost, 0), 2), vatRate: NX.numOr(l.vatRate, 0),
+        decision: 'new', reason: 'منتج جديد — أُنشئ مع اعتماد أمر الشراء',
+        snapshot: { sellPrice: l.sellPrice || 0 }, demo: false
+      }, { silent: true });
+    });
+
+    NX.DB.save();
+    NX.DB.log('create', 'purchaseOrders', po.id, number + ' · ' + (sup ? sup.name : '') + ' · ' + lines.length + ' lines');
+    NX.render();
+    return po;
+  }
+
+  /* ============================================================
+     عرض أمر شراء + الإجراءات
+     ============================================================ */
+  function poView(id) {
+    const st = NX.state;
+    const po = st.purchaseOrders.find(p => p.id === id);
+    if (!po) { NX.toast(NX.t('msg.noResults'), 'err'); return; }
+    const items = st.purchaseOrderItems.filter(i => i.poId === po.id);
+    const sup = st.suppliers.find(s => s.id === po.supplierId);
+    const manage = NX.canManage('po');
+
+    const api = NX.modal({
+      title: NX.t('po.viewTitle') + ' · ' + po.number, size: 'wide',
+      headExtra: statusBadge(po.status),
+      body:
+        '<div class="kv mb12">' +
+        '<dt>' + NX.t('w.supplier') + '</dt><dd><b>' + NX.esc(sup ? sup.name : '—') + '</b></dd>' +
+        '<dt>' + NX.t('w.date') + '</dt><dd>' + NX.date(po.date) + '</dd>' +
+        '<dt>' + NX.t('po.expected') + '</dt><dd>' + (po.expectedDate ? NX.date(po.expectedDate) : '—') + '</dd>' +
+        '<dt>' + NX.t('w.paymentTerms') + '</dt><dd>' + NX.esc(po.paymentTerms || '—') + '</dd>' +
+        '<dt>' + NX.t('po.createdBy') + '</dt><dd>' + NX.esc(po.createdBy || '—') + '</dd>' +
+        (po.approvedAt ? '<dt>' + NX.t('po.approvedAt') + '</dt><dd>' + NX.date(po.approvedAt, true) + '</dd>' : '') +
+        (po.notes ? '<dt>' + NX.t('w.notes') + '</dt><dd>' + NX.esc(po.notes) + '</dd>' : '') +
+        '</div>' +
+        '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.model') + '</th>' +
+        '<th class="num">' + NX.t('po.qty') + '</th><th class="num">' + NX.t('po.unitCost') + '</th><th class="num">' + NX.t('w.vat') + '</th>' +
+        '<th class="num">' + NX.t('w.total') + '</th><th>' + NX.t('po.decision') + '</th></tr></thead><tbody>' +
+        (items.length ? items.map(i => '<tr><td><b>' + NX.esc(i.name) + '</b>' + (i.isNew ? ' <span class="badge b-info">' + NX.t('po.new') + '</span>' : '') +
+          (i.reason ? '<div class="mini po-reason">' + NX.esc(i.reason) + '</div>' : '') + '</td>' +
+          '<td class="mono">' + NX.esc(i.model || '—') + '</td>' +
+          '<td class="num">' + num(i.qty, 0) + '</td><td class="num">' + money(i.unitCostExVat) + '</td>' +
+          '<td class="num">' + money(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.vatRate, 0) / 100) + '</td>' +
+          '<td class="num">' + money(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.qty, 0) * (1 + NX.numOr(i.vatRate, 0) / 100)) + '</td>' +
+          '<td>' + decBadge(i.decision) + '</td></tr>').join('')
+          : '<tr><td colspan="7">' + NX.empty() + '</td></tr>') +
+        '</tbody></table></div>' +
+        '<div class="kv mt12"><dt>' + NX.t('po.totalEx') + '</dt><dd class="mono">' + money(po.totalExVat) + '</dd>' +
+        '<dt>' + NX.t('w.vat') + '</dt><dd class="mono">' + money(po.totalVat) + '</dd>' +
+        '<dt><b>' + NX.t('po.totalInc') + '</b></dt><dd class="mono"><b>' + money(po.totalIncVat) + '</b></dd></div>',
+      actions: [
+        { label: NX.t('a.print'), onClick: a => { a.close(); printPO(po.id); } },
+        { label: NX.t('a.exportExcel'), onClick: a => { exportPO(po.id); } },
+        { label: NX.t('a.close'), onClick: api => api.close() }
+      ]
+    });
+
+    api.body.addEventListener('click', e => {
+      const b = e.target.closest('[data-poact]');
+      if (!b) return;
+      const act = b.getAttribute('data-poact');
+      if (act === 'receive') { api.close(); receive(id); }
+    });
+
+    return api;
+  }
+
+  /* ============================================================
+     استلام أمر الشراء → فاتورة مشتريات + مخزون + قيد
+     ============================================================ */
+  async function receive(id) {
+    const st = NX.state;
+    const po = st.purchaseOrders.find(p => p.id === id);
+    if (!po) return;
+    if (po.status === 'received') { NX.toast(NX.t('po.alreadyReceived'), 'warn'); return; }
+    if (!await NX.confirm({ message: NX.t('po.receiveConfirm', { n: po.number }) })) return;
+    const items = st.purchaseOrderItems.filter(i => i.poId === po.id);
+    if (!items.length) { NX.toast(NX.t('po.noItems'), 'err'); return; }
+
+    const inv = NX.DB.add('purchaseInvoices', {
+      number: po.number, supplierId: po.supplierId, date: NX.today(), status: 'posted',
+      notes: NX.t('po.fromPo') + ' ' + po.number, demo: false,
+      totalExVat: NX.round(po.totalExVat, 2), totalVat: NX.round(po.totalVat, 2), totalIncVat: NX.round(po.totalIncVat, 2)
+    }, { silent: true });
+
+    items.forEach(i => {
+      NX.DB.add('purchaseItems', {
+        invoiceId: inv.id, supplierId: po.supplierId, productId: i.productId, name: i.name,
+        brand: '', model: i.model || '', barcode: i.barcode || '', sku: '',
+        costExVat: NX.numOr(i.unitCostExVat, 0), vatRate: NX.numOr(i.vatRate, 0), qty: NX.numOr(i.qty, 0),
+        total: NX.round(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.qty, 0), 2), demo: false
+      }, { silent: true });
+      NX.DB.add('movements', { productId: i.productId, type: 'in', qty: NX.numOr(i.qty, 0), date: inv.date, ref: po.number, note: NX.t('po.fromPo'), demo: false }, { silent: true });
+      const p = st.products.find(x => x.id === i.productId);
+      if (p && (!p.lastCostDate || inv.date >= p.lastCostDate)) {
+        NX.DB.update('products', p.id, {
+          lastCostExVat: NX.round(NX.numOr(i.unitCostExVat, 0), 2), vatRate: NX.numOr(i.vatRate, 0),
+          costIncVat: NX.round(NX.numOr(i.unitCostExVat, 0) * (1 + NX.numOr(i.vatRate, 0) / 100), 2), lastCostDate: inv.date
+        }, { silent: true });
+      }
+      if (p) {
+        NX.DB.add('priceHistory', {
+          productId: p.id, supplierId: po.supplierId, invoiceId: inv.id,
+          oldCost: NX.numOr(p.lastCostExVat, 0), newCost: NX.round(NX.numOr(i.unitCostExVat, 0), 2), date: inv.date, demo: false
+        }, { silent: true });
+      }
+    });
+
+    NX.DB.update('purchaseOrders', po.id, { status: 'received', receivedAt: new Date().toISOString(), invoiceId: inv.id });
+    NX.DB.save();
+    NX.DB.log('receive', 'purchaseOrders', po.id, po.number + ' → invoice ' + inv.number);
+    try { NX.acc.generate('purchase'); } catch (e) { console.warn(e); }
+    NX.toast(NX.t('po.received'), 'ok');
+    NX.render();
+  }
+
+  /* ============================================================
+     الطباعة / PDF
+     ============================================================ */
+  function poHtml(poId) {
+    const st = NX.state;
+    const po = st.purchaseOrders.find(p => p.id === poId);
+    if (!po) return '';
+    const sup = st.suppliers.find(s => s.id === po.supplierId);
+    const items = st.purchaseOrderItems.filter(i => i.poId === po.id);
+    const co = st.meta.company || {};
+    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + NX.esc(po.number) + '</title>' +
+      '<style>' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#0f172a;margin:0;padding:24px;direction:rtl}' +
+      'h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;margin:0 0 18px;color:#64748b;font-weight:600}' +
+      '.grid{display:flex;justify-content:space-between;gap:24px;margin-bottom:18px}' +
+      '.box{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;min-width:250px}' +
+      '.box b{display:block;font-size:12px;margin-bottom:6px;color:#0f766e}' +
+      '.box div{font-size:12px;margin:3px 0}' +
+      'table{width:100%;border-collapse:collapse;font-size:11.5px}' +
+      'th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}' +
+      'th{background:#f1f5f9;font-size:11px}' +
+      'tfoot td{font-weight:700;background:#f8fafc}' +
+      '.num{text-align:end}' +
+      '.sign{display:flex;justify-content:space-between;margin-top:34px;font-size:11.5px}' +
+      '.sign div{border-top:1px solid #94a3b8;padding-top:6px;width:32%;text-align:center}' +
+      '@media print{body{padding:0}}' +
+      '</style></head><body>' +
+      '<h1>' + NX.esc(co.name || '') + ' — ' + NX.t('po.printTitle') + '</h1>' +
+      '<h2>' + NX.esc(po.number) + ' · ' + NX.date(po.date) + '</h2>' +
+      '<div class="grid">' +
+      '<div class="box"><b>' + NX.t('w.supplier') + '</b><div>' + NX.esc(sup ? sup.name : '—') + '</div>' +
+      (sup && sup.paymentTerms ? '<div>' + NX.t('w.paymentTerms') + ': ' + NX.esc(sup.paymentTerms) + '</div>' : '') + '</div>' +
+      '<div class="box"><b>' + NX.t('po.deliveryInfo') + '</b>' +
+      '<div>' + NX.t('po.expected') + ': ' + (po.expectedDate ? NX.date(po.expectedDate) : '—') + '</div>' +
+      '<div>' + NX.t('po.createdBy') + ': ' + NX.esc(po.createdBy || '—') + '</div>' +
+      '<div>' + NX.t('w.status') + ': ' + NX.t('po.s.' + po.status) + '</div></div>' +
+      '</div>' +
+      '<table><thead><tr><th>#</th><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.model') + '</th><th class="num">' + NX.t('po.qty') + '</th>' +
+      '<th class="num">' + NX.t('po.unitCost') + '</th><th class="num">' + NX.t('w.vat') + '</th><th class="num">' + NX.t('w.total') + '</th></tr></thead><tbody>' +
+      items.map((i, idx) => '<tr><td>' + (idx + 1) + '</td><td>' + NX.esc(i.name) + '</td><td>' + NX.esc(i.model || '') + '</td>' +
+        '<td class="num">' + num(i.qty, 0) + '</td><td class="num">' + num(i.unitCostExVat, 2) + '</td>' +
+        '<td class="num">' + num(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.vatRate, 0) / 100, 2) + '</td>' +
+        '<td class="num">' + num(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.qty, 0) * (1 + NX.numOr(i.vatRate, 0) / 100), 2) + '</td></tr>').join('') +
+      '</tbody><tfoot><tr><td colspan="6">' + NX.t('po.totalEx') + '</td><td class="num">' + num(po.totalExVat, 2) + '</td></tr>' +
+      '<tr><td colspan="6">' + NX.t('w.vat') + '</td><td class="num">' + num(po.totalVat, 2) + '</td></tr>' +
+      '<tr><td colspan="6">' + NX.t('po.totalInc') + '</td><td class="num">' + num(po.totalIncVat, 2) + '</td></tr></tfoot></table>' +
+      (po.notes ? '<p style="font-size:11.5px;margin-top:12px">' + NX.t('w.notes') + ': ' + NX.esc(po.notes) + '</p>' : '') +
+      '<div class="sign"><div>' + NX.t('po.signBuyer') + '</div><div>' + NX.t('po.signManager') + '</div><div>' + NX.t('po.signSupplier') + '</div></div>' +
+      '</body></html>';
+  }
+
+  function printPO(poId) {
+    const html = poHtml(poId);
+    if (!html) return;
+    try {
+      const w = window.open('', '_blank');
+      if (!w) throw new Error('BLOCKED');
+      w.document.write(html);
+      w.document.close();
+      setTimeout(() => { try { w.focus(); w.print(); } catch (e) { } }, 350);
+    } catch (e) {
+      /* بديل: طباعة داخل نفس الصفحة */
+      const host = document.createElement('div');
+      host.id = 'printFrame';
+      host.innerHTML = html.replace(/^[\s\S]*<body>/, '').replace(/<\/body>[\s\S]*$/, '');
+      document.body.appendChild(host);
+      window.print();
+      setTimeout(() => host.remove(), 500);
+    }
+  }
+
+  /* ============================================================
+     التصدير
+     ============================================================ */
+  function exportPO(poId) {
+    const st = NX.state;
+    const po = st.purchaseOrders.find(p => p.id === poId);
+    if (!po) return;
+    const sup = st.suppliers.find(s => s.id === po.supplierId);
+    const items = st.purchaseOrderItems.filter(i => i.poId === po.id);
+    const rows = [
+      [NX.t('po.number'), po.number], [NX.t('w.supplier'), sup ? sup.name : ''],
+      [NX.t('w.date'), po.date], [NX.t('po.expected'), po.expectedDate || ''],
+      [NX.t('w.paymentTerms'), po.paymentTerms || ''], [NX.t('w.status'), NX.t('po.s.' + po.status)], []
+    ];
+    rows.push(['#', NX.t('w.name'), NX.t('w.model'), NX.t('w.barcode'), NX.t('po.qty'), NX.t('po.unitCostEx'), NX.t('w.vatRate'), NX.t('w.total')]);
+    items.forEach((i, n) => rows.push([n + 1, i.name, i.model || '', i.barcode || '', NX.numOr(i.qty, 0), NX.numOr(i.unitCostExVat, 0), NX.numOr(i.vatRate, 0), NX.round(NX.numOr(i.unitCostExVat, 0) * NX.numOr(i.qty, 0), 2)]));
+    rows.push([], ['', '', '', '', '', NX.t('po.totalEx'), po.totalExVat], ['', '', '', '', '', NX.t('w.vat'), po.totalVat], ['', '', '', '', '', NX.t('po.totalInc'), po.totalIncVat]);
+    NX.file.saveXlsx(po.number, [{ name: 'PO', rows }]);
+    NX.DB.log('export', 'purchaseOrders', po.id, po.number);
+  }
+
+  function reports() {
+    const api = NX.modal({
+      title: NX.t('po.reports'), size: 'narrow',
+      body: '<div class="qa-grid">' +
+        ['po.r.reorder', 'po.r.new', 'po.r.price', 'po.r.review', 'po.r.profit', 'po.r.allpo'].map(k =>
+          '<button class="qa-btn" data-rpt="' + k + '">' + NX.icon('download') + '<span>' + NX.t(k) + '</span></button>').join('') +
+        '</div>',
+      actions: [{ label: NX.t('a.close'), onClick: a => a.close() }]
+    });
+    api.body.addEventListener('click', e => {
+      const b = e.target.closest('[data-rpt]');
+      if (!b) return;
+      runReport(b.getAttribute('data-rpt'));
+    });
+  }
+
+  function runReport(kind) {
+    const st = NX.state;
+    const al = NX.po.candidates('', { includeAll: true });
+    let rows = [], name = 'report';
+    if (kind === 'po.r.reorder') {
+      name = 'reorder-list';
+      rows = [[NX.t('w.name'), NX.t('w.model'), NX.t('w.barcode'), NX.t('w.stock'), NX.t('po.available'), NX.t('po.daily'), NX.t('po.openQty'), NX.t('po.qty'), NX.t('po.unitCost'), NX.t('po.reason')]];
+      al.filter(a => a.decision === 'reorder').forEach(a => rows.push([a.product.name, a.product.model || '', a.product.barcode || '', a.stock, a.available, a.daily, a.openQty, a.suggested, a.lastCost, a.reasons.join(' · ')]));
+    } else if (kind === 'po.r.new') {
+      name = 'new-products';
+      rows = [[NX.t('po.number'), NX.t('w.supplier'), NX.t('w.name'), NX.t('w.model'), NX.t('w.barcode'), NX.t('po.qty'), NX.t('po.unitCost'), NX.t('w.date')]];
+      st.purchaseOrders.forEach(po => {
+        const sup = st.suppliers.find(s => s.id === po.supplierId);
+        st.purchaseOrderItems.filter(i => i.poId === po.id && i.isNew).forEach(i =>
+          rows.push([po.number, sup ? sup.name : '', i.name, i.model || '', i.barcode || '', NX.numOr(i.qty, 0), NX.numOr(i.unitCostExVat, 0), po.date]));
+      });
+    } else if (kind === 'po.r.price') {
+      name = 'price-changes';
+      rows = [[NX.t('w.date'), NX.t('w.name'), NX.t('w.model'), NX.t('po.oldCost'), NX.t('po.newCost'), NX.t('po.changePct')]];
+      st.priceHistory.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 300).forEach(h => {
+        const p = st.products.find(x => x.id === h.productId) || {};
+        const oldC = NX.numOr(h.oldCost, 0), newC = NX.numOr(h.newCost, 0);
+        rows.push([h.date, p.name || '', p.model || '', oldC, newC, oldC ? NX.round((newC - oldC) / oldC * 100, 1) : '']);
+      });
+    } else if (kind === 'po.r.review') {
+      name = 'review-required';
+      rows = [[NX.t('w.name'), NX.t('w.model'), NX.t('po.reason'), NX.t('po.daily'), NX.t('po.qty')]];
+      al.filter(a => a.decision === 'review').forEach(a => rows.push([a.product.name, a.product.model || '', a.reasons.join(' · '), a.daily, a.suggested]));
+    } else if (kind === 'po.r.profit') {
+      name = 'expected-profit';
+      rows = [[NX.t('po.number'), NX.t('w.name'), NX.t('po.qty'), NX.t('po.unitCost'), NX.t('po.sellPrice'), NX.t('po.fees'), NX.t('po.profitPerUnit'), NX.t('po.marginPct'), NX.t('po.totalProfit')]];
+      st.purchaseOrders.forEach(po => {
+        st.purchaseOrderItems.filter(i => i.poId === po.id).forEach(i => {
+          const p = st.products.find(x => x.id === i.productId);
+          const pr = NX.po.profit(i.unitCostExVat, i.vatRate, i.qty, p, {});
+          rows.push([po.number, i.name, NX.numOr(i.qty, 0), pr.unitCostExVat, pr.sellPrice, pr.fees, pr.profitPerUnit, pr.marginPct, pr.totalProfit]);
+        });
+      });
+    } else {
+      name = 'all-purchase-orders';
+      rows = [[NX.t('po.number'), NX.t('w.supplier'), NX.t('w.date'), NX.t('po.expected'), NX.t('w.status'), NX.t('po.totalEx'), NX.t('w.vat'), NX.t('po.totalInc')]];
+      st.purchaseOrders.forEach(po => {
+        const sup = st.suppliers.find(s => s.id === po.supplierId);
+        rows.push([po.number, sup ? sup.name : '', po.date, po.expectedDate || '', NX.t('po.s.' + po.status), NX.numOr(po.totalExVat, 0), NX.numOr(po.totalVat, 0), NX.numOr(po.totalIncVat, 0)]);
+      });
+    }
+    if (rows.length <= 1) { NX.toast(NX.t('po.reportEmpty'), 'warn'); return; }
+    NX.file.saveXlsx(name, [{ name: 'Report', rows }]);
+    NX.DB.log('export', 'po-report', '', kind);
+  }
+
+  /* واجهة للاختبارات وللاختصارات */
+  function esc_(v) { return String(v === undefined || v === null ? '' : v); }
+
+  NX.poUI = { planner, reviewScreen, issue, poView, receive, printPO, poHtml, exportPO, reports, runReport };
 })();
 
 
