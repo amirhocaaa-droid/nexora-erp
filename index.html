@@ -234,6 +234,39 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .seg button.active{background:var(--panel);color:var(--brand);box-shadow:var(--shadow-sm)}
 
 /* ---------- Modal / drawer / toast ---------- */
+#modals{position:relative;z-index:300}
+.save-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--pos,#15803d);background:rgba(21,128,61,.09);border:1px solid rgba(21,128,61,.22);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.save-chip svg{width:13px;height:13px;flex:0 0 13px}
+.save-chip.warn{color:#b45309;background:rgba(180,83,9,.10);border-color:rgba(180,83,9,.25)}
+.save-chip.busy{color:#0f766e;background:rgba(15,118,110,.10);border-color:rgba(15,118,110,.25)}
+@media (max-width:820px){.save-chip{display:none}}
+/* ---------- toolbox: palette / alerts / quick / undo ---------- */
+.bell{position:relative}
+.bell.has-alerts svg{stroke:#b45309}
+.bell-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:15px;height:15px;border-radius:999px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.pal-search{max-width:none;margin-bottom:10px}
+.pal-list{max-height:min(56vh,420px);overflow-y:auto}
+.pal-group{font-size:10.5px;font-weight:800;color:#64748b;padding:8px 6px 4px;text-transform:uppercase;letter-spacing:.03em}
+.pal-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:pointer}
+.pal-item svg{width:15px;height:15px;flex:0 0 15px;color:#0f766e}
+.pal-item.sel{background:rgba(15,118,110,.10)}
+.pal-txt{display:flex;flex-direction:column;min-width:0}
+.pal-txt b{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbd{display:inline-block;font-family:ui-monospace,monospace;font-size:10.5px;font-weight:700;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:2px 6px;margin-inline-start:4px;color:#334155}
+.alert-list{display:flex;flex-direction:column;gap:8px}
+.alert-row{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;border:1px solid #e2e8f0;cursor:pointer;background:#fff}
+.alert-row:hover{border-color:#0f766e;background:rgba(15,118,110,.05)}
+.alert-row svg{width:16px;height:16px;flex:0 0 16px}
+.alert-row.warn svg{color:#b45309}.alert-row.err svg{color:#dc2626}.alert-row.info svg{color:#0f766e}
+.al-txt{flex:1;font-size:12px;font-weight:600}
+.al-go{font-size:10.5px;color:#0f766e;font-weight:800;white-space:nowrap}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa-btn{display:flex;align-items:center;gap:9px;padding:14px 12px;border:1px solid #e2e8f0;border-radius:11px;background:#fff;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#0f172a;text-align:start}
+.qa-btn:hover{border-color:#0f766e;background:rgba(15,118,110,.06)}
+.qa-btn svg{width:17px;height:17px;flex:0 0 17px;color:#0f766e}
+.undo-chip{position:fixed;bottom:18px;inset-inline-start:18px;z-index:320;display:flex;align-items:center;gap:10px;background:#0f172a;color:#fff;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.28)}
+.undo-chip.hide{display:none}
+.undo-chip .btn{background:#fff;color:#0f172a;border:0}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);width:100%;max-width:720px;margin:auto;animation:pop .16s ease-out}
 .modal.wide{max-width:1060px}
@@ -252,6 +285,8 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 /* ---------- Alerts / notes ---------- */
 .alert{display:flex;gap:9px;padding:10px 12px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);background:var(--panel-2);align-items:flex-start}
 .alert svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}
+/* inline icons inside text blocks must never explode to full width */
+.mini svg,.kv svg,.text-pos svg,.text-neg svg,.hint svg,td svg.inline{width:14px;height:14px;flex:0 0 14px;vertical-align:-2px}
 .alert.a-warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
 .alert.a-err{background:var(--neg-bg);border-color:var(--neg-line);color:var(--neg)}
 .alert.a-ok{background:var(--pos-bg);border-color:var(--pos-line);color:var(--pos)}
@@ -408,7 +443,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="login.f4">تقارير مالية وسجل تدقيق لكل حركة</span></li>
       </ul>
     </div>
-    <div style="font-size:11.5px;opacity:.7">Nexora ERP v1.0 · KSA VAT Ready</div>
+    <div style="font-size:11.5px;opacity:.7">Nexora ERP v2.5 · KSA VAT Ready</div>
   </div>
   <div class="login-form-wrap">
     <div class="login-form">
@@ -417,6 +452,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
           <div>
             <h2 style="margin:0;font-size:18px" data-i18n="login.title">تسجيل الدخول</h2>
             <p class="mini" style="margin:2px 0 0" data-i18n="login.sub">أدخل بيانات حسابك للمتابعة</p>
+            <span class="badge b-pos" style="margin-top:7px;display:inline-block" data-i18n="app.ver">الإصدار 2.5 — أوامر سريعة وتنبيهات</span>
           </div>
           <div class="btn-row">
             <button class="icon-btn" id="loginLang" title="AR / EN">AR</button>
@@ -438,6 +474,9 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
         <div class="divider"></div>
         <div class="mini" style="font-weight:700;margin-bottom:6px" data-i18n="login.demo">حسابات تجريبية (اضغط للتعبئة)</div>
         <div class="demo-cred" id="demoCreds"></div>
+        <div class="mini" style="text-align:center;margin-top:12px">
+          <a href="#" id="loginHelp" data-i18n="login.help">لا أستطيع الدخول؟</a>
+        </div>
         <div class="alert a-info mt16" style="font-size:11.5px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
           <span data-i18n="login.note">البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.</span>
@@ -470,7 +509,10 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
         <button class="icon-btn hamburger" id="menuBtn" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div class="crumb" id="crumb"><span>Dashboard</span></div>
         <div class="spacer"></div>
+        <span class="save-chip" id="saveChip" title="حالة الحفظ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span id="saveChipTxt">—</span></span>
         <select class="pill-select" id="curSel" title="Currency"></select>
+        <button class="icon-btn bell" id="btnAlerts" title="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" style="display:none"></span></button>
+        <button class="icon-btn" id="btnQuick" title="إجراءات سريعة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="icon-btn" id="btnSearchGlobal" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <button class="icon-btn" id="btnLang" title="AR / EN"><span id="langLabel" style="font-size:11.5px;font-weight:800">EN</span></button>
         <button class="icon-btn" id="btnTheme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
@@ -484,6 +526,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
   </div>
 </div>
 
+<div class="undo-chip hide" id="undoChip"><span id="undoTxt">—</span><button class="btn sm" id="undoBtn">تراجع</button></div>
 <div class="toast-wrap" id="toasts"></div>
 <div id="modals"></div>
 
@@ -535,6 +578,181 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'login.user': ['اسم المستخدم', 'Username'],
     'login.pass': ['كلمة المرور', 'Password'],
     'login.btn': ['دخول إلى النظام', 'Sign in'],
+    'nav.accounting': ['المحاسبة', 'Accounting'],
+    'w.statement': ['البيان', 'Description'],
+    'acc.title': ['المحاسبة العامة', 'General accounting'],
+    'acc.sub': ['دليل حسابات، قيود يومية مزدوجة، دفتر أستاذ وميزان مراجعة — بأسلوب أودو', 'Chart of accounts, double-entry journals, general ledger and trial balance'],
+    'acc.tab.entries': ['القيود اليومية', 'Journal entries'],
+    'acc.tab.accounts': ['دليل الحسابات', 'Chart of accounts'],
+    'acc.tab.trial': ['ميزان المراجعة', 'Trial balance'],
+    'acc.tab.ledger': ['دفتر الأستاذ', 'General ledger'],
+    'acc.kpi.entries': ['عدد القيود', 'Entries'],
+    'acc.kpi.debit': ['إجمالي المدين', 'Total debit'],
+    'acc.kpi.revenue': ['الإيرادات (مرحّلة)', 'Revenue (posted)'],
+    'acc.kpi.profit': ['صافي الربح (مرحّل)', 'Net profit (posted)'],
+    'acc.newEntry': ['قيد جديد', 'New entry'],
+    'acc.genSales': ['توليد قيود المبيعات', 'Generate sales entries'],
+    'acc.genPurchases': ['توليد قيود المشتريات', 'Generate purchase entries'],
+    'acc.allJournals': ['كل اليوميات', 'All journals'],
+    'acc.journal': ['اليومية', 'Journal'],
+    'acc.ref': ['المرجع', 'Reference'],
+    'acc.no': ['رقم القيد', 'Entry no.'],
+    'acc.searchEntries': ['بحث برقم القيد أو المرجع…', 'Search by entry no. or reference…'],
+    'acc.noEntries': ['لا توجد قيود بعد', 'No entries yet'],
+    'acc.noMoves': ['لا توجد حركات على هذا الحساب في الفترة', 'No movements on this account in the period'],
+    'acc.draft': ['مسودة', 'Draft'],
+    'acc.posted': ['مرحّل', 'Posted'],
+    'acc.debit': ['مدين', 'Debit'],
+    'acc.credit': ['دائن', 'Credit'],
+    'acc.balance': ['الرصيد', 'Balance'],
+    'acc.account': ['الحساب', 'Account'],
+    'acc.label': ['البيان', 'Label'],
+    'acc.type': ['نوع الحساب', 'Account type'],
+    'acc.chartOfAccounts': ['دليل الحسابات', 'Chart of accounts'],
+    'acc.nature': ['الطبيعة', 'Nature'],
+    'acc.code': ['الرمز', 'Code'],
+    'acc.debitNature': ['مدين', 'Debit'],
+    'acc.creditNature': ['دائن', 'Credit'],
+    'acc.t.asset': ['أصول', 'Assets'],
+    'acc.t.liability': ['خصوم', 'Liabilities'],
+    'acc.t.equity': ['حقوق ملكية', 'Equity'],
+    'acc.t.revenue': ['إيرادات', 'Revenue'],
+    'acc.t.expense': ['مصروفات', 'Expenses'],
+    'acc.newAccount': ['حساب جديد', 'New account'],
+    'acc.accountsHint': ['الحسابات النظامية جاهزة — أضف حساباتك الخاصة كما تريد', 'Standard accounts are ready — add your own as needed'],
+    'acc.refresh': ['تحديث', 'Refresh'],
+    'acc.balanced': ['متوازن', 'Balanced'],
+    'acc.notBalanced': ['غير متوازن', 'Not balanced'],
+    'acc.opening': ['رصيد أول المدة', 'Opening'],
+    'acc.closing': ['الرصيد الختامي', 'Closing'],
+    'acc.openingBalance': ['رصيد ما قبل الفترة', 'Balance before period'],
+    'acc.entry': ['قيد', 'Entry'],
+    'acc.postIt': ['ترحيل القيد', 'Post entry'],
+    'acc.unpostIt': ['إلغاء الترحيل', 'Reset to draft'],
+    'acc.unposted': ['أُعيد القيد إلى مسودة', 'Entry reset to draft'],
+    'acc.lines': ['بنود القيد', 'Journal items'],
+    'acc.addLine': ['أضف سطراً', 'Add a line'],
+    'acc.pickAccount': ['— اختر الحساب —', '— pick an account —'],
+    'acc.saveDraft': ['حفظ كمسودة', 'Save draft'],
+    'acc.savePost': ['حفظ وترحيل', 'Save & post'],
+    'acc.savedDraft': ['حُفظ القيد كمسودة', 'Entry saved as draft'],
+    'acc.mustBalance': ['القيد غير متوازن — المدين يجب أن يساوي الدائن', 'Entry is not balanced — debit must equal credit'],
+    'acc.needLines': ['أضف سطرين على الأقل بحساب ومبلغ', 'Add at least two lines with an account and an amount'],
+    'acc.balancedOk': ['القيد متوازن', 'Entry is balanced'],
+    'acc.diffIs': ['الفرق {v} — عدّل المبالغ', 'Difference {v} — adjust the amounts'],
+    'acc.generated': ['تم توليد {n} قيد', '{n} entries generated'],
+    'acc.skippedN': ['تم تخطي {n} (مولّدة مسبقاً)', '{n} skipped (already generated)'],
+    'acc.dupCode': ['رمز الحساب مستخدم مسبقاً', 'Account code already used'],
+    'cost.section': ['بنود التكلفة الإضافية', 'Additional cost items'],
+    'cost.sectionHint': ['أضف أي بند تريده لكل قطعة: شحن، جمارك، تخليص، تعبئة، تأمين… بمبلغ ثابت أو نسبة من سعر الشراء.', 'Add any per-unit item you need: shipping, customs, clearance, packaging, insurance… as a fixed amount or a % of the purchase cost.'],
+    'cost.addLine': ['إضافة بند', 'Add item'],
+    'cost.itemName': ['اسم البند', 'Item name'],
+    'cost.basis': ['الأساس', 'Basis'],
+    'cost.basisFixed': ['مبلغ ثابت (ر.س)', 'Fixed amount (SAR)'],
+    'cost.basisPct': ['% من سعر الشراء', '% of purchase cost'],
+    'cost.value': ['القيمة', 'Value'],
+    'cost.amount': ['المبلغ (ر.س)', 'Amount (SAR)'],
+    'cost.purchase': ['سعر الشراء (بدون ضريبة)', 'Purchase cost (ex-VAT)'],
+    'cost.purchaseHint': ['تكلفة الشراء من المورد قبل الضريبة', 'Supplier cost before VAT'],
+    'cost.marginHint': ['نسبة الربح المطلوبة من سعر البيع', 'Desired profit as a % of the selling price'],
+    'cost.linesTotal': ['مجموع البنود', 'Items total'],
+    'cost.landed': ['تكلفة الوصول للوحدة', 'Landed cost / unit'],
+    'cost.landedInc': ['التكلفة مع الضريبة', 'Cost incl. VAT'],
+    'cost.preview': ['معاينة فورية — السعر والربح لكل منصة', 'Live preview — price & profit per platform'],
+    'cost.overrideHint': ['الرقم الباهت داخل الخانة هو السعر المحسوب تلقائياً من الهامش. اكتب سعراً لتثبيته لهذه المنصة، أو اتركه فارغاً ليبقى تلقائياً — والقيمة اليدوية تُحفظ.', 'The faded number is the price auto-calculated from the margin. Type a price to fix it for that platform, or leave it empty to stay automatic.'],
+    'cost.sellPrice': ['سعر البيع', 'Sell price'],
+    'cost.netProfit': ['صافي الربح', 'Net profit'],
+    'cost.profitPct': ['الربح %', 'Profit %'],
+    'cost.auto': ['تلقائي', 'Auto'],
+    'cost.manual': ['يدوي', 'Manual'],
+    'cost.belowMin': ['أقل من الحد', 'Below minimum'],
+    'cost.presets': ['بنود جاهزة:', 'Quick items:'],
+    'cost.preset.ship': ['شحن', 'Shipping'],
+    'cost.preset.customs': ['جمارك', 'Customs'],
+    'cost.preset.clearance': ['تخليص', 'Clearance'],
+    'cost.preset.pack': ['تعبئة', 'Packaging'],
+    'cost.preset.insurance': ['تأمين', 'Insurance'],
+    'cost.preset.other': ['أخرى', 'Other'],
+    'cost.colLine': ['البند', 'Item'],
+    'cost.fixedTag': ['ثابت', 'fixed'],
+    'cost.pctTag': ['من الشراء', 'of cost'],
+    'cost.emptyLines': ['لا توجد بنود إضافية — التكلفة = سعر الشراء فقط', 'No extra items — cost equals the purchase cost'],
+    'cost.noPlatforms': ['لا توجد منصات مفعّلة بعد.', 'No active platforms yet.'],
+    'cost.frozenNote': ['التكلفة تتحدّث تلقائياً مع كل فاتورة شراء، وتُجمَّد على كل عملية بيع لحظة البيع — فتعديل سعر الشراء لاحقاً لا يغيّر أرباح المبيعات السابقة.', 'The cost follows every purchase invoice, and is frozen into each sale at sale time — later purchase-price changes never alter past sale profits.'],
+    'prod.landed': ['تكلفة الوصول', 'Landed cost'],
+    'login.help': ['لا أستطيع الدخول؟', "Can't sign in?"],
+    'login.helpTitle': ['استعادة الدخول', 'Sign-in recovery'],
+    'login.helpIntro': ['هذه البيانات محفوظة في متصفحك فقط. يمكنك هنا إعادة تعيين كلمة مرور المدير دون فقدان أي بيانات.', 'Your data lives in this browser only. You can reset the admin password here without losing anything.'],
+    'login.storageOk': ['التخزين في المتصفح يعمل', 'Browser storage works'],
+    'login.storageMem': ['التخزين محجوب — البيانات في الذاكرة فقط (يُفقد عند إغلاق التبويب)', 'Storage is blocked — data is kept in memory (lost on close)'],
+    'login.dbVersion': ['إصدار القاعدة', 'Database version'],
+    'login.usersInDb': ['المستخدمون المسجّلون', 'Registered users'],
+    'login.noUsers': ['لا يوجد مستخدمون في القاعدة — استخدم «إعادة تعيين المدير»', 'No users found — use “Reset admin”'],
+    'login.resetAdmin': ['إعادة تعيين كلمة مرور المدير', 'Reset admin password'],
+    'login.resetDone': ['تم — المستخدم admin وكلمة المرور admin123', 'Done — user admin / password admin123'],
+    'login.backupNow': ['تحميل نسخة احتياطية', 'Download a backup'],
+    'login.newDb': ['بدء قاعدة بيانات جديدة', 'Start a fresh database'],
+    'login.newDbWarn': ['سيتم حذف كل البيانات في هذا المتصفح واستبدالها بالبيانات التجريبية. متأكد؟', 'All data in this browser will be replaced by demo data. Are you sure?'],
+    'login.resetHint': ['إعادة التعيين تُغيّر كلمة مرور المدير إلى admin123 وتبقي كل بياناتك كما هي.', 'The reset sets the admin password to admin123 and keeps all your data untouched.'],
+    'login.backupDone': ['تم تنزيل النسخة الاحتياطية', 'Backup downloaded'],
+    'save.saved': ['محفوظ', 'Saved'],
+    'save.savedAt': ['آخر حفظ', 'Last saved'],
+    'save.memory': ['الذاكرة فقط — صدّر نسخة', 'Memory only — export now'],
+    'save.memoryHint': ['المتصفح يمنع الحفظ — نزّل نسخة احتياطية قبل الإغلاق', 'Browser storage is blocked — download a backup before closing'],
+    'set.persistence': ['الاحتفاظ بالبيانات', 'Data persistence'],
+    'set.persistHint': ['بياناتك تُحفظ داخل هذا المتصفح تلقائياً بعد كل إدخال، وتبقى كما هي عند تحديث الموقع — طالما فتحت الموقع من نفس العنوان (مثل رابط GitHub Pages الخاص بك) وبنفس المتصفح.', 'Your data is saved automatically in this browser after every entry and survives site updates — as long as you open the site from the same address (e.g. your GitHub Pages link) in the same browser.'],
+    'set.storageMode': ['مكان الحفظ', 'Storage'],
+    'set.storageDisk': ['متصفحك (localStorage) — دائم', 'Browser (localStorage) — permanent'],
+    'set.storageMem': ['الذاكرة فقط — لن يبقى بعد الإغلاق', 'Memory only — will not survive closing'],
+    'set.dbSize': ['حجم البيانات', 'Data size'],
+    'set.saves': ['عدد عمليات الحفظ', 'Saves'],
+    'set.snapshots': ['نسخ داخلية تلقائية', 'Automatic internal snapshots'],
+    'set.snapNow': ['خذ نسخة داخلية الآن', 'Snapshot now'],
+    'set.snapRestore': ['استعادة', 'Restore'],
+    'set.snapNone': ['لا توجد نسخ داخلية بعد', 'No snapshots yet'],
+    'set.snapDone': ['تم إنشاء نسخة داخلية', 'Snapshot created'],
+    'set.snapRestored': ['تمت الاستعادة من النسخة الداخلية', 'Restored from snapshot'],
+    'set.snapRestoreWarn': ['ستستبدل البيانات الحالية بهذه النسخة. نأخذ نسخة من الحالة الحالية أولاً. متأكد؟', 'Current data will be replaced by this snapshot (a snapshot of the current state is taken first). Continue?'],
+    'set.recovered': ['استُرجعت بياناتك تلقائياً', 'Your data was recovered automatically'],
+    'set.recoveredHint': ['وُجدت بيانات من إصدار سابق/نسخة داخلية وتم فتحها بنجاح. لم يُفقد شيء.', 'Data from an earlier version or an internal snapshot was found and opened successfully. Nothing was lost.'],
+    'set.copyHint': ['لاستخدام نفس البيانات على جهاز آخر أو متصفح آخر: صدّر نسخة JSON من هنا ثم استوردها هناك.', 'To use the same data on another device or browser: export a JSON backup here, then import it there.'],
+    'cmd.title': ['أوامر وبحث سريع', 'Commands & quick search'],
+    'cmd.ph': ['اكتب اسم صفحة، منتج، مورد، طلب، فاتورة، قيد أو حساب…', 'Type a page, product, supplier, order, invoice, entry or account…'],
+    'cmd.pages': ['الصفحات', 'Pages'],
+    'cmd.actions': ['أوامر سريعة', 'Quick commands'],
+    'cmd.recent': ['آخر ما استخدمته', 'Recently used'],
+    'cmd.quick': ['فتح نموذج الإضافة مباشرة', 'Opens the add form'],
+    'cmd.addOrder': ['تسجيل مبيعة', 'Record a sale'],
+    'cmd.addPurchase': ['فاتورة مشتريات جديدة', 'New purchase invoice'],
+    'cmd.addProduct': ['منتج جديد', 'New product'],
+    'cmd.addSupplier': ['مورد جديد', 'New supplier'],
+    'cmd.addEntry': ['قيد يومية جديد', 'New journal entry'],
+    'cmd.export': ['تنزيل نسخة احتياطية الآن', 'Download a backup now'],
+    'al.title': ['مركز التنبيهات', 'Alerts center'],
+    'al.count': ['{n} تنبيه', '{n} alerts'],
+    'al.none': ['كل شيء سليم — لا توجد تنبيهات', 'All good — no alerts'],
+    'al.open': ['فتح', 'Open'],
+    'al.lowStock': ['{n} منتج وصل حد إعادة الطلب — راجع المخزون', '{n} products reached the reorder level'],
+    'al.drafts': ['{n} قيد يومية غير مرحّل (مسودة)', '{n} unposted draft entries'],
+    'al.negStock': ['{n} منتج بمخزون سالب — راجع الحركات', '{n} products with negative stock'],
+    'al.noCost': ['{n} منتج بدون تكلفة مسجّلة — لن يُحسب ربحه', '{n} products without a recorded cost'],
+    'al.backupNever': ['لم تُنزّل نسخة احتياطية بعد — نزّلها الآن', 'No backup downloaded yet — do it now'],
+    'al.backupOld': ['آخر نسخة احتياطية قبل {n} يوم', 'Last backup {n} days ago'],
+    'al.inactiveContracts': ['{n} عقد شحن غير مفعّل', '{n} inactive carrier contracts'],
+    'qa.title': ['إجراءات سريعة', 'Quick actions'],
+    'qa.hint': ['اختصار: Ctrl + K يفتح البحث الشامل من أي صفحة.', 'Tip: Ctrl + K opens global search anywhere.'],
+    'sc.title': ['اختصارات لوحة المفاتيح', 'Keyboard shortcuts'],
+    'sc.key': ['الاختصار', 'Shortcut'],
+    'sc.does': ['الوظيفة', 'Action'],
+    'sc.palette': ['بحث شامل وأوامر', 'Global search & commands'],
+    'sc.undo': ['تراجع عن آخر حذف', 'Undo the last delete'],
+    'sc.nav': ['الانتقال بين الصفحات بالترتيب', 'Jump between pages'],
+    'sc.help': ['عرض هذه القائمة', 'Show this list'],
+    'sc.esc': ['إغلاق أي نافذة', 'Close any dialog'],
+    'undo.removed': ['تم الحذف', 'Deleted'],
+    'undo.done': ['تم التراجع — استُعيد السجل', 'Undone — record restored'],
+    'undo.none': ['لا يوجد ما يمكن التراجع عنه', 'Nothing to undo'],
+    'app.ver': ['الإصدار 2.5 — أوامر سريعة وتنبيهات', 'Version 2.5 — Quick commands & alerts'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -758,7 +976,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
 
     /* suppliers */
     'sup.title': ['إدارة الموردين', 'Suppliers'],
-    'sup.sub': ['أقسام الموردين، البيانات الضريبية وشروط الدفع', 'Supplier groups, tax data and payment terms'],
+    'sup.sub': ['أقسام الموردين وشروط الدفع', 'Supplier groups and payment terms'],
     'sup.groups': ['أقسام الموردين', 'Supplier groups'],
     'sup.groupName': ['اسم القسم', 'Group name'],
     'sup.groupManage': ['إدارة الأقسام', 'Manage groups'],
@@ -1318,11 +1536,25 @@ NX.sym = function () {
 NX.pct = function (v, dec) { return (v === null || v === undefined || !isFinite(Number(v))) ? '—' : NX.num(v, dec === undefined ? 2 : dec) + '%'; };
 NX.round = function (v, d) { const f = Math.pow(10, d === undefined ? 2 : d); return Math.round((Number(v) + Number.EPSILON) * f) / f; };
 NX.today = function () { const d = new Date(); return d.toISOString().slice(0, 10); };
-NX.date = function (iso) {
+NX.date = function (iso, withTime) {
   if (!iso) return '—';
   const s = String(iso).slice(0, 10).split('-');
-  if (s.length !== 3) return String(iso);
-  return s[2] + '/' + s[1] + '/' + s[0];
+  const d = s.length === 3 ? s[2] + '/' + s[1] + '/' + s[0] : String(iso);
+  if (!withTime) return d;
+  const m = String(iso).match(/T(\d{2}:\d{2})/);
+  return m ? d + ' · ' + m[1] : d;
+};
+NX.timeAgo = function (iso) {
+  if (!iso) return '—';
+  const t = new Date(iso).getTime();
+  if (!isFinite(t)) return '—';
+  const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if (s < 60) return NX.lang === 'ar' ? 'الآن' : 'now';
+  const m = Math.round(s / 60);
+  if (m < 60) return (NX.lang === 'ar' ? 'قبل ' : '') + m + (NX.lang === 'ar' ? ' دقيقة' : 'm ago');
+  const h = Math.round(m / 60);
+  if (h < 24) return (NX.lang === 'ar' ? 'قبل ' : '') + h + (NX.lang === 'ar' ? ' ساعة' : 'h ago');
+  return NX.date(iso);
 };
 NX.monthKey = function (iso) { return String(iso || '').slice(0, 7); };
 NX.uid = function (p) { return (p || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
@@ -1343,11 +1575,18 @@ NX.sortBy = (arr, f, dir) => arr.slice().sort((a, b) => {
   return dir === 'desc' ? -r : r;
 });
 NX.download = function (name, data, mime) {
-  const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
-  const url = URL.createObjectURL(blob);
+  const type = mime || 'application/octet-stream';
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  let url;
+  try { url = URL.createObjectURL(blob); }
+  catch (e) {
+    /* بيئة لا تدعم Blob URL (معاينات/اختبارات): استخدم data URI */
+    try { url = 'data:' + type + ';charset=utf-8,' + encodeURIComponent(data instanceof Blob ? '' : String(data)); }
+    catch (e2) { NX.toast && NX.toast('DOWNLOAD_UNSUPPORTED', 'err'); return; }
+  }
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
+  setTimeout(() => { try { if (URL.revokeObjectURL && url.indexOf('data:') !== 0) URL.revokeObjectURL(url); } catch (e) { } a.remove(); }, 1200);
 };
 NX.copy = async function (text) {
   try { await navigator.clipboard.writeText(text); NX.toast(NX.t('msg.copied'), 'ok'); }
@@ -1646,13 +1885,49 @@ NX.Pricing = (function () {
     };
   }
 
+  /* ------------------------------------------------------------
+     Landed cost — purchase cost + flexible named cost lines
+     (shipping, customs, clearance, packaging… anything the user adds).
+     Each line is either a fixed amount per unit or a % of the
+     purchase cost. This is the cost used for every price/profit
+     calculation and it is FROZEN into each sale line at sale time.
+     ------------------------------------------------------------ */
+  function costLines(p) {
+    return ((p && p.costLines) || []).map((l, i) => ({
+      id: l.id || ('cl' + i),
+      name: String(l.name === undefined || l.name === null ? '' : l.name).trim(),
+      basis: l.basis === 'pctCost' ? 'pctCost' : 'fixed',
+      value: NX.numOr(l.value, 0)
+    })).filter(l => l.name !== '' || l.value !== 0);
+  }
+  function lineAmount(line, purchaseExVat) {
+    const v = NX.numOr(line && line.value, 0);
+    return line && line.basis === 'pctCost'
+      ? NX.round(NX.numOr(purchaseExVat, 0) * v / 100, 2)
+      : NX.round(v, 2);
+  }
+  function landed(p) {
+    const purchase = NX.round(NX.numOr(p && p.lastCostExVat, 0), 2);
+    const items = costLines(p).map(l => Object.assign({}, l, { amount: lineAmount(l, purchase) }));
+    const linesTotal = NX.round(items.reduce((s, i) => s + i.amount, 0), 2);
+    const total = NX.round(purchase + linesTotal, 2);
+    const vatRate = p && p.vatRate !== undefined ? NX.numOr(p.vatRate, 15) : 15;
+    return {
+      purchase, items, linesTotal, total, vatRate,
+      vat: NX.round(total * vatRate / 100, 2),
+      totalIncVat: NX.round(total * (1 + vatRate / 100), 2),
+      extraPct: total > 0 ? NX.round(linesTotal / total * 100, 2) : 0
+    };
+  }
+  function landedExVat(p) { return landed(p).total; }
+
   /* Price a product for a marketplace using stored rules */
   function priceForProduct(product, platform, rule, opts) {
     const pf = platform || {};
     const settings = Object.assign({}, pf, (pf.settings || {}));
     const r = rule || {};
     return compute({
-      costExVat: product.lastCostExVat || product.costExVat || 0,
+      costExVat: landedExVat(product) || product.costExVat || 0,
       vatRate: product.vatRate === undefined ? 15 : product.vatRate,
       outVatRate: settings.outVatRate === undefined ? 15 : settings.outVatRate,
       platform: settings,
@@ -1669,7 +1944,7 @@ NX.Pricing = (function () {
     });
   }
 
-  return { compute, lineCalc, priceForProduct, roundPrice, DEFAULT_PLATFORM, norm };
+  return { compute, lineCalc, priceForProduct, roundPrice, DEFAULT_PLATFORM, norm, costLines, lineAmount, landed, landedExVat };
 })();
 
 
@@ -2169,30 +2444,46 @@ NX.XLSX = (function () {
    templates, orders, orderItems, returns, agentSupports, expenses,
    importLogs, templateRuns, auditLogs, meta
    ============================================================ */
+/* ⚠️ لا تغيّر هذا الاسم أبداً — هو مفتاح بيانات المستخدمين في المتصفح.
+   تغييره = فقدان كل ما أدخله المستخدم بعد أي تحديث. */
 NX.DB_KEY = 'NXERP_DB_V1';
-NX.APP_VERSION = '1.0.0';
+/* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
+NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
+NX.APP_VERSION = '2.5.0';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
-  let mem = null;
+  const mem = {};
   let ok = true;
   try { const k = '__nx_probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); }
   catch (e) { ok = false; }
   return {
     ok: () => ok,
     get(k) {
-      if (!ok) return mem;
-      try { return localStorage.getItem(k); } catch (e) { return mem; }
+      if (ok) { try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) { } }
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
     },
     set(k, v) {
-      if (!ok) { mem = v; return { ok: true, memory: true }; }
-      try { localStorage.setItem(k, v); return { ok: true }; }
-      catch (e) { mem = v; return { ok: false, error: e, memory: true }; }
+      mem[k] = v;                       /* الذاكرة دائماً كنسخة أمان */
+      if (ok) {
+        try { window.localStorage.setItem(k, v); return { ok: true }; }
+        catch (e) {
+          const quota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota|exceed/i.test(e.message || ''));
+          return { ok: false, error: e, quota: !!quota };
+        }
+      }
+      return { ok: false, memory: true, error: new Error('STORAGE_BLOCKED') };
     },
-    bytes() {
-      if (!ok) return mem ? mem.length : 0;
-      try { const v = localStorage.getItem(NX.DB_KEY); return v ? v.length : 0; } catch (e) { return 0; }
+    remove(k) { delete mem[k]; if (ok) { try { window.localStorage.removeItem(k); } catch (e) { } } },
+    keys() {
+      const out = [];
+      if (ok) { try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k) out.push(k); } } catch (e) { } }
+      Object.keys(mem).forEach(k => { if (out.indexOf(k) < 0) out.push(k); });
+      return out;
     },
+    size(k) { const v = this.get(k); return v ? v.length : 0; },
+    bytes() { return this.size(NX.DB_KEY); },
+    total() { return this.keys().reduce((n, k) => n + this.size(k), 0); },
     quota() { return 5 * 1024 * 1024; }
   };
 })();
@@ -2201,7 +2492,8 @@ NX.DB = (function () {
   const T = ['users', 'supplierGroups', 'suppliers', 'products', 'purchaseInvoices', 'purchaseItems',
     'priceHistory', 'movements', 'platforms', 'pricingRules', 'templates', 'orders', 'orderItems',
     'returns', 'agentSupports', 'expenses', 'importLogs', 'templateRuns', 'auditLogs',
-    'carriers', 'carrierContracts'];
+    'carriers', 'carrierContracts',
+    'accounts', 'journals', 'entries', 'entryLines'];
 
   function emptyState() {
     const s = { meta: defaultMeta() };
@@ -2217,26 +2509,138 @@ NX.DB = (function () {
     };
   }
 
-  function load() {
-    const raw = NX.Store.get(NX.DB_KEY);
+  const SNAP_TAG = NX.DB_KEY + '_SNAP_';
+  const SNAP_SLOTS = [SNAP_TAG + 'A', SNAP_TAG + 'B', SNAP_TAG + 'C'];
+  let lastRaw = '';
+  let saves = 0;
+  let adoptedFrom = null;
+  let corruptKey = null;
+
+  function parseState(raw) {
     if (!raw) return null;
     try {
       const st = JSON.parse(raw);
+      if (!st || typeof st !== 'object' || !st.meta) return null;
       T.forEach(t => { if (!Array.isArray(st[t])) st[t] = []; });
       st.meta = Object.assign(defaultMeta(), st.meta || {});
       return st;
-    } catch (e) { console.error('DB corrupt', e); return null; }
+    } catch (e) { return null; }
+  }
+  function snapKeys() { return NX.Store.keys().filter(k => k.indexOf(SNAP_TAG) === 0); }
+
+  /* يقرأ أفضل نسخة متاحة: المفتاح الأساسي، ثم الأسماء البديلة، ثم اللقطات الداخلية.
+     لا يحذف شيئاً أبداً — أي نص تالف يُحفظ جانباً للاسترجاع. */
+  function load() {
+    const cands = [];
+    const primaryRaw = NX.Store.get(NX.DB_KEY);
+    if (primaryRaw) cands.push({ key: NX.DB_KEY, raw: primaryRaw });
+    /* النص التالف لا يُحذف أبداً — يُحفظ جانباً للاسترجاع اليدوي */
+    if (primaryRaw && !parseState(primaryRaw)) {
+      corruptKey = NX.DB_KEY + '_CORRUPT_' + Date.now();
+      NX.Store.set(corruptKey, primaryRaw);
+    }
+    NX.Store.keys().forEach(k => {
+      if (NX.DB_ALIASES.indexOf(k) >= 0) { const raw = NX.Store.get(k); if (raw) cands.push({ key: k, raw }); }
+    });
+    snapKeys().forEach(k => { const raw = NX.Store.get(k); if (raw) cands.push({ key: k, raw }); });
+
+    let best = null;
+    cands.forEach(c => {
+      const st = parseState(c.raw);
+      if (!st) return;
+      c.st = st; c.at = String(st.meta.updatedAt || st.meta.createdAt || '');
+      if (!best || c.at > best.at) best = c;
+    });
+
+    if (!best) return null;
+    if (best.key !== NX.DB_KEY) adoptedFrom = best.key;
+    lastRaw = best.key === NX.DB_KEY ? best.raw : '';
+    return best.st;
+  }
+
+  function snapshotNow(reason) {
+    const st = NX.state;
+    if (!st) return null;
+    const raw = JSON.stringify(st);
+    if (raw.length > 3000000) return null;          /* لا نضغط على المساحة بملفات ضخمة */
+    const used = snapKeys();
+    let target = SNAP_SLOTS.filter(k => used.indexOf(k) < 0)[0];
+    if (!target) {
+      let oldest = null, oldestAt = null;
+      used.slice().sort().forEach(k => {
+        const s2 = parseState(NX.Store.get(k));
+        const at = s2 ? String(s2.meta.updatedAt || '') : '';
+        if (oldest === null || at < oldestAt) { oldest = k; oldestAt = at; }
+      });
+      target = oldest || SNAP_SLOTS[0];
+    }
+    let r = NX.Store.set(target, raw);
+    if (!r.ok && r.quota) {
+      /* مساحة ممتلئة: نتخلّص من أقدم لقطة أخرى ونعيد المحاولة */
+      const other = snapKeys().filter(k => k !== target).sort()[0];
+      if (other) NX.Store.remove(other);
+      r = NX.Store.set(target, raw);
+    }
+    if (r.ok) NX.DB.lastSnapshot = { key: target, at: st.meta.updatedAt, reason: reason || '' };
+    return r.ok ? target : null;
+  }
+
+  function snapshots() {
+    return snapKeys().map(k => {
+      const st = parseState(NX.Store.get(k));
+      return st ? {
+        key: k, at: st.meta.updatedAt || st.meta.createdAt || '', bytes: NX.Store.size(k),
+        counts: { products: st.products.length, orders: st.orders.length, purchases: st.purchaseInvoices.length, entries: st.entries.length }
+      } : null;
+    }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
+  }
+
+  function restoreSnapshot(key) {
+    const st = parseState(NX.Store.get(key));
+    if (!st) return false;
+    NX.state = st;
+    lastRaw = '';
+    save();
+    return true;
   }
 
   function save() {
     const st = NX.state;
+    if (!st) return { ok: false };
     st.meta.updatedAt = new Date().toISOString();
-    const r = NX.Store.set(NX.DB_KEY, JSON.stringify(st));
-    if (!r.ok) {
+    st.meta.saveCount = (st.meta.saveCount || 0) + 1;
+    const raw = JSON.stringify(st);
+    if (raw === lastRaw) return { ok: true, skipped: true };
+    let r = NX.Store.set(NX.DB_KEY, raw);
+    if (!r.ok && r.quota) {
+      /* حرّر مساحة: احذف اللقطات القديمة ثم أعد المحاولة */
+      snapKeys().sort().forEach(k => NX.Store.remove(k));
+      r = NX.Store.set(NX.DB_KEY, raw);
+    }
+    if (r.ok) {
+      lastRaw = raw;
+      saves++;
+      NX.DB.lastSaved = st.meta.updatedAt;
+      NX.DB.mode = 'disk';
+      if (saves % 20 === 0) snapshotNow('auto');
+      if (NX.markSaved) NX.markSaved();
+    } else {
+      NX.DB.mode = 'memory';
       NX.toast && NX.toast(NX.t('msg.storageFull'), 'err');
       console.warn('storage write failed', r.error);
     }
     return r;
+  }
+
+  function storageInfo() {
+    const snaps = snapshots();
+    return {
+      ok: NX.Store.ok(), mode: NX.DB.mode || (NX.Store.ok() ? 'disk' : 'memory'),
+      key: NX.DB_KEY, bytes: NX.Store.bytes(), totalBytes: NX.Store.total(), quota: NX.Store.quota(),
+      lastSaved: NX.DB.lastSaved || (NX.state && NX.state.meta ? NX.state.meta.updatedAt : null),
+      saves: NX.state && NX.state.meta ? (NX.state.meta.saveCount || saves) : saves, snapshots: snaps,
+      lastSnapshot: NX.DB.lastSnapshot || null, adoptedFrom: adoptedFrom, corruptKey: corruptKey
+    };
   }
 
   function table(name) { return (NX.state[name] = NX.state[name] || []); }
@@ -2284,12 +2688,14 @@ NX.DB = (function () {
   }
 
   function reset(withSeed) {
+    snapshotNow('before-reset');
     NX.state = emptyState();
     if (withSeed) NX.Seed.run(NX.state);
     save();
   }
 
   function clearDemo() {
+    snapshotNow('before-clear-demo');
     const st = NX.state;
     const demoOrders = st.orders.filter(o => o.demo).map(o => o.id);
     const demoInvoices = st.purchaseInvoices.filter(o => o.demo).map(o => o.id);
@@ -2307,6 +2713,9 @@ NX.DB = (function () {
     st.templates = st.templates.filter(t => !t.demo);
     st.carrierContracts = st.carrierContracts.filter(c => !c.demo);
     st.carriers = st.carriers.filter(c => !c.demo);
+    const demoEntries = st.entries.filter(e => e.demo).map(e => e.id);
+    st.entryLines = st.entryLines.filter(l => demoEntries.indexOf(l.entryId) < 0);
+    st.entries = st.entries.filter(e => !e.demo);
     st.importLogs = [];
     st.templateRuns = [];
     st.meta.demo = false;
@@ -2322,6 +2731,7 @@ NX.DB = (function () {
     return JSON.stringify(payload, null, 2);
   }
   function importJSON(text) {
+    snapshotNow('before-import');
     const p = JSON.parse(text);
     const data = p.data || p;
     if (!data || !data.meta || !Array.isArray(data.products)) throw new Error('INVALID_BACKUP');
@@ -2332,7 +2742,9 @@ NX.DB = (function () {
     return true;
   }
 
-  return { T, load, save, table, byId, add, update, remove, removeWhere, log, reset, clearDemo, exportJSON, importJSON, emptyState, defaultMeta, exists: id => !!byId };
+  return { T, load, save, table, byId, add, update, remove, removeWhere, log, reset, clearDemo, exportJSON, importJSON, emptyState, defaultMeta, exists: id => !!byId,
+    snapshotNow, snapshots, restoreSnapshot, storageInfo, parseState };
+  /* ملاحظة: NX.DB.adoptedFrom / NX.DB.corruptKey تُقرأ من storageInfo() */
 })();
 
 /* ============================================================
@@ -2351,6 +2763,51 @@ NX.Seed = (function () {
   }
   const H = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h; };
   const pass = p => 'h' + H(p);
+
+  /* chart of accounts + journals — reused by the seed and by migration */
+  const CHART = [
+    ['1010', 'الصندوق (نقدية)', 'Cash on hand', 'asset'],
+    ['1020', 'البنك', 'Bank', 'asset'],
+    ['1030', 'ذمم المنصات', 'Marketplace receivables', 'asset'],
+    ['1040', 'المخزون', 'Inventory', 'asset'],
+    ['1050', 'ضريبة القيمة المضافة - مدخلات', 'Input VAT', 'asset'],
+    ['2010', 'الموردون', 'Accounts payable', 'liability'],
+    ['2020', 'ضريبة القيمة المضافة - مخرجات', 'Output VAT', 'liability'],
+    ['3010', 'رأس المال', 'Capital', 'equity'],
+    ['3020', 'الأرباح المحتجزة', 'Retained earnings', 'equity'],
+    ['4010', 'إيرادات المبيعات', 'Sales revenue', 'revenue'],
+    ['4090', 'إيرادات أخرى', 'Other income', 'revenue'],
+    ['5010', 'تكلفة المبيعات', 'Cost of goods sold', 'expense'],
+    ['5020', 'عمولات ورسوم المنصات', 'Marketplace fees', 'expense'],
+    ['5030', 'مصاريف الشحن', 'Shipping expense', 'expense'],
+    ['5040', 'دعم الوكيل', 'Agent support', 'expense'],
+    ['5050', 'مصاريف تشغيلية', 'Operating expenses', 'expense']
+  ];
+  const JOURNALS = [
+    ['GEN', 'يومية عامة', 'Miscellaneous', 'general', '1010'],
+    ['SAL', 'يومية المبيعات', 'Sales journal', 'sale', '1030'],
+    ['PUR', 'يومية المشتريات', 'Purchase journal', 'purchase', '2010'],
+    ['BNK', 'يومية البنك', 'Bank journal', 'bank', '1020'],
+    ['CSH', 'يومية الصندوق', 'Cash journal', 'cash', '1010']
+  ];
+  function chart(st, now) {
+    if (!st.accounts) st.accounts = [];
+    if (!st.journals) st.journals = [];
+    const ts = now || new Date().toISOString();
+    if (!st.accounts.length) {
+      CHART.forEach(a => st.accounts.push({
+        id: 'acc_' + a[0], code: a[0], name: a[1], nameEn: a[2], type: a[3], active: true, demo: true, createdAt: ts
+      }));
+    }
+    if (!st.journals.length) {
+      JOURNALS.forEach(j => st.journals.push({
+        id: 'jrn_' + j[0], code: j[0], name: j[1], nameEn: j[2], type: j[3],
+        defaultAccountId: 'acc_' + j[4], active: true, demo: true
+      }));
+    }
+    return st;
+  }
+  const journals = chart;
 
   function run(st) {
     const R = rng(20260315);
@@ -2636,6 +3093,22 @@ NX.Seed = (function () {
       id: 'exp_' + i, name: n, amount: a, date: daysAgo(dd), category: 'تشغيلية', notes: '', demo: true
     }));
 
+    /* ---------- chart of accounts + journals ---------- */
+    chart(st, now);
+
+    /* opening balance entry (posted) */
+    const openDate = daysAgo(120);
+    const openEntry = {
+      id: 'ent_open', no: 'GEN/' + openDate.slice(0, 4) + '/0001', journalId: 'jrn_GEN',
+      date: openDate, ref: 'رصيد افتتاحي', partner: '', narration: 'إثبات رأس المال النقدي عند بدء النشاط',
+      state: 'posted', source: 'manual', sourceId: '', demo: true, createdAt: now, postedAt: now
+    };
+    st.entries.push(openEntry);
+    st.entryLines.push(
+      { id: 'entl_open_1', entryId: openEntry.id, accountId: 'acc_1010', label: 'رصيد افتتاحي', partner: '', debit: 500000, credit: 0, demo: true },
+      { id: 'entl_open_2', entryId: openEntry.id, accountId: 'acc_3010', label: 'رأس المال', partner: '', debit: 0, credit: 500000, demo: true }
+    );
+
     /* ---------- audit trail sample ---------- */
     st.auditLogs.push({ id: 'log_init', ts: now, user: 'system', role: 'admin', action: 'seed', entity: 'database', entityId: '', details: 'تم تهيئة بيانات تجريبية (flags: demo=true)' });
     return st;
@@ -2646,10 +3119,25 @@ NX.Seed = (function () {
     return st;
   }
 
-  return { run, seedTemplates, pass };
+  return { run, seedTemplates, pass, hashRaw: H, chart, journals };
 })();
 
 /* Initialise: load existing DB or create a demo one on first run */
+NX.migrate = function (st) {
+  const before = st.meta.version;
+  NX.DB.T.forEach(t => { if (!Array.isArray(st[t])) st[t] = []; });
+  if (!st.accounts.length || !st.journals.length) {
+    NX.Seed.chart(st, new Date().toISOString());
+    NX.DB.log('migrate', 'accounts', '', 'chart of accounts added');
+  }
+  st.meta.version = NX.APP_VERSION;
+  if (before !== NX.APP_VERSION) {
+    NX.DB.log('migrate', 'meta', '', String(before) + ' → ' + NX.APP_VERSION);
+    NX.DB.save();
+  }
+  return st;
+};
+
 NX.boot = function () {
   let st = NX.DB.load();
   if (!st) {
@@ -2658,8 +3146,19 @@ NX.boot = function () {
     NX.DB.save();
   } else {
     NX.state = st;
+    /* لقطة أمان للحالة القادمة من الجلسة السابقة، قبل أي ترقية */
+    NX.DB.snapshotNow('boot');
+    NX.migrate(st);
+    const info = NX.DB.storageInfo();
+    if (info.adoptedFrom || info.corruptKey) {
+      NX.DB.save();
+      NX.DB.recovered = info;
+    }
   }
   NX.meta = NX.state.meta;
+  const finfo = NX.DB.storageInfo();
+  NX.DB.mode = finfo.mode;
+  if (!finfo.snapshots.length) NX.DB.snapshotNow('first-run');
 };
 
 
@@ -3208,6 +3707,419 @@ NX.ship = {
 };
 
 
+/* ==== 17_cost.js ==== */
+/* ============================================================
+   PRODUCT COSTING — بنود التكلفة المرنة + معاينة الأسعار
+   ------------------------------------------------------------
+   The math lives in NX.Pricing.landed() (accounting layer);
+   this module is the UI/helper layer used by the product form,
+   the product details sheet and the pricing engine pages.
+   ============================================================ */
+NX.cost = (function () {
+
+  /* quick-add presets (labels are translated, values left at 0) */
+  function presets() {
+    return [
+      { key: 'ship', name: NX.t('cost.preset.ship'), basis: 'fixed', value: 0 },
+      { key: 'customs', name: NX.t('cost.preset.customs'), basis: 'pctCost', value: 0 },
+      { key: 'clearance', name: NX.t('cost.preset.clearance'), basis: 'fixed', value: 0 },
+      { key: 'pack', name: NX.t('cost.preset.pack'), basis: 'fixed', value: 0 },
+      { key: 'insurance', name: NX.t('cost.preset.insurance'), basis: 'pctCost', value: 0 },
+      { key: 'other', name: NX.t('cost.preset.other'), basis: 'fixed', value: 0 }
+    ];
+  }
+
+  /* normalise a raw list coming from the DB / form */
+  function norm(lines) { return NX.Pricing.costLines({ costLines: lines }); }
+
+  function landed(product) { return NX.Pricing.landed(product); }
+
+  /* rule for a platform (platform-specific first, then the global rule) */
+  function ruleFor(platformId) {
+    const st = NX.state;
+    return st.pricingRules.find(r => r.platformId === platformId) ||
+      st.pricingRules.find(r => !r.platformId) || {};
+  }
+
+  /* one row per active platform: auto price from the margin, manual override wins */
+  function rowsFor(product, opts) {
+    const o = opts || {};
+    const st = NX.state;
+    const prices = o.prices || (product && product.platformPrices) || {};
+    const rows = [];
+    (st.platforms || []).filter(p => p.active !== false).forEach(pf => {
+      const rule = ruleFor(pf.id);
+      const base = Object.assign({}, rule);
+      if (o.marginPct !== undefined && o.marginPct !== '' && o.marginPct !== null) {
+        base.profitMode = 'pctPrice';
+        base.profitValue = NX.numOr(o.marginPct, 0);
+      }
+      const auto = NX.Pricing.priceForProduct(product, pf, base, {});
+      const manual = prices[pf.id] ? NX.numOr(prices[pf.id], 0) : null;
+      const res = manual ? NX.Pricing.priceForProduct(product, pf, base, { price: manual }) : auto;
+      rows.push({
+        platform: pf, rule, autoPrice: auto.price, manual: manual || null,
+        price: res.price, res, marginPct: res.marginRevenue, profit: res.netProfit
+      });
+    });
+    return rows;
+  }
+
+  /* cheap/expensive summary across platforms */
+  function summary(product, opts) {
+    const rows = rowsFor(product, opts);
+    if (!rows.length) return { rows, best: null, worst: null, min: 0, max: 0 };
+    const sorted = rows.slice().sort((a, b) => a.price - b.price);
+    return { rows, best: sorted[0], worst: sorted[sorted.length - 1], min: sorted[0].price, max: sorted[sorted.length - 1].price };
+  }
+
+  /* plain-HTML breakdown table (used in the product details sheet) */
+  function breakdownHtml(product) {
+    const L = landed(product);
+    const rows = L.items.map(i => '<tr><td>' + NX.esc(i.name) + '</td>' +
+      '<td class="mini">' + (i.basis === 'pctCost' ? NX.num(i.value, 2) + '% ' + NX.t('cost.pctTag') : NX.t('cost.fixedTag')) + '</td>' +
+      '<td class="num">' + NX.money(i.amount) + '</td></tr>').join('');
+    return '<table class="dt"><thead><tr><th>' + NX.t('cost.colLine') + '</th><th>' + NX.t('cost.basis') + '</th><th class="num">' + NX.t('cost.amount') + '</th></tr></thead><tbody>' +
+      '<tr><td><b>' + NX.t('cost.purchase') + '</b></td><td class="mini">—</td><td class="num"><b>' + NX.money(L.purchase) + '</b></td></tr>' +
+      (rows || '') +
+      (L.items.length ? '' : '<tr><td colspan="3" class="mini">' + NX.t('cost.emptyLines') + '</td></tr>') +
+      '</tbody><tfoot><tr><td colspan="2"><b>' + NX.t('cost.landed') + '</b></td><td class="num"><b>' + NX.money(L.total) + '</b></td></tr>' +
+      '<tr><td colspan="2" class="mini">' + NX.t('cost.landedInc') + ' (' + NX.pct(L.vatRate) + ')</td><td class="num">' + NX.money(L.totalIncVat) + '</td></tr></tfoot></table>';
+  }
+
+  /* plain-HTML platform price table */
+  function platformHtml(product) {
+    const rows = rowsFor(product, {});
+    if (!rows.length) return '<div class="mini">' + NX.t('cost.noPlatforms') + '</div>';
+    return '<table class="dt"><thead><tr><th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('cost.sellPrice') + '</th>' +
+      '<th class="num">' + NX.t('cost.netProfit') + '</th><th class="num">' + NX.t('cost.profitPct') + '</th><th>' + NX.t('cost.basis') + '</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td>' + NX.esc(r.platform.name) + '</td>' +
+        '<td class="num"><b>' + NX.money(r.price) + '</b></td>' +
+        '<td class="num ' + (r.profit < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(r.profit) + '</td>' +
+        '<td class="num">' + NX.pct(r.marginPct) + '</td>' +
+        '<td>' + NX.badge(r.manual ? NX.t('cost.manual') : NX.t('cost.auto'), r.manual ? 'b-warn' : 'b-mute') + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  return { presets, norm, landed, rowsFor, ruleFor, summary, breakdownHtml, platformHtml };
+})();
+
+
+/* ==== 18_accounting.js ==== */
+/* ============================================================
+   ACCOUNTING CORE — دليل الحسابات، القيود، الأستاذ، ميزان المراجعة
+   ------------------------------------------------------------
+   Odoo-style double entry:
+   • accounts  : code / name / type (asset, liability, equity, revenue, expense)
+   • journals  : GEN, SAL, PUR, BNK, CSH
+   • entries   : header (no, date, journal, ref, partner, narration, state)
+   • entryLines: accountId + label + debit + credit (must balance)
+
+   Every figure in this module comes from posted entries only,
+   so the trial balance and the ledger can never drift apart.
+   ============================================================ */
+NX.acc = (function () {
+
+  const TYPE_ORDER = ['asset', 'liability', 'equity', 'revenue', 'expense'];
+  const DEBIT_NATURE = { asset: 1, expense: 1, liability: -1, equity: -1, revenue: -1 };
+
+  const st = () => NX.state;
+  function shift(dateStr, days) {
+    const d = new Date(String(dateStr) + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  const money = v => NX.round(NX.numOr(v, 0), 2);
+
+  function accounts(opt) {
+    const o = opt || {};
+    return st().accounts.filter(a => (o.all || a.active !== false) && (!o.type || a.type === o.type))
+      .slice().sort((a, b) => String(a.code).localeCompare(String(b.code)));
+  }
+  function account(id) { return st().accounts.find(a => a.id === id) || null; }
+  function accountByCode(code) { return st().accounts.find(a => String(a.code) === String(code)) || null; }
+  function journals() { return st().journals.filter(j => j.active !== false); }
+  function journal(id) { return st().journals.find(j => j.id === id) || null; }
+
+  function linesOf(entryId) {
+    return st().entryLines.filter(l => l.entryId === entryId);
+  }
+
+  function totals(entryOrId) {
+    const id = typeof entryOrId === 'string' ? entryOrId : (entryOrId && entryOrId.id);
+    const ls = linesOf(id);
+    const debit = money(ls.reduce((s, l) => s + NX.numOr(l.debit, 0), 0));
+    const credit = money(ls.reduce((s, l) => s + NX.numOr(l.credit, 0), 0));
+    return { debit, credit, diff: money(debit - credit), balanced: Math.abs(debit - credit) < 0.005, count: ls.length };
+  }
+
+  /* number like SAL/2026/0007 */
+  function nextNo(journalId, date) {
+    const j = journal(journalId);
+    const code = j ? j.code : 'GEN';
+    const year = String(date || NX.today()).slice(0, 4);
+    const prefix = code + '/' + year + '/';
+    let max = 0;
+    st().entries.forEach(e => {
+      if (String(e.no || '').indexOf(prefix) === 0) {
+        const n = parseInt(String(e.no).slice(prefix.length), 10);
+        if (isFinite(n) && n > max) max = n;
+      }
+    });
+    return prefix + String(max + 1).padStart(4, '0');
+  }
+
+  /* validate a set of lines before saving */
+  function validate(lines) {
+    const clean = (lines || []).filter(l => l && l.accountId && (NX.numOr(l.debit, 0) !== 0 || NX.numOr(l.credit, 0) !== 0));
+    if (clean.length < 2) return { ok: false, reason: 'lines' };
+    if (clean.some(l => !account(l.accountId))) return { ok: false, reason: 'account' };
+    const t = money(clean.reduce((s, l) => s + NX.numOr(l.debit, 0), 0));
+    const c = money(clean.reduce((s, l) => s + NX.numOr(l.credit, 0), 0));
+    if (Math.abs(t - c) > 0.005) return { ok: false, reason: 'unbalanced', debit: t, credit: c };
+    if (t === 0) return { ok: false, reason: 'zero' };
+    return { ok: true, lines: clean, total: t };
+  }
+
+  /* create an entry (draft by default) ---------------------------------- */
+  function create(cfg) {
+    const c = cfg || {};
+    const v = validate(c.lines);
+    if (!v.ok) return { ok: false, reason: v.reason, debit: v.debit, credit: v.credit };
+    const date = c.date || NX.today();
+    const entry = NX.DB.add('entries', {
+      no: c.no || nextNo(c.journalId, date),
+      journalId: c.journalId || (journals()[0] || {}).id,
+      date, ref: c.ref || '', partner: c.partner || '', narration: c.narration || '',
+      state: c.post ? 'posted' : 'draft',
+      source: c.source || 'manual', sourceId: c.sourceId || '', demo: !!c.demo,
+      createdAt: new Date().toISOString(), postedAt: c.post ? new Date().toISOString() : null
+    });
+    v.lines.forEach(l => NX.DB.add('entryLines', {
+      entryId: entry.id, accountId: l.accountId, label: l.label || '', partner: l.partner || c.partner || '',
+      debit: money(Math.max(NX.numOr(l.debit, 0), 0)), credit: money(Math.max(NX.numOr(l.credit, 0), 0)),
+      demo: !!c.demo
+    }, { silent: true }));
+    NX.DB.log('create', 'entries', entry.id, entry.no);
+    return { ok: true, entry };
+  }
+
+  function update(id, cfg) {
+    const e = st().entries.find(x => x.id === id);
+    if (!e) return { ok: false, reason: 'missing' };
+    if (e.state === 'posted') return { ok: false, reason: 'posted' };
+    const c = cfg || {};
+    const v = validate(c.lines);
+    if (!v.ok) return { ok: false, reason: v.reason, debit: v.debit, credit: v.credit };
+    NX.DB.update('entries', id, { date: c.date || e.date, journalId: c.journalId || e.journalId, ref: c.ref || '', partner: c.partner || '', narration: c.narration || '' });
+    NX.DB.removeWhere('entryLines', l => l.entryId === id);
+    v.lines.forEach(l => NX.DB.add('entryLines', {
+      entryId: id, accountId: l.accountId, label: l.label || '', partner: l.partner || c.partner || '',
+      debit: money(Math.max(NX.numOr(l.debit, 0), 0)), credit: money(Math.max(NX.numOr(l.credit, 0), 0)), demo: !!e.demo
+    }, { silent: true }));
+    NX.DB.log('update', 'entries', id, e.no);
+    return { ok: true };
+  }
+
+  function post(id) {
+    const e = st().entries.find(x => x.id === id);
+    if (!e) return { ok: false, reason: 'missing' };
+    const t = totals(id);
+    if (!t.balanced || t.debit === 0) return { ok: false, reason: 'unbalanced', t };
+    NX.DB.update('entries', id, { state: 'posted', postedAt: new Date().toISOString() });
+    NX.DB.log('post', 'entries', id, e.no);
+    return { ok: true };
+  }
+  function unpost(id) {
+    const e = st().entries.find(x => x.id === id);
+    if (!e) return { ok: false, reason: 'missing' };
+    NX.DB.update('entries', id, { state: 'draft', postedAt: null });
+    NX.DB.log('unpost', 'entries', id, e.no);
+    return { ok: true };
+  }
+  function removeEntry(id) {
+    const e = st().entries.find(x => x.id === id);
+    if (!e) return { ok: false, reason: 'missing' };
+    if (e.state === 'posted') return { ok: false, reason: 'posted' };
+    NX.DB.removeWhere('entryLines', l => l.entryId === id);
+    NX.DB.remove('entries', id);
+    NX.DB.log('delete', 'entries', id, e.no);
+    return { ok: true };
+  }
+
+  function postedEntries(from, to) {
+    return st().entries.filter(e => e.state === 'posted' &&
+      (!from || e.date >= from) && (!to || e.date <= to));
+  }
+
+  /* ---------------- reports ---------------- */
+
+  function trialBalance(from, to) {
+    const ents = postedEntries(from, to);
+    const ids = ents.map(e => e.id);
+    const map = {};
+    st().entryLines.forEach(l => {
+      if (ids.indexOf(l.entryId) < 0) return;
+      const a = account(l.accountId);
+      if (!a) return;
+      const row = map[a.id] = map[a.id] || { account: a, debit: 0, credit: 0 };
+      row.debit = money(row.debit + NX.numOr(l.debit, 0));
+      row.credit = money(row.credit + NX.numOr(l.credit, 0));
+    });
+    const rows = Object.keys(map).map(k => map[k]).sort((x, y) => String(x.account.code).localeCompare(String(y.account.code)));
+    rows.forEach(r => {
+      r.balance = money(r.debit - r.credit);
+      r.nature = r.balance === 0 ? 0 : (DEBIT_NATURE[r.account.type] > 0 ? r.balance : -r.balance);
+      r.side = r.balance > 0 ? 'debit' : (r.balance < 0 ? 'credit' : '');
+    });
+    const totals_ = {
+      debit: money(rows.reduce((s, r) => s + r.debit, 0)),
+      credit: money(rows.reduce((s, r) => s + r.credit, 0))
+    };
+    totals_.diff = money(totals_.debit - totals_.credit);
+    totals_.balanced = Math.abs(totals_.diff) < 0.005;
+    return { rows, totals: totals_ };
+  }
+
+  /* balance of one account: debit positive */
+  function accountBalance(accountId, from, to) {
+    const ents = postedEntries(from, to);
+    const ids = ents.map(e => e.id);
+    let d = 0, c = 0;
+    st().entryLines.forEach(l => {
+      if (l.accountId !== accountId || ids.indexOf(l.entryId) < 0) return;
+      d += NX.numOr(l.debit, 0); c += NX.numOr(l.credit, 0);
+    });
+    return money(d - c);
+  }
+
+  function ledger(accountId, from, to) {
+    const opening = accountBalance(accountId, null, from ? shift(from, -1) : null);
+    const ents = postedEntries(from, to).slice().sort((a, b) => (a.date === b.date ? String(a.no).localeCompare(String(b.no)) : a.date.localeCompare(b.date)));
+    const rows = [];
+    let run = opening;
+    ents.forEach(e => {
+      linesOf(e.id).forEach(l => {
+        if (l.accountId !== accountId) return;
+        run = money(run + NX.numOr(l.debit, 0) - NX.numOr(l.credit, 0));
+        rows.push({
+          entry: e, line: l, date: e.date, no: e.no, label: l.label || e.ref || '', partner: l.partner || e.partner || '',
+          debit: money(l.debit), credit: money(l.credit), balance: run
+        });
+      });
+    });
+    return {
+      opening, rows, closing: run,
+      totalDebit: money(rows.reduce((s, r) => s + r.debit, 0)),
+      totalCredit: money(rows.reduce((s, r) => s + r.credit, 0))
+    };
+  }
+
+  /* ---------------- automatic entries from operations ---------------- */
+
+  function accOf(code) {
+    const a = accountByCode(code);
+    if (!a) throw new Error('MISSING_ACCOUNT:' + code);
+    return a.id;
+  }
+
+  function saleEntry(order) {
+    const items = st().orderItems.filter(i => i.orderId === order.id && i.returned !== true);
+    if (!items.length) return null;
+    const sum = k => money(items.reduce((s, i) => s + NX.numOr(i[k], 0), 0));
+    const revenue = sum('revenueExVat');
+    const outVat = sum('outputVat');
+    const commission = money(sum('commissionNet') + sum('shippingNet') + sum('serviceNet') + sum('paymentNet'));
+    const commVat = sum('commissionVat');
+    const cogs = sum('costAtSale');
+    const receivable = money(revenue + outVat - commission - commVat);
+    const lines = [
+      { accountId: accOf('1030'), label: 'ذمم ' + NX.opt.platformName(order.platformId), debit: receivable, credit: 0 },
+      { accountId: accOf('5020'), label: 'عمولات ورسوم', debit: commission, credit: 0 },
+      { accountId: accOf('1050'), label: 'ضريبة مدخلات على العمولة', debit: commVat, credit: 0 },
+      { accountId: accOf('4010'), label: 'مبيعات', debit: 0, credit: revenue },
+      { accountId: accOf('2020'), label: 'ضريبة مخرجات', debit: 0, credit: outVat },
+      { accountId: accOf('5010'), label: 'تكلفة المبيعات', debit: cogs, credit: 0 },
+      { accountId: accOf('1040'), label: 'صرف من المخزون', debit: 0, credit: cogs }
+    ].filter(l => NX.numOr(l.debit, 0) !== 0 || NX.numOr(l.credit, 0) !== 0);
+    return {
+      journalId: 'jrn_SAL', date: order.saleDate || order.orderDate || NX.today(),
+      ref: order.orderNo + '', partner: '', narration: 'قيد مبيعات آلي — ' + order.orderNo,
+      source: 'sale', sourceId: order.id, lines
+    };
+  }
+
+  function purchaseEntry(inv) {
+    const items = st().purchaseItems.filter(i => i.invoiceId === inv.id);
+    if (!items.length) return null;
+    const net = money(items.reduce((s, i) => s + NX.numOr(i.costExVat, 0) * NX.numOr(i.qty, 0), 0));
+    const vat = money(items.reduce((s, i) => s + NX.numOr(i.costExVat, 0) * NX.numOr(i.qty, 0) * NX.numOr(i.vatRate, 15) / 100, 0));
+    const supplier = NX.opt.supplierName(inv.supplierId);
+    const lines = [
+      { accountId: accOf('1040'), label: 'إضافة للمخزون', debit: net, credit: 0 },
+      { accountId: accOf('1050'), label: 'ضريبة مدخلات', debit: vat, credit: 0 },
+      { accountId: accOf('2010'), label: supplier || 'مورد', debit: 0, credit: money(net + vat), partner: supplier }
+    ];
+    return {
+      journalId: 'jrn_PUR', date: inv.date || NX.today(), ref: inv.number || '',
+      partner: supplier, narration: 'قيد مشتريات آلي — ' + (inv.number || ''),
+      source: 'purchase', sourceId: inv.id, lines
+    };
+  }
+
+  function generate(kind) {
+    const out = { created: 0, skipped: 0, errors: [] };
+    const has = (src, id) => st().entries.some(e => e.source === src && e.sourceId === id);
+    const run = (cfg, src, id) => {
+      if (!cfg) { out.skipped++; return; }
+      if (has(src, id)) { out.skipped++; return; }
+      const r = create(Object.assign({}, cfg, { post: true }));
+      if (r.ok) out.created++; else { out.errors.push(r.reason); }
+    };
+    if (kind !== 'purchase') {
+      st().orders.filter(o => o.status !== 'cancelled').forEach(o => run(saleEntry(o), 'sale', o.id));
+    }
+    if (kind !== 'sale') {
+      st().purchaseInvoices.filter(i => i.status !== 'cancelled').forEach(i => run(purchaseEntry(i), 'purchase', i.id));
+    }
+    if (out.created) NX.DB.save();
+    NX.DB.log('generate', 'entries', '', kind || 'all') ;
+    return out;
+  }
+
+  function summary(from, to) {
+    const tb = trialBalance(from, to);
+    const byType = {};
+    tb.rows.forEach(r => {
+      const k = r.account.type;
+      byType[k] = byType[k] || { debit: 0, credit: 0, balance: 0 };
+      byType[k].debit = money(byType[k].debit + r.debit);
+      byType[k].credit = money(byType[k].credit + r.credit);
+      byType[k].balance = money(byType[k].balance + r.balance);
+    });
+    const revenue = byType.revenue ? -byType.revenue.balance : 0;
+    const expense = byType.expense ? byType.expense.balance : 0;
+    return {
+      byType,
+      revenue: money(revenue),
+      expense: money(expense),
+      profit: money(revenue - expense),
+      assets: byType.asset ? byType.asset.balance : 0,
+      liabilities: byType.liability ? -byType.liability.balance : 0,
+      equity: byType.equity ? -byType.equity.balance : 0
+    };
+  }
+
+  return {
+    TYPE_ORDER, DEBIT_NATURE,
+    accounts, account, accountByCode, journals, journal,
+    linesOf, totals, nextNo, validate, create, update, post, unpost, removeEntry,
+    postedEntries, trialBalance, accountBalance, ledger,
+    saleEntry, purchaseEntry, generate, summary
+  };
+})();
+
+
 /* ==== 20_ui.js ==== */
 /* ============================================================
    8. UI CORE — router, shell, tables, forms, modals, toasts
@@ -3218,11 +4130,11 @@ NX.page = function (name, cfg) { NX.pages[name] = cfg; };
 /* ---------- permissions ---------- */
 NX.PERMS = {
   admin: { all: true, routes: [], manage: [], export: true, settings: true },
-  purchasing: { routes: ['dashboard', 'suppliers', 'purchases', 'products', 'inventory', 'carriers', 'templates', 'reports', 'analytics'], manage: ['suppliers', 'purchases', 'products', 'inventory', 'carriers'], export: true },
+  purchasing: { routes: ['dashboard', 'suppliers', 'purchases', 'products', 'inventory', 'carriers', 'templates', 'accounting', 'reports', 'analytics'], manage: ['suppliers', 'purchases', 'products', 'inventory', 'carriers'], export: true },
   pricing: { routes: ['dashboard', 'products', 'purchases', 'pricing', 'platforms', 'templates', 'reports'], manage: ['pricing', 'platforms', 'templates'], export: true },
   sales: { routes: ['dashboard', 'sales', 'analytics', 'products', 'carriers', 'templates', 'reports'], manage: ['sales', 'templates'], export: true },
-  accountant: { routes: ['dashboard', 'purchases', 'sales', 'reports', 'audit', 'settings', 'analytics', 'carriers'], manage: ['sales', 'reports', 'carriers'], export: true, settings: true },
-  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'pricing', 'platforms', 'sales', 'analytics', 'inventory', 'reports', 'carriers'], manage: [], export: false }
+  accountant: { routes: ['dashboard', 'purchases', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers'], manage: ['sales', 'accounting', 'reports', 'carriers'], export: true, settings: true },
+  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'pricing', 'platforms', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
 };
 NX.perm = function () { return NX.PERMS[NX.session ? NX.session.role : 'viewer'] || NX.PERMS.viewer; };
 NX.canRoute = function (route) { const p = NX.perm(); return !!(p.all || p.routes.indexOf(route) >= 0); };
@@ -3406,7 +4318,7 @@ NX.validate = function (root, fields) {
 NX.openForm = function (cfg) {
   // cfg: {title, fields, values, submitLabel, onSubmit(values, api) -> bool|Promise}
   const m = NX.modal({
-    title: cfg.title, size: cfg.size || '', body: NX.formHtml(cfg.fields, cfg.values || {}),
+    title: cfg.title, size: cfg.size || '', body: NX.formHtml(cfg.fields, cfg.values || {}) + (cfg.extraHtml || ''),
     actions: [
       { label: NX.t('a.cancel'), onClick: a => a.close() },
       {
@@ -3688,7 +4600,10 @@ NX.NAV = [
       { route: 'analytics', icon: 'chart', label: 'nav.analytics' }
     ]
   },
-  { group: 'nav.fin', items: [{ route: 'reports', icon: 'chart', label: 'nav.reports' }] },
+  { group: 'nav.fin', items: [
+      { route: 'accounting', icon: 'file', label: 'nav.accounting' },
+      { route: 'reports', icon: 'chart', label: 'nav.reports' }
+    ] },
   {
     group: 'nav.sys', items: [
       { route: 'settings', icon: 'settings', label: 'nav.settings' },
@@ -3729,7 +4644,12 @@ NX.render = function () {
   }
   view.innerHTML = '';
   const subTxt = typeof page.sub === 'function' ? page.sub() : page.sub;
-  document.getElementById('crumb').innerHTML = '<span>' + NX.esc(NX.t(page.navLabel || ('nav.' + route))) + '</span>' +
+  let navLbl = page.navLabel;
+  if (!navLbl) {
+    NX.NAV.forEach(g => (g.items || []).forEach(it => { if (it.route === route) navLbl = it.label; }));
+  }
+  if (!navLbl) navLbl = 'nav.' + route;
+  document.getElementById('crumb').innerHTML = '<span>' + NX.esc(NX.t(navLbl)) + '</span>' +
     (subTxt ? '<small>' + NX.esc(subTxt) + '</small>' : '');
   try { page.render(view, NX.params); }
   catch (e) {
@@ -3833,9 +4753,18 @@ NX.openGlobalSearch = function () {
 
 /* ---------- auth ---------- */
 NX.hash = NX.Seed.pass;
+NX.hashVariants = function (password) {
+  const p = String(password);
+  const raw = String(NX.Seed.hashRaw ? NX.Seed.hashRaw(p) : '');
+  return [NX.hash(p), raw, 'h' + raw];
+};
 NX.login = function (username, password) {
   const u = NX.state.users.find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
-  if (!u || u.passHash !== NX.hash(password)) return { ok: false, msg: 'login.err' };
+  if (!u) return { ok: false, msg: 'login.err' };
+  const variants = NX.hashVariants(password);
+  const stored = String(u.passHash === undefined || u.passHash === null ? '' : u.passHash);
+  if (variants.indexOf(stored) < 0) return { ok: false, msg: 'login.err' };
+  if (stored !== variants[0]) { u.passHash = variants[0]; NX.DB.save(); }
   if (!u.active) return { ok: false, msg: 'login.inactive' };
   NX.session = { id: u.id, name: u.name, username: u.username, role: u.role };
   u.lastLogin = new Date().toISOString();
@@ -3895,7 +4824,17 @@ NX.startApp = function () {
         ? 'المتصفح يمنع التخزين داخل إطار المعاينة. كل الوظائف تعمل، لكن البيانات تُحفظ في الذاكرة فقط. نزّل الملف وافتحه مباشرة، أو استخدم النسخ الاحتياطي JSON.'
         : 'Storage is blocked inside the preview frame. Everything works, but data is memory-only. Download the file and open it directly, or use JSON backup.') + '</div></div>';
     document.querySelector('.content').prepend(note);
+  } else if (NX.DB.recovered) {
+    /* بيانات من إصدار سابق أو من لقطة داخلية — أُعيدت تلقائياً */
+    const note = document.createElement('div');
+    note.className = 'alert a-ok mb16';
+    note.innerHTML = NX.icon('check') + '<div><b>' + NX.t('set.recovered') + '</b>' +
+      '<div class="mini">' + NX.t('set.recoveredHint') + '</div></div>';
+    document.querySelector('.content').prepend(note);
+    setTimeout(() => note.remove(), 12000);
+    NX.DB.recovered = null;
   }
+  if (NX.markSaved) NX.markSaved();
   NX.render();
 };
 
@@ -4258,8 +5197,7 @@ NX.page('suppliers', {
       columns: [
         { key: 'name', label: NX.t('sup.supplierName'), sortVal: r => r.name, render: r => '<b>' + NX.esc(r.name) + '</b>' + (r.nameEn ? '<div class="mini">' + NX.esc(r.nameEn) + '</div>' : '') },
         { key: 'groupName', label: NX.t('sup.groups') },
-        { key: 'contact', label: NX.t('w.contact'), render: r => NX.esc(r.contact || '—') + (r.phone ? '<div class="mini mono">' + NX.esc(r.phone) + '</div>' : '') },
-        { key: 'taxNumber', label: NX.t('w.taxNumber'), render: r => '<span class="mono">' + NX.esc(r.taxNumber || '—') + '</span>' },
+
         { key: 'paymentTerms', label: NX.t('w.paymentTerms') },
         { key: 'products', label: NX.t('w.products'), num: true, dec: 0 },
         { key: 'purchases', label: NX.t('sup.purchasesValue'), money: true },
@@ -4310,11 +5248,6 @@ NX.page('suppliers', {
         { key: 'nameEn', label: NX.t('w.nameEn') },
         { key: 'groupId', label: NX.t('sup.groups'), type: 'select', options: NX.opt.groups(), required: true, placeholder: false },
         { key: 'status', label: NX.t('sup.status'), type: 'select', options: [{ value: 'active', label: NX.t('w.active') }, { value: 'inactive', label: NX.t('w.inactive') }], placeholder: false },
-        { key: 'contact', label: NX.t('w.contact') },
-        { key: 'phone', label: NX.t('w.phone') },
-        { key: 'email', label: NX.t('w.email'), type: 'email' },
-        { key: 'taxNumber', label: NX.t('w.taxNumber'), hint: '15 ' + (NX.lang === 'ar' ? 'رقماً' : 'digits') },
-        { key: 'address', label: NX.t('w.address'), full: true },
         { key: 'paymentTerms', label: NX.t('w.paymentTerms'), placeholder: NX.t('sup.termsExamples') },
         { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
       ];
@@ -4379,11 +5312,11 @@ NX.page('suppliers', {
       const m = NX.modal({
         title: NX.t('prod.details') + ' · ' + s.name, size: 'wide',
         body: '<div class="grid g-2"><div class="card card-b"><dl class="kv">' +
-          '<dt>' + NX.t('w.contact') + '</dt><dd>' + NX.esc(s.contact || '—') + '</dd>' +
-          '<dt>' + NX.t('w.phone') + '</dt><dd class="mono">' + NX.esc(s.phone || '—') + '</dd>' +
-          '<dt>' + NX.t('w.email') + '</dt><dd>' + NX.esc(s.email || '—') + '</dd>' +
-          '<dt>' + NX.t('w.taxNumber') + '</dt><dd class="mono">' + NX.esc(s.taxNumber || '—') + '</dd>' +
-          '<dt>' + NX.t('w.address') + '</dt><dd>' + NX.esc(s.address || '—') + '</dd>' +
+          (s.contact ? '<dt>' + NX.t('w.contact') + '</dt><dd>' + NX.esc(s.contact) + '</dd>' : '') +
+          (s.phone ? '<dt>' + NX.t('w.phone') + '</dt><dd class="mono">' + NX.esc(s.phone) + '</dd>' : '') +
+          (s.email ? '<dt>' + NX.t('w.email') + '</dt><dd>' + NX.esc(s.email) + '</dd>' : '') +
+          (s.taxNumber ? '<dt>' + NX.t('w.taxNumber') + '</dt><dd class="mono">' + NX.esc(s.taxNumber) + '</dd>' : '') +
+          (s.address ? '<dt>' + NX.t('w.address') + '</dt><dd>' + NX.esc(s.address) + '</dd>' : '') +
           '<dt>' + NX.t('w.paymentTerms') + '</dt><dd>' + NX.esc(s.paymentTerms || '—') + '</dd>' +
           '<dt>' + NX.t('w.status') + '</dt><dd>' + NX.statusBadge(s.status) + '</dd>' +
           '<dt>' + NX.t('w.notes') + '</dt><dd>' + NX.esc(s.notes || '—') + '</dd></dl></div>' +
@@ -4933,24 +5866,200 @@ NX.productForm = function (product) {
     { key: 'category', label: NX.t('w.category'), type: 'select', options: NX.opt.categories(), placeholder: NX.t('w.category') },
     { key: 'weight', label: NX.t('w.weight'), type: 'number', step: '0.001' },
     { key: 'supplierId', label: NX.t('prod.linkedSupplier'), type: 'select', options: NX.opt.suppliers(), placeholder: false },
-    { key: 'lastCostExVat', label: NX.t('w.costExVat'), type: 'number', step: '0.01', required: true },
+    { key: 'lastCostExVat', label: NX.t('w.costExVat'), type: 'number', step: '0.01', required: true, hint: NX.t('cost.purchaseHint') },
     { key: 'vatRate', label: NX.t('w.vatRate'), type: 'number', step: '0.5' },
+    { key: 'targetMargin', label: NX.t('prod.targetMargin'), type: 'number', step: '0.5', hint: NX.t('cost.marginHint') },
     { key: 'minPrice', label: NX.t('w.minPrice'), type: 'number', step: '0.01' },
-    { key: 'targetMargin', label: NX.t('prod.targetMargin'), type: 'number', step: '0.5' },
     { key: 'agentSupport', label: NX.t('w.agent'), type: 'number', step: '0.01' },
     { key: 'url', label: NX.t('w.url'), full: true },
     { key: 'status', label: NX.t('w.status'), type: 'select', options: [{ value: 'active', label: NX.t('w.active') }, { value: 'inactive', label: NX.t('w.inactive') }], placeholder: false },
     { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
   ];
+
+  /* live editing state */
+  const CS = {
+    lines: NX.cost.norm(product && product.costLines),
+    prices: Object.assign({}, (product && product.platformPrices) || {})
+  };
+
+  function numOf(body, key, dflt) {
+    const el = body.querySelector('[data-k="' + key + '"]');
+    if (!el) return dflt;
+    const v = el.value === '' ? dflt : Number(el.value);
+    return isFinite(v) ? v : dflt;
+  }
+  function snapshot(body) {
+    return {
+      lastCostExVat: numOf(body, 'lastCostExVat', 0),
+      vatRate: numOf(body, 'vatRate', NX.numOr(NX.state.meta.vatRate, 15)),
+      targetMargin: numOf(body, 'targetMargin', 20),
+      minPrice: numOf(body, 'minPrice', 0),
+      costLines: CS.lines
+    };
+  }
+
+  function extraHtml() {
+    const plats = (NX.state.platforms || []).filter(p => p.active !== false);
+    return '<div class="divider"></div>' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+      '<div><h3 style="margin:0;font-size:14px">' + NX.t('cost.section') + '</h3>' +
+      '<div class="mini" style="max-width:620px">' + NX.t('cost.sectionHint') + '</div></div>' +
+      '<button type="button" class="btn sm" id="pcAdd">' + NX.icon('plus') + NX.t('cost.addLine') + '</button>' +
+      '</div>' +
+      '<div class="tw mt8"><table class="dt" id="pcLines"><thead><tr>' +
+      '<th style="width:36%">' + NX.t('cost.itemName') + '</th>' +
+      '<th style="width:30%">' + NX.t('cost.basis') + '</th>' +
+      '<th style="width:20%">' + NX.t('cost.value') + '</th>' +
+      '<th class="num" style="width:14%">' + NX.t('cost.amount') + '</th><th></th>' +
+      '</tr></thead><tbody></tbody></table></div>' +
+      '<div class="mini" style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+      '<span>' + NX.t('cost.presets') + '</span>' +
+      NX.cost.presets().map(p => '<button type="button" class="chip" data-preset="' + p.key + '">' + NX.icon('plus') + NX.esc(p.name) + '</button>').join('') +
+      '</div>' +
+      '<div class="grid g-kpi mt16">' +
+      NX.kpi({ id: 'pcPur', label: NX.t('cost.purchase'), value: '—', icon: 'money' }) +
+      NX.kpi({ id: 'pcLinesK', label: NX.t('cost.linesTotal'), value: '—', icon: 'layers' }) +
+      NX.kpi({ id: 'pcLanded', label: NX.t('cost.landed'), value: '—', icon: 'box', k: 'k-info' }) +
+      NX.kpi({ id: 'pcLandedInc', label: NX.t('cost.landedInc'), value: '—', icon: 'shield' }) +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<h3 style="margin:0 0 2px;font-size:14px">' + NX.t('cost.preview') + '</h3>' +
+      '<div class="mini mb8">' + NX.t('cost.overrideHint') + '</div>' +
+      (plats.length ?
+        '<div class="tw"><table class="dt" id="pcPlat"><thead><tr>' +
+        '<th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('w.commission') + '</th>' +
+        '<th class="num">' + NX.t('cost.sellPrice') + '</th><th class="num">' + NX.t('cost.netProfit') + '</th>' +
+        '<th class="num">' + NX.t('cost.profitPct') + '</th><th></th></tr></thead><tbody>' +
+        plats.map(pf => {
+          const rule = NX.cost.ruleFor(pf.id);
+          const comm = NX.numOr((pf.settings || pf).commissionRate, 0);
+          const man = CS.prices[pf.id];
+          return '<tr data-prow="' + pf.id + '">' +
+            '<td>' + NX.esc(pf.name) + '</td>' +
+            '<td class="num">' + NX.pct(comm) + '</td>' +
+            '<td class="num"><input class="inp" data-pf="' + pf.id + '" type="number" step="0.01" min="0" ' +
+            'style="width:104px;text-align:center;display:inline-block" value="' + (man ? man : '') + '"></td>' +
+            '<td class="num" data-profit>—</td>' +
+            '<td class="num" data-margin>—</td>' +
+            '<td data-status></td></tr>';
+        }).join('') +
+        '</tbody></table></div>' : '<div class="mini">' + NX.t('cost.noPlatforms') + '</div>') +
+      '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('info') +
+      '<span>' + NX.t('cost.frozenNote') + '</span></div>';
+  }
+
+  function paintLines(body) {
+    const tb = body.querySelector('#pcLines tbody');
+    if (!tb) return;
+    if (!CS.lines.length) {
+      tb.innerHTML = '<tr><td colspan="5" class="mini">' + NX.t('cost.emptyLines') + '</td></tr>';
+    } else {
+      tb.innerHTML = CS.lines.map((l, i) =>
+        '<tr>' +
+        '<td><input class="inp" data-li="' + i + '" data-f="name" value="' + NX.esc(l.name) + '" placeholder="' + NX.esc(NX.t('cost.itemName')) + '"></td>' +
+        '<td><select class="inp" data-li="' + i + '" data-f="basis">' +
+        '<option value="fixed"' + (l.basis !== 'pctCost' ? ' selected' : '') + '>' + NX.esc(NX.t('cost.basisFixed')) + '</option>' +
+        '<option value="pctCost"' + (l.basis === 'pctCost' ? ' selected' : '') + '>' + NX.esc(NX.t('cost.basisPct')) + '</option>' +
+        '</select></td>' +
+        '<td><input class="inp" data-li="' + i + '" data-f="value" type="number" step="0.01" min="0" value="' + NX.numOr(l.value, 0) + '"></td>' +
+        '<td class="num" data-amt="' + i + '">—</td>' +
+        '<td class="num"><button type="button" class="btn xs danger" data-del="' + i + '" title="' + NX.t('a.delete') + '">' + NX.icon('trash') + '</button></td>' +
+        '</tr>').join('');
+    }
+    paint(body);
+  }
+
+  function paint(body) {
+    const snap = snapshot(body);
+    const L = NX.Pricing.landed(snap);
+    L.items.forEach((it, i) => {
+      const c = body.querySelector('[data-amt="' + i + '"]');
+      if (c) c.textContent = NX.money(it.amount);
+    });
+    const setKpi = (id, html) => { const el = body.querySelector('#' + id + ' .k-val'); if (el) el.innerHTML = html; };
+    setKpi('pcPur', NX.money(L.purchase));
+    setKpi('pcLinesK', NX.money(L.linesTotal));
+    setKpi('pcLanded', NX.money(L.total));
+    setKpi('pcLandedInc', NX.money(L.totalIncVat));
+
+    const prod = { lastCostExVat: L.purchase, vatRate: L.vatRate, costLines: CS.lines, minPrice: snap.minPrice, targetMargin: snap.targetMargin };
+    body.querySelectorAll('tr[data-prow]').forEach(tr => {
+      const pfId = tr.getAttribute('data-prow');
+      const pf = (NX.state.platforms || []).find(x => x.id === pfId);
+      if (!pf) return;
+      const base = Object.assign({}, NX.cost.ruleFor(pfId), { profitMode: 'pctPrice', profitValue: snap.targetMargin });
+      const inp = tr.querySelector('[data-pf]');
+      const manual = inp && inp.value !== '' ? NX.numOr(inp.value, 0) : null;
+      const autoRes = NX.Pricing.priceForProduct(prod, pf, base, {});
+      if (inp) inp.placeholder = NX.num(autoRes.price, 2);
+      const res = manual ? NX.Pricing.priceForProduct(prod, pf, base, { price: manual }) : autoRes;
+      const pc = tr.querySelector('[data-profit]');
+      if (pc) { pc.textContent = NX.money(res.netProfit); pc.className = 'num ' + (res.netProfit < 0 ? 'text-neg' : 'text-pos'); }
+      const mc = tr.querySelector('[data-margin]');
+      if (mc) mc.textContent = NX.pct(res.marginRevenue);
+      const sc = tr.querySelector('[data-status]');
+      if (sc) sc.innerHTML = res.belowMin ? NX.badge(NX.t('cost.belowMin'), 'b-neg') : NX.badge(manual ? NX.t('cost.manual') : NX.t('cost.auto'), manual ? 'b-warn' : 'b-mute');
+    });
+  }
+
   NX.openForm({
     title: isNew ? NX.t('prod.add') : NX.t('a.edit') + ' · ' + product.name,
-    fields, size: 'wide',
-    values: product || { vatRate: NX.state.meta.vatRate, status: 'active', targetMargin: 20, lastCostExVat: 0, minPrice: 0, agentSupport: 0, supplierId: NX.state.suppliers[0] ? NX.state.suppliers[0].id : '' },
-    onSubmit(vals) {
+    fields, size: 'wide', extraHtml: extraHtml(),
+    values: product || {
+      vatRate: NX.state.meta.vatRate, status: 'active', targetMargin: 20, lastCostExVat: 0, minPrice: 0,
+      agentSupport: 0, supplierId: NX.state.suppliers[0] ? NX.state.suppliers[0].id : ''
+    },
+    onMount(m) {
+      const body = m.body;
+      paintLines(body);
+      const onChange = e => {
+        const t = e.target;
+        if (t.dataset && t.dataset.li !== undefined && t.dataset.f) {
+          const i = Number(t.dataset.li);
+          if (!CS.lines[i]) return;
+          if (t.dataset.f === 'value') CS.lines[i].value = NX.numOr(t.value, 0);
+          else if (t.dataset.f === 'basis') CS.lines[i].basis = t.value;
+          else CS.lines[i].name = t.value;
+          paint(body);
+        } else if (t.matches('[data-pf]') || t.matches('[data-k]')) {
+          paint(body);
+        }
+      };
+      body.addEventListener('input', onChange);
+      body.addEventListener('change', onChange);
+      body.addEventListener('click', e => {
+        if (e.target.closest('#pcAdd')) {
+          CS.lines.push({ name: '', basis: 'fixed', value: 0 });
+          paintLines(body);
+          const inp = body.querySelector('#pcLines tbody input');
+          if (inp) inp.focus();
+          return;
+        }
+        const del = e.target.closest('[data-del]');
+        if (del) { CS.lines.splice(Number(del.getAttribute('data-del')), 1); paintLines(body); return; }
+        const pre = e.target.closest('[data-preset]');
+        if (pre) {
+          const p = NX.cost.presets().find(x => x.key === pre.getAttribute('data-preset'));
+          if (p) { CS.lines.push({ name: p.name, basis: p.basis, value: 0 }); paintLines(body); }
+        }
+      });
+    },
+    onSubmit(vals, a) {
       if (vals.model) {
         const dup = NX.state.products.find(p => String(p.model).toLowerCase() === String(vals.model).toLowerCase() && (!product || p.id !== product.id));
         if (dup) { NX.toast(NX.t('prod.duplicateModel') + ': ' + dup.model, 'err'); return false; }
       }
+      /* cost lines + per-platform manual prices */
+      vals.costLines = CS.lines.filter(l => String(l.name || '').trim() !== '' || NX.numOr(l.value, 0) !== 0)
+        .map(l => ({ id: l.id || '', name: String(l.name || '').trim(), basis: l.basis === 'pctCost' ? 'pctCost' : 'fixed', value: NX.numOr(l.value, 0) }));
+      vals.platformPrices = {};
+      a.body.querySelectorAll('[data-pf]').forEach(inp => {
+        const v = Number(inp.value);
+        if (inp.value !== '' && isFinite(v) && v > 0) vals.platformPrices[inp.getAttribute('data-pf')] = NX.round(v, 2);
+      });
+      const L = NX.Pricing.landed(vals);
+      vals.landedCostExVat = L.total;
+      vals.landedCostIncVat = L.totalIncVat;
       vals.costIncVat = NX.round(NX.numOr(vals.lastCostExVat, 0) * (1 + NX.numOr(vals.vatRate, 15) / 100), 2);
       vals.agentEnabled = NX.numOr(vals.agentSupport, 0) > 0;
       if (isNew) {
@@ -4974,6 +6083,7 @@ NX.productForm = function (product) {
   });
 };
 
+
 NX.page('products', {
   sub: () => NX.t('prod.sub'),
   render(view) {
@@ -4987,7 +6097,8 @@ NX.page('products', {
         sku: p.sku || '', category: p.category || '', supplier: NX.opt.supplierName(p.supplierId), supplierId: p.supplierId || '',
         cost: NX.numOr(p.lastCostExVat, 0), vatRate: p.vatRate, costInc: NX.numOr(p.costIncVat, 0), minPrice: NX.numOr(p.minPrice, 0),
         targetMargin: NX.numOr(p.targetMargin, 0), suggested: sug ? sug.price : 0, suggestedMargin: sug ? sug.marginRevenue : 0,
-        stock: q, status: p.status || 'active', raw: p
+        stock: q, status: p.status || 'active', raw: p,
+        landed: NX.Pricing.landed(p).total, extra: NX.Pricing.landed(p).linesTotal
       };
     });
 
@@ -5010,7 +6121,8 @@ NX.page('products', {
         { key: 'sku', label: NX.t('w.sku'), render: r => '<span class="mono">' + NX.esc(r.sku || '—') + '</span>' },
         { key: 'category', label: NX.t('w.category') },
         { key: 'supplier', label: NX.t('w.supplier') },
-        { key: 'cost', label: NX.t('prod.lastCost'), money: true },
+        { key: 'cost', label: NX.t('prod.lastCost'), sortVal: r => r.cost,
+          render: r => NX.money(r.cost) + (r.extra > 0 ? '<div class="mini text-pos" title="' + NX.t('prod.landed') + '">' + NX.money(r.landed) + '</div>' : '') },
         { key: 'minPrice', label: NX.t('w.minPrice'), money: true },
         { key: 'targetMargin', label: NX.t('w.profitPct'), render: r => NX.pct(r.targetMargin, NX.numOr(r.targetMargin) % 1 ? 2 : 0) },
         { key: 'suggested', label: NX.t('prod.priceNow'), render: r => '<b>' + NX.money(r.suggested) + '</b><div class="mini ' + (r.suggestedMargin < 0 ? 'text-neg' : 'text-muted') + '">' + NX.pct(r.suggestedMargin) + '</div>' },
@@ -5025,7 +6137,7 @@ NX.page('products', {
       ],
       searchKeys: ['name', 'nameEn', 'model', 'barcode', 'sku', 'brand', 'supplier', 'category'],
       searchPlaceholder: NX.t('prod.searchHint'),
-      footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '', '', NX.money(NX.sum(rs, r => r.cost)), '', '', '', NX.num(NX.sum(rs, r => r.stock), 0), ''],
+      footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '', '', NX.money(NX.sum(rs, r => r.cost)) + '<div class="mini">' + NX.money(NX.sum(rs, r => r.landed)) + '</div>', '', '', '', NX.num(NX.sum(rs, r => r.stock), 0), ''],
       actions: r => '<button class="btn xs" data-pv="' + r.id + '" title="' + NX.t('a.view') + '">' + NX.icon('eye') + '</button>' +
         '<button class="btn xs" data-pp="' + r.id + '" title="' + NX.t('nav.pricing') + '">' + NX.icon('calc') + '</button>' +
         (NX.canManage('products') ? '<button class="btn xs" data-pe="' + r.id + '" title="' + NX.t('a.edit') + '">' + NX.icon('edit') + '</button>' +
@@ -5069,10 +6181,7 @@ NX.page('products', {
       const h = NX.A.productHistory(id);
       const p = h.product;
       if (!p) return;
-      const pfRows = st.platforms.filter(x => x.active).map(pl => {
-        const rule = st.pricingRules.find(r => r.platformId === pl.id) || st.pricingRules.find(r => !r.platformId);
-        return { platform: pl, res: NX.Pricing.priceForProduct(p, pl, rule, {}) };
-      });
+
       NX.modal({
         title: NX.t('prod.details') + ' · ' + p.name, size: 'wide',
         body: '<div class="grid g-4 mb16">' +
@@ -5088,14 +6197,13 @@ NX.page('products', {
           '<dt>' + NX.t('w.barcode') + '</dt><dd class="mono">' + NX.esc(p.barcode || '—') + '</dd>' +
           '<dt>' + NX.t('w.sku') + '</dt><dd class="mono">' + NX.esc(p.sku || '—') + '</dd>' +
           '<dt>' + NX.t('prod.lastCost') + '</dt><dd>' + NX.money(p.lastCostExVat) + ' + ' + NX.pct(p.vatRate) + '</dd>' +
+          '<dt>' + NX.t('prod.landed') + '</dt><dd><b>' + NX.money(NX.Pricing.landed(p).total) + '</b>' + (NX.Pricing.landed(p).linesTotal > 0 ? ' <span class="mini text-pos">(+' + NX.money(NX.Pricing.landed(p).linesTotal) + ')</span>' : '') + '</dd>' +
           '<dt>' + NX.t('w.minPrice') + '</dt><dd>' + NX.money(p.minPrice) + '</dd>' +
           '<dt>' + NX.t('w.supplier') + '</dt><dd>' + NX.esc(NX.opt.supplierName(p.supplierId)) + '</dd>' +
           '<dt>' + NX.t('w.url') + '</dt><dd>' + (p.url ? '<a href="' + NX.esc(p.url) + '" target="_blank">' + NX.esc(p.url.slice(0, 40)) + '</a>' : '—') + '</dd>' +
           '</dl></div>' +
-          '<div class="card"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3></div><div class="card-b tight"><div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('w.sellPrice') + '</th><th class="num">' + NX.t('w.netProfit') + '</th><th class="num">' + NX.t('w.margin') + '</th></tr></thead><tbody>' +
-          pfRows.map(r => '<tr><td>' + NX.esc(r.platform.name) + '</td><td class="num"><b>' + NX.money(r.res.price) + '</b></td>' +
-            '<td class="num ' + (r.res.netProfit < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(r.res.netProfit) + '</td>' +
-            '<td class="num">' + NX.pct(r.res.marginRevenue) + '</td></tr>').join('') + '</tbody></table></div></div></div></div>' +
+          '<div class="card"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3></div><div class="card-b tight"><div class="tw">' + NX.cost.platformHtml(p) + '</div></div></div></div>' +
+          '<div class="card mt16"><div class="card-h"><h3>' + NX.t('cost.section') + '</h3></div><div class="card-b tight"><div class="tw">' + NX.cost.breakdownHtml(p) + '</div></div></div>' +
           '<div class="card mt16"><div class="card-h"><h3>' + NX.t('sup.priceHistory') + '</h3></div><div class="card-b tight"><div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.date') + '</th><th>' + NX.t('w.supplier') + '</th><th class="num">' + NX.t('w.from') + '</th><th class="num">' + NX.t('w.to') + '</th></tr></thead><tbody>' +
           (h.priceHistory.length ? h.priceHistory.map(x => '<tr><td>' + NX.date(x.date) + '</td><td>' + NX.esc(NX.opt.supplierName(x.supplierId)) + '</td><td class="num">' + NX.money(x.oldCost) + '</td><td class="num"><b>' + NX.money(x.newCost) + '</b></td></tr>').join('') : '<tr><td colspan="4">' + NX.empty(NX.t('sup.noHistory')) + '</td></tr>') +
           '</tbody></table></div></div></div>' +
@@ -5316,7 +6424,7 @@ NX.page('pricing', {
     if (params && params.product) {
       const p = st.products.find(x => x.id === params.product);
       if (p) {
-        S.productId = p.id; S.costExVat = p.lastCostExVat; S.vatRate = p.vatRate;
+        S.productId = p.id; S.costExVat = NX.Pricing.landed(p).total; S.vatRate = p.vatRate;
         S.minPrice = p.minPrice || 0; S.agentEnabled = !!p.agentEnabled; S.agentAmount = p.agentSupport || 0;
         S.profitValue = p.targetMargin || 20; S.profitMode = 'pctPrice';
       }
@@ -6256,7 +7364,7 @@ NX.statusOptions = () => NX.STATUSES.map(s => ({ value: s, label: NX.t('sal.stat
 NX.buildOrderLine = function (product, platform, qty, unitPrice) {
   const line = NX.Pricing.lineCalc({
     qty, unitPrice, platform,
-    costExVat: NX.numOr(product.lastCostExVat, 0), vatRate: NX.numOr(product.vatRate, 15),
+    costExVat: NX.Pricing.landed(product).total, vatRate: NX.numOr(product.vatRate, 15),
     outVatRate: NX.numOr(platform.outVatRate, 15),
     agentEnabled: !!product.agentEnabled, agentMode: 'profit', agentAmount: NX.numOr(product.agentSupport, 0)
   });
@@ -7253,6 +8361,31 @@ NX.page('settings', {
     }
 
     if (tab === 'data') {
+      const info = NX.DB.storageInfo();
+      const snaps = info.snapshots;
+      const kb = n => (n / 1024).toFixed(1) + ' KB';
+      const persistCard =
+        '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('set.persistence') + '</div>' +
+        '<p class="mini">' + NX.t('set.persistHint') + '</p>' +
+        '<div class="kv mt12">' +
+        '<dt>' + NX.t('set.storageMode') + '</dt><dd>' + (info.mode === 'disk'
+          ? '<span class="badge b-pos">' + NX.t('set.storageDisk') + '</span>'
+          : '<span class="badge b-neg">' + NX.t('set.storageMem') + '</span>') + '</dd>' +
+        '<dt>' + NX.t('set.dbSize') + '</dt><dd class="mono">' + kb(info.bytes) + '</dd>' +
+        '<dt>' + NX.t('save.savedAt') + '</dt><dd>' + NX.date(info.lastSaved, true) + '</dd>' +
+        '<dt>' + NX.t('set.saves') + '</dt><dd class="mono">' + NX.num(info.saves, 0) + '</dd>' +
+        '<dt>' + NX.t('set.snapshots') + '</dt><dd class="mono">' + snaps.length + ' / 3</dd>' +
+        '</div>' +
+        '<button class="btn mt12" id="snapNow">' + NX.icon('check') + NX.t('set.snapNow') + '</button>' +
+        (snaps.length
+          ? '<div class="tw mt12"><table class="dt"><thead><tr><th>' + NX.t('save.savedAt') + '</th><th>المنتجات</th><th>الطلبات</th><th>القيود</th><th class="num">' + NX.t('set.dbSize') + '</th><th></th></tr></thead><tbody>' +
+            snaps.map(sn => '<tr><td class="mono">' + NX.date(sn.at, true) + '</td><td class="num">' + NX.num(sn.counts.products, 0) + '</td><td class="num">' + NX.num(sn.counts.orders, 0) + '</td><td class="num">' + NX.num(sn.counts.entries, 0) + '</td><td class="num mono">' + kb(sn.bytes) + '</td>' +
+              '<td><button class="btn sm" data-snap="' + sn.key + '">' + NX.t('set.snapRestore') + '</button></td></tr>').join('') +
+            '</tbody></table></div>'
+          : '<div class="mini mt12">' + NX.t('set.snapNone') + '</div>') +
+        '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('set.copyHint') + '</div></div>' +
+        '</div>';
+
       body.innerHTML = '<div class="grid g-2">' +
         '<div class="card card-b"><div class="mini strong mb8">' + NX.t('set.clearDemo') + '</div>' +
         '<p class="mini">' + NX.t('set.clearDemoHint') + '</p>' +
@@ -7261,8 +8394,26 @@ NX.page('settings', {
         '<p class="mini">' + NX.t('set.resetHint') + '</p>' +
         '<button class="btn danger mt12" id="resetAll">' + NX.icon('alert') + NX.t('set.resetAll') + '</button></div></div>' +
         '<div class="alert a-info mt16">' + NX.icon('info') + '<div>' +
-        (NX.lang === 'ar' ? 'بيانات النظام محفوظة في متصفحك على جهازك. لأرشفة دورية استخدم تصدير النسخة الاحتياطية.' : 'Data lives in your browser on this device. Use JSON backup for periodic archiving.') + '</div></div>';
+        (NX.lang === 'ar' ? 'بيانات النظام محفوظة في متصفحك على جهازك. لأرشفة دورية استخدم تصدير النسخة الاحتياطية.' : 'Data lives in your browser on this device. Use JSON backup for periodic archiving.') + '</div></div>' + persistCard;
 
+      body.querySelector('#snapNow').onclick = () => {
+        const k = NX.DB.snapshotNow('manual');
+        NX.toast(NX.t(k ? 'set.snapDone' : 'set.snapNone'), k ? 'ok' : 'err');
+        NX.render();
+      };
+      body.querySelectorAll('[data-snap]').forEach(b => b.onclick = async () => {
+        const key = b.getAttribute('data-snap');
+        if (!await NX.confirm({ message: NX.t('set.snapRestoreWarn') })) return;
+        NX.DB.snapshotNow('before-restore');
+        if (NX.DB.restoreSnapshot(key)) {
+          NX.DB.log('restore', 'database', '', 'snapshot ' + key);
+          NX.setTheme(NX.state.meta.theme, false);
+          NX.setLang(NX.state.meta.lang, false);
+          NX.currency = NX.state.meta.currency;
+          NX.toast(NX.t('set.snapRestored'), 'ok');
+          NX.render();
+        } else NX.toast(NX.t('msg.error'), 'err');
+      });
       body.querySelector('#clearDemo').onclick = async () => {
         if (!await NX.confirm({ message: NX.t('set.confirmClearDemo') })) return;
         NX.DB.clearDemo();
@@ -7800,11 +8951,828 @@ NX.page('carriers', {
 });
 
 
+/* ==== 31_accounting_page.js ==== */
+/* ============================================================
+   ACCOUNTING PAGE — تبويبات: القيود | دليل الحسابات | ميزان المراجعة | دفتر الأستاذ
+   ============================================================ */
+NX.page('accounting', {
+  sub: () => NX.t('acc.sub'),
+  render(view) {
+    const st = NX.state;
+    let tab = (view._params && view._params.tab) || 'entries';
+    let from = NX.state.meta.fyStart || (new Date().getFullYear() + '-01-01');
+    let to = NX.today();
+    let ledgerAcc = (NX.acc.accounts()[0] || {}).id || '';
+    const manage = NX.canManage('accounting') || NX.canManage('reports');
+
+    const tabBtn = (key, label, n) => '<button data-accTab="' + key + '" class="' + (tab === key ? 'active' : '') + '">' +
+      NX.esc(label) + (n === undefined ? '' : ' (' + n + ')') + '</button>';
+
+    function kpis() {
+      const tb = NX.acc.trialBalance(from, to);
+      const s = NX.acc.summary(from, to);
+      const drafts = st.entries.filter(e => e.state === 'draft').length;
+      return '<div class="grid g-kpi mb16">' +
+        NX.kpi({ label: NX.t('acc.kpi.entries'), value: NX.num(st.entries.length, 0), icon: 'file', sub: NX.num(drafts, 0) + ' ' + NX.t('acc.draft') }) +
+        NX.kpi({ label: NX.t('acc.kpi.debit'), value: NX.money(tb.totals.debit), icon: 'money', k: 'k-info' }) +
+        NX.kpi({ label: NX.t('acc.kpi.revenue'), value: NX.money(s.revenue), icon: 'chart', k: 'k-pos' }) +
+        NX.kpi({ label: NX.t('acc.kpi.profit'), value: NX.money(s.profit), icon: 'check', k: s.profit >= 0 ? 'k-pos' : 'k-neg' }) +
+        '</div>';
+    }
+
+    function renderBody() {
+      const box = view.querySelector('#accBody');
+      if (!box) return;
+      if (tab === 'entries') {
+        box.innerHTML = entriesShell();
+        const host = box.querySelector('#accEntriesHost');
+        if (host) host.appendChild(NX.table(entriesCfg()));
+      } else {
+        box.innerHTML = tab === 'accounts' ? accountsTab() : tab === 'trial' ? trialTab() : ledgerTab();
+      }
+      wire();
+    }
+
+    /* ---------------- entries ---------------- */
+    function entryRows() {
+      return st.entries.map(e => {
+        const t = NX.acc.totals(e.id);
+        const j = NX.acc.journal(e.journalId) || {};
+        return {
+          id: e.id, no: e.no, date: e.date, dateFmt: NX.date(e.date), journal: j.name || '—', journalCode: j.code || '',
+          ref: e.ref || '', narration: e.narration || '', debit: t.debit, credit: t.credit, state: e.state, raw: e
+        };
+      });
+    }
+
+    function entriesShell() {
+      return '<div class="toolbar">' +
+        (manage ? '<button class="btn primary" data-acc-new="1">' + NX.icon('plus') + NX.t('acc.newEntry') + '</button>' +
+          '<button class="btn" data-acc-gen="sale">' + NX.icon('download') + NX.t('acc.genSales') + '</button>' +
+          '<button class="btn" data-acc-gen="purchase">' + NX.icon('upload') + NX.t('acc.genPurchases') + '</button>' : '') +
+        '</div>' +
+        '<div id="accEntriesHost"></div>';
+    }
+
+    function entriesCfg() {
+      return {
+        rows: entryRows(),
+        columns: [
+          { key: 'no', label: NX.t('acc.no'), render: r => '<span class="mono">' + NX.esc(r.no) + '</span>' },
+          { key: 'date', label: NX.t('w.date'), sortVal: r => r.date, render: r => NX.date(r.date) },
+          { key: 'journal', label: NX.t('acc.journal'), render: r => '<span class="mini mono">' + NX.esc(r.journalCode) + '</span> ' + NX.esc(r.journal) },
+          { key: 'ref', label: NX.t('acc.ref') },
+          { key: 'narration', label: NX.t('w.statement') },
+          { key: 'debit', label: NX.t('acc.debit'), money: true },
+          { key: 'credit', label: NX.t('acc.credit'), money: true },
+          { key: 'state', label: NX.t('w.status'), render: r => r.state === 'posted' ? NX.badge(NX.t('acc.posted'), 'b-pos') : NX.badge(NX.t('acc.draft'), 'b-warn') }
+        ],
+        filters: [
+          { key: 'journal', label: NX.t('acc.allJournals'), options: NX.acc.journals().map(j => ({ value: j.name, label: j.name })) },
+          { key: 'state', label: NX.t('w.status'), options: [{ value: 'draft', label: NX.t('acc.draft') }, { value: 'posted', label: NX.t('acc.posted') }] }
+        ],
+        searchKeys: ['no', 'ref', 'narration', 'journal'],
+        searchPlaceholder: NX.t('acc.searchEntries'),
+        defaultSort: 'date', defaultDir: 'desc', pageSize: 15,
+        exportName: 'journal_entries', sheetName: 'Entries',
+        footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '',
+          '<b>' + NX.money(NX.sum(rs, r => r.debit)) + '</b>', '<b>' + NX.money(NX.sum(rs, r => r.credit)) + '</b>', ''],
+        rowClick: r => entryView(r.id),
+        actions: r => '<button class="btn xs" data-acc-view="' + r.id + '" title="' + NX.t('a.view') + '">' + NX.icon('eye') + '</button>' +
+          (manage && r.state === 'draft' ? '<button class="btn xs" data-acc-post="' + r.id + '" title="' + NX.t('acc.postIt') + '">' + NX.icon('check') + '</button>' +
+            '<button class="btn xs danger" data-acc-del="' + r.id + '" title="' + NX.t('a.delete') + '">' + NX.icon('trash') + '</button>' : '')
+      };
+    }
+
+    /* ---------------- chart of accounts ---------------- */
+    function accountsTab() {
+      const list = NX.acc.accounts();
+      return '<div class="toolbar">' +
+        (manage ? '<button class="btn primary" data-acc-newacc="1">' + NX.icon('plus') + NX.t('acc.newAccount') + '</button>' : '') +
+        '<div class="spacer"></div><span class="mini">' + NX.t('acc.accountsHint') + '</span></div>' +
+        '<div class="tw"><table class="dt"><thead><tr>' +
+        '<th>' + NX.t('acc.code') + '</th><th>' + NX.t('w.name') + '</th><th>' + NX.t('acc.type') + '</th>' +
+        '<th>' + NX.t('acc.nature') + '</th><th class="num">' + NX.t('acc.balance') + '</th><th></th></tr></thead><tbody>' +
+        list.map(a => {
+          const bal = NX.acc.accountBalance(a.id, from, to);
+          return '<tr><td class="mono">' + NX.esc(a.code) + '</td>' +
+            '<td><b>' + NX.esc(a.name) + '</b><div class="mini">' + NX.esc(a.nameEn || '') + '</div></td>' +
+            '<td>' + NX.badge(NX.t('acc.t.' + a.type), a.type === 'asset' ? 'b-info' : a.type === 'liability' ? 'b-warn' : a.type === 'equity' ? 'b-mute' : a.type === 'revenue' ? 'b-pos' : 'b-neg') + '</td>' +
+            '<td class="mini">' + NX.t(NX.acc.DEBIT_NATURE[a.type] > 0 ? 'acc.debitNature' : 'acc.creditNature') + '</td>' +
+            '<td class="num ' + (bal < 0 ? 'text-neg' : '') + '"><b>' + NX.money(Math.abs(bal)) + '</b> <span class="mini">' + NX.t(bal >= 0 ? 'acc.debit' : 'acc.credit') + '</span></td>' +
+            '<td class="num">' + (manage ? '<button class="btn xs" data-acc-editacc="' + a.id + '">' + NX.icon('edit') + '</button>' : '') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    /* ---------------- trial balance ---------------- */
+    function trialTab() {
+      const tb = NX.acc.trialBalance(from, to);
+      return '<div class="toolbar">' +
+        '<div class="field" style="margin:0"><input class="inp" type="date" data-acc-from value="' + from + '" style="max-width:170px"></div>' +
+        '<div class="field" style="margin:0"><input class="inp" type="date" data-acc-to value="' + to + '" style="max-width:170px"></div>' +
+        '<button class="btn" data-acc-refresh="1">' + NX.icon('search') + NX.t('acc.refresh') + '</button>' +
+        '<div class="spacer"></div>' +
+        (tb.totals.balanced ? '<span class="badge b-pos">' + NX.t('acc.balanced') + '</span>' : '<span class="badge b-neg">' + NX.t('acc.notBalanced') + ' ' + NX.money(tb.totals.diff) + '</span>') +
+        '</div>' +
+        '<div class="tw"><table class="dt"><thead><tr>' +
+        '<th>' + NX.t('acc.code') + '</th><th>' + NX.t('w.name') + '</th><th>' + NX.t('acc.type') + '</th>' +
+        '<th class="num">' + NX.t('acc.debit') + '</th><th class="num">' + NX.t('acc.credit') + '</th><th class="num">' + NX.t('acc.balance') + '</th></tr></thead><tbody>' +
+        (tb.rows.length ? tb.rows.map(r => '<tr><td class="mono">' + NX.esc(r.account.code) + '</td><td>' + NX.esc(r.account.name) + '</td>' +
+          '<td class="mini">' + NX.t('acc.t.' + r.account.type) + '</td>' +
+          '<td class="num">' + NX.money(r.debit) + '</td><td class="num">' + NX.money(r.credit) + '</td>' +
+          '<td class="num"><b>' + NX.money(Math.abs(r.balance)) + '</b> <span class="mini">' + (r.balance >= 0 ? NX.t('acc.debit') : NX.t('acc.credit')) + '</span></td></tr>').join('')
+          : '<tr><td colspan="6">' + NX.empty(NX.t('acc.noEntries')) + '</td></tr>') +
+        '</tbody><tfoot><tr><td colspan="3"><b>' + NX.t('w.total') + '</b></td>' +
+        '<td class="num"><b>' + NX.money(tb.totals.debit) + '</b></td><td class="num"><b>' + NX.money(tb.totals.credit) + '</b></td>' +
+        '<td class="num"><b>' + NX.money(tb.totals.diff) + '</b></td></tr></tfoot></table></div>';
+    }
+
+    /* ---------------- ledger ---------------- */
+    function ledgerTab() {
+      const L = NX.acc.ledger(ledgerAcc, from, to);
+      const acc = NX.acc.account(ledgerAcc);
+      return '<div class="toolbar">' +
+        '<select class="pill-select" data-acc-ledger style="max-width:260px">' +
+        NX.acc.accounts().map(a => '<option value="' + a.id + '"' + (a.id === ledgerAcc ? ' selected' : '') + '>' + NX.esc(a.code + ' · ' + a.name) + '</option>').join('') +
+        '</select>' +
+        '<input class="inp" type="date" data-acc-from value="' + from + '" style="max-width:170px">' +
+        '<input class="inp" type="date" data-acc-to value="' + to + '" style="max-width:170px">' +
+        '<button class="btn" data-acc-refresh="1">' + NX.icon('search') + NX.t('acc.refresh') + '</button>' +
+        '<div class="spacer"></div>' +
+        '<span class="mini"><bdi>' + NX.t('acc.opening') + ': ' + NX.money(L.opening) + '</bdi> · <bdi>' + NX.t('acc.closing') + ': ' + NX.money(L.closing) + '</bdi></span>' +
+        '</div>' +
+        '<div class="mini mb8">' + (acc ? NX.esc(acc.code + ' · ' + acc.name + ' — ' + NX.t('acc.t.' + acc.type)) : '') + '</div>' +
+        '<div class="tw"><table class="dt"><thead><tr>' +
+        '<th>' + NX.t('w.date') + '</th><th>' + NX.t('acc.no') + '</th><th>' + NX.t('acc.label') + '</th><th>' + NX.t('w.statement') + '</th>' +
+        '<th class="num">' + NX.t('acc.debit') + '</th><th class="num">' + NX.t('acc.credit') + '</th><th class="num">' + NX.t('acc.balance') + '</th></tr></thead><tbody>' +
+        '<tr><td colspan="4" class="mini">' + NX.t('acc.openingBalance') + '</td><td class="num"></td><td class="num"></td><td class="num"><b>' + NX.money(L.opening) + '</b></td></tr>' +
+        (L.rows.length ? L.rows.map(r => '<tr><td>' + NX.date(r.date) + '</td><td class="mono">' + NX.esc(r.no) + '</td>' +
+          '<td>' + NX.esc(r.label || '—') + '</td><td class="mini">' + NX.esc(r.partner || '—') + '</td>' +
+          '<td class="num">' + (r.debit ? NX.money(r.debit) : '—') + '</td>' +
+          '<td class="num">' + (r.credit ? NX.money(r.credit) : '—') + '</td>' +
+          '<td class="num"><b>' + NX.money(r.balance) + '</b></td></tr>').join('')
+          : '<tr><td colspan="7">' + NX.empty(NX.t('acc.noMoves')) + '</td></tr>') +
+        '</tbody><tfoot><tr><td colspan="4"><b>' + NX.t('w.total') + '</b></td>' +
+        '<td class="num"><b>' + NX.money(L.totalDebit) + '</b></td><td class="num"><b>' + NX.money(L.totalCredit) + '</b></td>' +
+        '<td class="num"><b>' + NX.money(L.closing) + '</b></td></tr></tfoot></table></div>';
+    }
+
+    /* ---------------- wiring ---------------- */
+    function wire() {
+      const box = view.querySelector('#accBody');
+      box.querySelectorAll('[data-acc-from]').forEach(el => el.addEventListener('change', () => { from = el.value || from; renderBody(); }));
+      box.querySelectorAll('[data-acc-to]').forEach(el => el.addEventListener('change', () => { to = el.value || to; renderBody(); }));
+      const led = box.querySelector('[data-acc-ledger]');
+      if (led) led.addEventListener('change', () => { ledgerAcc = led.value; renderBody(); });
+
+
+    }
+
+    /* ---------------- entry view ---------------- */
+    function entryView(id) {
+      const e = st.entries.find(x => x.id === id);
+      if (!e) return;
+      const t = NX.acc.totals(id);
+      const j = NX.acc.journal(e.journalId) || {};
+      const body = '<div class="grid g-kpi mb16">' +
+        NX.kpi({ label: NX.t('acc.no'), value: '<span class="mono">' + NX.esc(e.no) + '</span>' }) +
+        NX.kpi({ label: NX.t('w.date'), value: NX.date(e.date) }) +
+        NX.kpi({ label: NX.t('acc.journal'), value: NX.esc(j.name || '—') }) +
+        NX.kpi({ label: NX.t('w.status'), value: e.state === 'posted' ? NX.t('acc.posted') : NX.t('acc.draft'), k: e.state === 'posted' ? 'k-pos' : 'k-warn' }) +
+        '</div>' +
+        '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('acc.account') + '</th><th>' + NX.t('acc.label') + '</th>' +
+        '<th class="num">' + NX.t('acc.debit') + '</th><th class="num">' + NX.t('acc.credit') + '</th></tr></thead><tbody>' +
+        NX.acc.linesOf(id).map(l => {
+          const a = NX.acc.account(l.accountId) || {};
+          return '<tr><td><span class="mono mini">' + NX.esc(a.code || '') + '</span> ' + NX.esc(a.name || '—') + '</td>' +
+            '<td>' + NX.esc(l.label || '—') + '</td>' +
+            '<td class="num">' + (NX.numOr(l.debit, 0) ? NX.money(l.debit) : '—') + '</td>' +
+            '<td class="num">' + (NX.numOr(l.credit, 0) ? NX.money(l.credit) : '—') + '</td></tr>';
+        }).join('') +
+        '</tbody><tfoot><tr><td colspan="2"><b>' + NX.t('w.total') + '</b></td>' +
+        '<td class="num"><b>' + NX.money(t.debit) + '</b></td><td class="num"><b>' + NX.money(t.credit) + '</b></td></tr></tfoot></table></div>' +
+        (e.narration ? '<p class="mini mt12">' + NX.esc(e.narration) + '</p>' : '');
+
+      const actions = [{ label: NX.t('a.close'), onClick: a => a.close() }];
+      if (manage && e.state === 'draft') {
+        actions.push({ label: NX.t('a.edit'), onClick: a => { a.close(); entryForm(e); } });
+        actions.push({
+          label: NX.t('acc.postIt'), cls: 'primary', onClick: a => {
+            const r = NX.acc.post(id);
+            if (!r.ok) return NX.toast(NX.t('acc.mustBalance'), 'err');
+            NX.toast(NX.t('acc.posted'), 'ok'); a.close(); NX.render();
+          }
+        });
+      }
+      if (manage && e.state === 'posted') {
+        actions.push({
+          label: NX.t('acc.unpostIt'), onClick: a => {
+            NX.acc.unpost(id); NX.toast(NX.t('acc.unposted'), 'ok'); a.close(); NX.render();
+          }
+        });
+      }
+      NX.modal({ title: NX.t('acc.entry') + ' · ' + e.no, size: 'wide', body, actions });
+    }
+
+    /* ---------------- entry form (Odoo style) ---------------- */
+    function entryForm(entry) {
+      const isNew = !entry;
+      const js = NX.acc.journals();
+      let rows = isNew
+        ? [{ accountId: (js[0] || {}).defaultAccountId || '', label: '', debit: '', credit: '' },
+          { accountId: '', label: '', debit: '', credit: '' }]
+        : NX.acc.linesOf(entry.id).map(l => ({ accountId: l.accountId, label: l.label, debit: l.debit, credit: l.credit }));
+      const accOpts = NX.acc.accounts().map(a => ({ value: a.id, label: a.code + ' · ' + a.name }));
+
+      const head = '<div class="form-grid">' +
+        '<div class="field"><label>' + NX.t('acc.journal') + '</label><select class="inp" id="accJ">' +
+        js.map(j => '<option value="' + j.id + '"' + (entry && entry.journalId === j.id ? ' selected' : (isNew && j.id === (js[0] || {}).id ? ' selected' : '')) + '>' + NX.esc(j.code + ' · ' + j.name) + '</option>').join('') +
+        '</select></div>' +
+        '<div class="field"><label>' + NX.t('w.date') + '</label><input class="inp" type="date" id="accDate" value="' + (entry ? entry.date : NX.today()) + '"></div>' +
+        '<div class="field"><label>' + NX.t('acc.ref') + '</label><input class="inp" id="accRef" value="' + NX.esc(entry ? entry.ref || '' : '') + '"></div>' +
+        '<div class="field"><label>' + NX.t('w.statement') + '</label><input class="inp" id="accNarr" value="' + NX.esc(entry ? entry.narration || '' : '') + '"></div>' +
+        '</div>';
+
+      const linesHtml = '<div class="divider"></div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<h3 style="margin:0;font-size:14px">' + NX.t('acc.lines') + '</h3>' +
+        '<button type="button" class="btn sm" id="accAddLine">' + NX.icon('plus') + NX.t('acc.addLine') + '</button></div>' +
+        '<div class="tw mt8"><table class="dt" id="accLines"><thead><tr>' +
+        '<th style="width:34%">' + NX.t('acc.account') + '</th><th style="width:34%">' + NX.t('acc.label') + '</th>' +
+        '<th class="num" style="width:14%">' + NX.t('acc.debit') + '</th><th class="num" style="width:14%">' + NX.t('acc.credit') + '</th><th></th>' +
+        '</tr></thead><tbody></tbody><tfoot><tr><td colspan="2"><b>' + NX.t('w.total') + '</b></td>' +
+        '<td class="num" id="accTotD"><b>0.00</b></td><td class="num" id="accTotC"><b>0.00</b></td><td></td></tr></tfoot></table></div>' +
+        '<div id="accBalNote" class="mini mt8"></div>';
+
+      const body = head + linesHtml;
+
+      const m = NX.modal({
+        title: isNew ? NX.t('acc.newEntry') : NX.t('a.edit') + ' · ' + entry.no,
+        size: 'wide', body,
+        actions: [
+          { label: NX.t('a.cancel'), onClick: a => a.close() },
+          { label: NX.t('acc.saveDraft'), cls: 'primary', onClick: a => save(a, false) },
+          { label: NX.t('acc.savePost'), cls: 'primary', onClick: a => save(a, true) }
+        ]
+      });
+
+      function paint() {
+        const tb = m.body.querySelector('#accLines tbody');
+        tb.innerHTML = rows.map((r, i) =>
+          '<tr>' +
+          '<td><select class="inp" data-li="' + i + '" data-f="accountId">' +
+          '<option value="">' + NX.esc(NX.t('acc.pickAccount')) + '</option>' +
+          accOpts.map(o => '<option value="' + o.value + '"' + (o.value === r.accountId ? ' selected' : '') + '>' + NX.esc(o.label) + '</option>').join('') +
+          '</select></td>' +
+          '<td><input class="inp" data-li="' + i + '" data-f="label" value="' + NX.esc(r.label || '') + '"></td>' +
+          '<td><input class="inp num" data-li="' + i + '" data-f="debit" type="number" step="0.01" min="0" value="' + (r.debit === '' ? '' : r.debit) + '" style="text-align:center"></td>' +
+          '<td><input class="inp num" data-li="' + i + '" data-f="credit" type="number" step="0.01" min="0" value="' + (r.credit === '' ? '' : r.credit) + '" style="text-align:center"></td>' +
+          '<td class="num"><button type="button" class="btn xs danger" data-del="' + i + '">' + NX.icon('trash') + '</button></td>' +
+          '</tr>').join('');
+        recalc();
+      }
+
+      function recalc() {
+        const d = NX.round(rows.reduce((s, r) => s + NX.numOr(r.debit, 0), 0), 2);
+        const c = NX.round(rows.reduce((s, r) => s + NX.numOr(r.credit, 0), 0), 2);
+        const td = m.body.querySelector('#accTotD'), tc = m.body.querySelector('#accTotC'), note = m.body.querySelector('#accBalNote');
+        if (td) td.innerHTML = '<b>' + NX.money(d) + '</b>';
+        if (tc) tc.innerHTML = '<b>' + NX.money(c) + '</b>';
+        if (note) {
+          const diff = NX.round(d - c, 2);
+          note.innerHTML = Math.abs(diff) < 0.005 && d > 0
+            ? '<span class="text-pos">' + NX.icon('check') + ' ' + NX.t('acc.balancedOk') + '</span>'
+            : '<span class="text-neg">' + NX.icon('alert') + ' ' + NX.t('acc.diffIs', { v: NX.money(Math.abs(diff)) }) + '</span>';
+        }
+      }
+
+      m.body.addEventListener('input', e => {
+        const t = e.target;
+        if (!t.dataset || t.dataset.li === undefined) return;
+        const i = Number(t.dataset.li), f = t.dataset.f;
+        if (!rows[i]) return;
+        rows[i][f] = f === 'debit' || f === 'credit' ? t.value : t.value;
+        /* typing in debit clears credit of the same row (double entry) */
+        if (f === 'debit' && Number(t.value) > 0) {
+          rows[i].credit = '';
+          const other = m.body.querySelector('[data-li="' + i + '"][data-f="credit"]');
+          if (other) other.value = '';
+        }
+        if (f === 'credit' && Number(t.value) > 0) {
+          rows[i].debit = '';
+          const other = m.body.querySelector('[data-li="' + i + '"][data-f="debit"]');
+          if (other) other.value = '';
+        }
+        recalc();
+      });
+      m.body.addEventListener('change', e => {
+        const t = e.target;
+        if (!t.dataset || t.dataset.li === undefined) return;
+        const i = Number(t.dataset.li);
+        if (rows[i] && t.dataset.f === 'accountId') rows[i].accountId = t.value;
+      });
+      m.body.addEventListener('click', e => {
+        if (e.target.closest('#accAddLine')) {
+          rows.push({ accountId: '', label: '', debit: '', credit: '' });
+          paint();
+          return;
+        }
+        const del = e.target.closest('[data-del]');
+        if (del && rows.length > 1) {
+          rows.splice(Number(del.getAttribute('data-del')), 1);
+          paint();
+        }
+      });
+      paint();
+
+      function save(a, post) {
+        const cfg = {
+          journalId: m.body.querySelector('#accJ').value,
+          date: m.body.querySelector('#accDate').value || NX.today(),
+          ref: m.body.querySelector('#accRef').value.trim(),
+          narration: m.body.querySelector('#accNarr').value.trim(),
+          lines: rows.map(r => ({ accountId: r.accountId, label: String(r.label || '').trim(), debit: NX.numOr(r.debit, 0), credit: NX.numOr(r.credit, 0) })),
+          post: false
+        };
+        const v = NX.acc.validate(cfg.lines);
+        if (!v.ok) {
+          NX.toast(v.reason === 'unbalanced' ? NX.t('acc.mustBalance') : NX.t('acc.needLines'), 'err');
+          return;
+        }
+        let res;
+        if (isNew) res = NX.acc.create(cfg);
+        else res = NX.acc.update(entry.id, cfg);
+        if (!res.ok) { NX.toast(NX.t('acc.mustBalance'), 'err'); return; }
+        const id = isNew ? res.entry.id : entry.id;
+        if (post) {
+          const p = NX.acc.post(id);
+          if (!p.ok) { NX.toast(NX.t('acc.mustBalance'), 'err'); return; }
+        }
+        NX.toast(post ? NX.t('acc.posted') : NX.t('acc.savedDraft'), 'ok');
+        a.close();
+        NX.render();
+      }
+    }
+
+    /* ---------------- account form ---------------- */
+    function accountForm(acc) {
+      const isNew = !acc;
+      NX.openForm({
+        title: isNew ? NX.t('acc.newAccount') : NX.t('a.edit') + ' · ' + acc.name,
+        fields: [
+          { key: 'code', label: NX.t('acc.code'), required: true },
+          { key: 'name', label: NX.t('w.name'), required: true },
+          { key: 'nameEn', label: NX.t('w.nameEn') },
+          { key: 'type', label: NX.t('acc.type'), type: 'select', required: true, placeholder: false,
+            options: NX.acc.TYPE_ORDER.map(t => ({ value: t, label: NX.t('acc.t.' + t) })) },
+          { key: 'active', label: NX.t('w.active'), type: 'checkbox' }
+        ],
+        values: acc || { type: 'expense', active: true, code: '' },
+        onSubmit(vals) {
+          const dup = st.accounts.find(a => String(a.code) === String(vals.code) && (!acc || a.id !== acc.id));
+          if (dup) { NX.toast(NX.t('acc.dupCode'), 'err'); return false; }
+          vals.active = !!vals.active;
+          if (isNew) { const r = NX.DB.add('accounts', Object.assign({ demo: false, createdAt: new Date().toISOString() }, vals)); NX.DB.log('create', 'accounts', r.id, r.code); }
+          else { NX.DB.update('accounts', acc.id, vals); NX.DB.log('update', 'accounts', acc.id, vals.code); }
+          NX.toast(NX.t(isNew ? 'msg.created' : 'msg.updated'), 'ok');
+          NX.render();
+        }
+      });
+    }
+
+    /* ---------------- page shell ---------------- */
+    view.innerHTML = NX.header(NX.t('acc.title'), NX.t('acc.sub'),
+      (manage ? '<button class="btn primary" id="accNewTop">' + NX.icon('plus') + NX.t('acc.newEntry') + '</button>' : '')) +
+      kpis() +
+      '<div class="card"><div class="tabs">' +
+      tabBtn('entries', NX.t('acc.tab.entries'), st.entries.length) +
+      tabBtn('accounts', NX.t('acc.tab.accounts'), st.accounts.length) +
+      tabBtn('trial', NX.t('acc.tab.trial')) +
+      tabBtn('ledger', NX.t('acc.tab.ledger')) +
+      '</div><div class="card-b" id="accBody"></div></div>';
+
+    view.addEventListener('click', async e => {
+      const t = e.target;
+      const tb = t.closest('[data-accTab]');
+      if (tb) {
+        tab = tb.getAttribute('data-accTab');
+        view.querySelectorAll('[data-accTab]').forEach(b => b.classList.toggle('active', b === tb));
+        renderBody();
+        return;
+      }
+      if (t.closest('#accNewTop') || t.closest('[data-acc-new]')) { if (NX.requireManage('accounting')) entryForm(null); return; }
+      if (t.closest('[data-acc-refresh]')) { renderBody(); return; }
+      const gen = t.closest('[data-acc-gen]');
+      if (gen) {
+        if (!NX.requireManage('accounting')) return;
+        const kind = gen.getAttribute('data-acc-gen');
+        const r = NX.acc.generate(kind);
+        NX.toast(NX.t('acc.generated', { n: r.created }) + (r.skipped ? ' · ' + NX.t('acc.skippedN', { n: r.skipped }) : ''), r.created ? 'ok' : 'warn');
+        NX.render(); return;
+      }
+      if (t.closest('[data-acc-newacc]')) { if (NX.requireManage('accounting')) accountForm(null); return; }
+      const ea = t.closest('[data-acc-editacc]');
+      if (ea) { if (NX.requireManage('accounting')) accountForm(NX.acc.account(ea.getAttribute('data-acc-editacc'))); return; }
+      const vw = t.closest('[data-acc-view]');
+      if (vw) { entryView(vw.getAttribute('data-acc-view')); return; }
+      const po = t.closest('[data-acc-post]');
+      if (po) {
+        const r = NX.acc.post(po.getAttribute('data-acc-post'));
+        NX.toast(r.ok ? NX.t('acc.posted') : NX.t('acc.mustBalance'), r.ok ? 'ok' : 'err');
+        NX.render(); return;
+      }
+      const dl = t.closest('[data-acc-del]');
+      if (dl) {
+        if (!await NX.confirm({ message: NX.t('msg.confirmDelete') })) return;
+        const r = NX.acc.removeEntry(dl.getAttribute('data-acc-del'));
+        NX.toast(r.ok ? NX.t('msg.deleted') : NX.t('acc.mustBalance'), r.ok ? 'ok' : 'err');
+        NX.render(); return;
+      }
+    });
+
+    renderBody();
+  }
+});
+
+
+/* ==== 32_toolbox.js ==== */
+/* ============================================================
+   24. TOOLBOX — تسهيل العمليات
+   ------------------------------------------------------------
+   • لوحة أوامر وبحث شامل  (Ctrl + K)
+   • مركز تنبيهات ذكي      (جرس في الشريط العلوي)
+   • إجراءات سريعة         (زر + : مبيعة/مشترى/منتج/مورد/قيد)
+   • تراجع عن آخر حذف      (Ctrl + Z)
+   • اختصارات لوحة المفاتيح (? للعرض)
+   ============================================================ */
+(function () {
+
+  /* ---------- إضافة سريعة: ينتقل للصفحة ثم يفتح نموذج الإضافة ---------- */
+  NX.quickAdd = function (hash, sel) {
+    const route = String(hash).replace(/^#\//, '');
+    if (!NX.canRoute(route)) { NX.toast(NX.t('perm.denied'), 'err'); return; }
+    if (NX.route !== route) location.hash = '#/' + route;
+    else NX.render();
+    let tries = 0;
+    const tick = () => {
+      const b = document.querySelector(sel);
+      if (b) { b.click(); return; }
+      if (++tries < 12) setTimeout(tick, 90);
+      else NX.toast(NX.t('msg.error'), 'err');
+    };
+    setTimeout(tick, 160);
+  };
+
+  /* ---------- أوامر لوحة الأوامر ---------- */
+  NX.commands = function () {
+    const out = [];
+    NX.NAV.forEach(g => (g.items || []).forEach(i => {
+      if (!NX.canRoute(i.route)) return;
+      out.push({ id: 'nav:' + i.route, group: NX.t('cmd.pages'), icon: i.icon, label: NX.t(i.label), sub: g.group ? NX.t(g.group) : '', run: () => NX.go(i.route) });
+    }));
+    const adds = [
+      ['sales', '#btnNewOrder', 'cmd.addOrder', 'money'],
+      ['purchases', '#btnNewInv', 'cmd.addPurchase', 'cart'],
+      ['products', '#btnAddP', 'cmd.addProduct', 'box'],
+      ['suppliers', '#btnAddSup', 'cmd.addSupplier', 'suppliers'],
+      ['accounting', '[data-acc-new]', 'cmd.addEntry', 'file']
+    ];
+    adds.forEach(a => {
+      if (!NX.canManage(a[0])) return;
+      out.push({ id: 'add:' + a[0], group: NX.t('cmd.actions'), icon: a[3], label: NX.t(a[2]), sub: NX.t('cmd.quick'), run: () => NX.quickAdd('#/' + a[0], a[1]) });
+    });
+    out.push({ id: 'act:alerts', group: NX.t('cmd.actions'), icon: 'alert', label: NX.t('al.title'), run: () => NX.openAlerts() });
+    out.push({ id: 'act:backup', group: NX.t('cmd.actions'), icon: 'download', label: NX.t('cmd.export'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
+    out.push({ id: 'act:short', group: NX.t('cmd.actions'), icon: 'info', label: NX.t('sc.title'), run: () => NX.showShortcuts() });
+    return out;
+  };
+
+  const hit = (o, fields, q) => fields.map(f => o[f] || '').join(' ').toLowerCase().indexOf(q) >= 0;
+
+  /* ---------- البحث الشامل: أوامر + سجلات ---------- */
+  NX.searchAll = function (q) {
+    const out = [];
+    const cmds = NX.commands();
+    if (!q) {
+      (NX.ref.recentCmds || []).forEach(id => { const c = cmds.find(x => x.id === id); if (c) out.push(Object.assign({}, c, { group: NX.t('cmd.recent') })); });
+      cmds.forEach(c => out.push(c));
+      return out.slice(0, 40);
+    }
+    cmds.filter(c => (c.label + ' ' + (c.sub || '') + ' ' + c.id).toLowerCase().indexOf(q) >= 0).slice(0, 6).forEach(c => out.push(c));
+    const st = NX.state;
+
+    st.products.filter(p => hit(p, ['name', 'nameEn', 'model', 'sku', 'barcode', 'brand'], q)).slice(0, 6).forEach(p =>
+      out.push({ group: NX.t('w.products'), icon: 'box', label: p.name, sub: [p.model, p.sku].filter(Boolean).join(' · '), run: () => NX.go('products', { open: p.id }) }));
+
+    st.suppliers.filter(s => hit(s, ['name', 'nameEn', 'phone', 'taxNumber'], q)).slice(0, 5).forEach(s =>
+      out.push({ group: NX.t('w.suppliers'), icon: 'suppliers', label: s.name, sub: s.nameEn || '', run: () => NX.go('suppliers', { open: s.id }) }));
+
+    st.orders.filter(o => hit(o, ['orderNo', 'customer', 'platformOrderNo'], q)).slice(0, 5).forEach(o =>
+      out.push({ group: NX.t('w.orders'), icon: 'money', label: String(o.orderNo || ''), sub: NX.date(o.saleDate || o.date), run: () => NX.go('sales', { open: o.id }) }));
+
+    st.purchaseInvoices.filter(i => hit(i, ['number', 'notes'], q)).slice(0, 4).forEach(i => {
+      const sup = st.suppliers.find(s => s.id === i.supplierId);
+      out.push({ group: NX.t('pur.invoices'), icon: 'cart', label: String(i.number || ''), sub: (sup ? sup.name : '') + ' · ' + NX.date(i.date), run: () => NX.go('purchases') });
+    });
+
+    st.entries.filter(e => hit(e, ['no', 'ref', 'partner', 'narration'], q)).slice(0, 4).forEach(e =>
+      out.push({ group: NX.t('nav.accounting'), icon: 'file', label: String(e.no || ''), sub: (e.ref || '') + ' · ' + NX.date(e.date), run: () => NX.go('accounting', { tab: 'entries' }) }));
+
+    st.accounts.filter(a => hit(a, ['code', 'name', 'nameEn'], q)).slice(0, 4).forEach(a =>
+      out.push({ group: NX.t('acc.chartOfAccounts'), icon: 'layers', label: a.code + ' · ' + a.name, sub: a.type ? NX.t('acc.t.' + a.type) : '', run: () => NX.go('accounting', { tab: 'accounts' }) }));
+
+    return out;
+  };
+
+  /* ---------- لوحة الأوامر (Ctrl + K) ---------- */
+  NX.palette = function () {
+    let items = [], idx = 0, api = null;
+    api = NX.modal({
+      title: NX.t('cmd.title'),
+      headExtra: '<span class="kbd">Ctrl</span><span class="kbd">K</span>',
+      size: 'narrow', dismissible: true,
+      body: '<div class="search pal-search">' + NX.icon('search') +
+        '<input class="inp" id="palQ" autocomplete="off" spellcheck="false" placeholder="' + NX.esc(NX.t('cmd.ph')) + '"></div>' +
+        '<div id="palList" class="pal-list"></div>',
+      onMount(a) {
+        const inp = a.body.querySelector('#palQ');
+        const list = a.body.querySelector('#palList');
+        const draw = () => {
+          const q = inp.value.trim().toLowerCase();
+          items = NX.searchAll(q);
+          idx = 0;
+          let lastGroup = '';
+          list.innerHTML = items.length ? items.map((it, i) => {
+            const g = (it.group && it.group !== lastGroup) ? '<div class="pal-group">' + NX.esc(it.group) + '</div>' : '';
+            lastGroup = it.group || lastGroup;
+            return g + '<div class="pal-item' + (i === idx ? ' sel' : '') + '" data-i="' + i + '">' + NX.icon(it.icon || 'search') +
+              '<div class="pal-txt"><b>' + NX.esc(it.label || '') + '</b>' + (it.sub ? '<span class="mini">' + NX.esc(it.sub) + '</span>' : '') + '</div></div>';
+          }).join('') : '<div class="mini text-muted" style="padding:12px">' + NX.t('msg.noResults') + '</div>';
+        };
+        const mark = () => {
+          Array.from(list.querySelectorAll('.pal-item')).forEach((el, i) => el.classList.toggle('sel', i === idx));
+          const sel = list.querySelector('.pal-item.sel');
+          if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+        };
+        const pick = i => {
+          const it = items[i];
+          if (!it) return;
+          NX.ref.recentCmds = [it.id || ''].filter(Boolean).concat((NX.ref.recentCmds || []).filter(x => x !== it.id)).slice(0, 6);
+          api.close();
+          setTimeout(() => { try { it.run(); } catch (e) { NX.toast(NX.t('msg.error'), 'err'); } }, 30);
+        };
+        inp.addEventListener('input', draw);
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(items.length - 1, idx + 1); mark(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); mark(); }
+          else if (e.key === 'Enter') { e.preventDefault(); pick(idx); }
+        });
+        list.addEventListener('click', e => { const el = e.target.closest('[data-i]'); if (el) pick(Number(el.getAttribute('data-i'))); });
+        list.addEventListener('mousemove', e => {
+          const el = e.target.closest('[data-i]');
+          if (el && Number(el.getAttribute('data-i')) !== idx) { idx = Number(el.getAttribute('data-i')); mark(); }
+        });
+        draw();
+      },
+      actions: [
+        { label: NX.t('sc.title'), onClick: () => NX.showShortcuts() },
+        { label: NX.t('a.close'), onClick: a => a.close() }
+      ]
+    });
+    return api;
+  };
+
+  /* ---------- مركز التنبيهات ---------- */
+  NX.computeAlerts = function () {
+    const st = NX.state, a = [];
+    if (!st) return a;
+    let low = [];
+    try { low = NX.A.inventory().low || []; } catch (e) { low = []; }
+    if (low.length) a.push({ icon: 'box', tone: 'warn', text: NX.t('al.lowStock', { n: low.length }), run: () => NX.go('products') });
+
+    const drafts = st.entries.filter(e => e.state === 'draft');
+    if (drafts.length) a.push({ icon: 'file', tone: 'info', text: NX.t('al.drafts', { n: drafts.length }), run: () => NX.go('accounting', { tab: 'entries' }) });
+
+    let negStock = [];
+    try { negStock = (NX.A.inventory().rows || []).filter(r => r.qty < 0); } catch (e) { negStock = []; }
+    if (negStock.length) a.push({ icon: 'alert', tone: 'err', text: NX.t('al.negStock', { n: negStock.length }), run: () => NX.go('inventory') });
+
+    const noCost = st.products.filter(p => NX.numOr(p.lastCostExVat, 0) <= 0);
+    if (noCost.length) a.push({ icon: 'tag', tone: 'info', text: NX.t('al.noCost', { n: noCost.length }), run: () => NX.go('products') });
+
+    const lb = st.meta.lastBackup;
+    const days = lb ? Math.floor((Date.now() - new Date(lb).getTime()) / 86400000) : -1;
+    if (days < 0) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupNever'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
+    else if (days > 7) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupOld', { n: days }), run: () => NX.go('settings', { tab: 'backup' }) });
+
+    const supCount = st.carrierContracts.filter(c => c.active === false).length;
+    if (supCount) a.push({ icon: 'truck', tone: 'info', text: NX.t('al.inactiveContracts', { n: supCount }), run: () => NX.go('carriers') });
+
+    return a;
+  };
+
+  NX.updateBell = function () {
+    const b = document.getElementById('btnAlerts');
+    if (!b) return;
+    const n = NX.computeAlerts().length;
+    const dot = b.querySelector('.bell-dot');
+    if (dot) { dot.textContent = n ? String(n) : ''; dot.style.display = n ? '' : 'none'; }
+    b.classList.toggle('has-alerts', n > 0);
+    b.title = n ? NX.t('al.count', { n: n }) : NX.t('al.none');
+  };
+
+  NX.openAlerts = function () {
+    const items = NX.computeAlerts();
+    const body = items.length
+      ? '<div class="alert-list">' + items.map((it, i) =>
+        '<div class="alert-row ' + (it.tone || 'info') + '" data-al="' + i + '">' + NX.icon(it.icon) +
+        '<div class="al-txt">' + NX.esc(it.text) + '</div><span class="al-go">' + NX.t('al.open') + ' →</span></div>').join('') + '</div>'
+      : '<div class="alert a-ok">' + NX.icon('check') + '<div>' + NX.t('al.none') + '</div></div>';
+    const m = NX.modal({
+      title: NX.t('al.title'), size: 'narrow', body,
+      actions: [{ label: NX.t('a.close'), onClick: a => a.close() }]
+    });
+    m.body.addEventListener('click', e => {
+      const row = e.target.closest('[data-al]');
+      if (!row) return;
+      const it = items[Number(row.getAttribute('data-al'))];
+      m.close();
+      if (it && it.run) setTimeout(it.run, 60);
+    });
+  };
+
+  /* ---------- الإجراءات السريعة ---------- */
+  NX.openQuick = function () {
+    const acts = [];
+    if (NX.canManage('sales')) acts.push(['sales', '#btnNewOrder', 'cmd.addOrder', 'money']);
+    if (NX.canManage('purchases')) acts.push(['purchases', '#btnNewInv', 'cmd.addPurchase', 'cart']);
+    if (NX.canManage('products')) acts.push(['products', '#btnAddP', 'cmd.addProduct', 'box']);
+    if (NX.canManage('suppliers')) acts.push(['suppliers', '#btnAddSup', 'cmd.addSupplier', 'suppliers']);
+    if (NX.canManage('accounting')) acts.push(['accounting', '[data-acc-new]', 'cmd.addEntry', 'file']);
+    const m = NX.modal({
+      title: NX.t('qa.title'), size: 'narrow',
+      body: '<div class="qa-grid">' + acts.map((a, i) =>
+        '<button class="qa-btn" data-qa="' + i + '">' + NX.icon(a[3]) + '<span>' + NX.t(a[2]) + '</span></button>').join('') + '</div>' +
+        '<div class="mini text-muted mt12">' + NX.t('qa.hint') + '</div>',
+      actions: [{ label: NX.t('a.close'), onClick: a => a.close() }]
+    });
+    m.body.addEventListener('click', e => {
+      const b = e.target.closest('[data-qa]');
+      if (!b) return;
+      const a = acts[Number(b.getAttribute('data-qa'))];
+      m.close();
+      setTimeout(() => NX.quickAdd('#/' + a[0], a[1]), 80);
+    });
+  };
+
+  /* ---------- الاختصارات ---------- */
+  NX.showShortcuts = function () {
+    const rows = [
+      ['Ctrl + K', NX.t('sc.palette')],
+      ['Ctrl + Z', NX.t('sc.undo')],
+      ['Alt + 1…9', NX.t('sc.nav')],
+      ['?', NX.t('sc.help')],
+      ['Esc', NX.t('sc.esc')]
+    ];
+    NX.modal({
+      title: NX.t('sc.title'), size: 'narrow',
+      body: '<table class="dt"><thead><tr><th>' + NX.t('sc.key') + '</th><th>' + NX.t('sc.does') + '</th></tr></thead><tbody>' +
+        rows.map(r => '<tr><td><span class="kbd">' + NX.esc(r[0]) + '</span></td><td>' + NX.esc(r[1]) + '</td></tr>').join('') +
+        '</tbody></table>',
+      actions: [{ label: NX.t('a.close'), onClick: a => a.close() }]
+    });
+  };
+
+  /* ---------- تراجع عن آخر حذف ---------- */
+  NX.undo = { stack: [] };
+
+  NX.pushUndo = function (entry) {
+    NX.undo.stack.push(entry);
+    if (NX.undo.stack.length > 10) NX.undo.stack.shift();
+    NX.showUndo(entry);
+  };
+
+  NX.showUndo = function (entry) {
+    const chip = document.getElementById('undoChip');
+    if (!chip) return;
+    const label = entry && entry.recs && entry.recs[0] ? (entry.recs[0].name || entry.recs[0].no || entry.recs[0].number || entry.table) : '';
+    chip.querySelector('#undoTxt').textContent = NX.t('undo.removed') + ': ' + label;
+    chip.classList.remove('hide');
+    clearTimeout(NX.undo.timer);
+    NX.undo.timer = setTimeout(() => chip.classList.add('hide'), 15000);
+  };
+
+  NX.hideUndo = function () {
+    const chip = document.getElementById('undoChip');
+    if (chip) chip.classList.add('hide');
+  };
+
+  NX.undoLast = function () {
+    const e = NX.undo.stack.pop();
+    if (!e) { NX.toast(NX.t('undo.none'), 'info'); return false; }
+    e.recs.forEach(r => { if (!NX.DB.byId(e.table, r.id)) NX.DB.table(e.table).push(r); });
+    NX.DB.save();
+    NX.DB.log('undo', e.table, '', 'restored ' + e.recs.length + ' record(s)');
+    NX.hideUndo();
+    NX.render();
+    NX.toast(NX.t('undo.done'), 'ok');
+    return true;
+  };
+
+  /* نلفّ دوال الحذف حتى يصبح أي حذف قابلاً للتراجع */
+  const origRemove = NX.DB.remove;
+  NX.DB.remove = function (name, id, opts) {
+    const rec = NX.DB.byId(name, id);
+    const copy = rec ? JSON.parse(JSON.stringify(rec)) : null;
+    const ok = origRemove.call(NX.DB, name, id, opts);
+    if (ok && copy && !(opts && opts.silent)) NX.pushUndo({ table: name, recs: [copy] });
+    return ok;
+  };
+  const origRemoveWhere = NX.DB.removeWhere;
+  NX.DB.removeWhere = function (name, fn, opts) {
+    const doomed = NX.DB.table(name).filter(fn).map(r => JSON.parse(JSON.stringify(r)));
+    const n = origRemoveWhere.apply(NX.DB, arguments);
+    if (n && doomed.length) NX.pushUndo({ table: name, recs: doomed });
+    return n;
+  };
+
+  /* ---------- اختصارات لوحة المفاتيح ---------- */
+  function appReady() {
+    const app = document.getElementById('app');
+    return app && app.classList.contains('ready') && !document.getElementById('login').offsetParent;
+  }
+  function typing(e) {
+    const t = e.target;
+    return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable);
+  }
+  function routeList() {
+    const out = [];
+    NX.NAV.forEach(g => (g.items || []).forEach(i => { if (NX.canRoute(i.route) && out.indexOf(i.route) < 0) out.push(i.route); }));
+    return out;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); if (!appReady()) return; NX.palette(); return; }
+    if (!appReady()) return;
+    if ((e.ctrlKey || e.metaKey) && k === 'z' && !typing(e)) { e.preventDefault(); NX.undoLast(); return; }
+    if (e.key === '?' && !typing(e)) { e.preventDefault(); NX.showShortcuts(); return; }
+    if (e.altKey && /^[1-9]$/.test(e.key) && !typing(e)) {
+      const routes = routeList();
+      const r = routes[Number(e.key) - 1];
+      if (r) { e.preventDefault(); NX.go(r); }
+    }
+  }, true);
+
+  /* ---------- زر التراجع ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#undoBtn')) { e.preventDefault(); NX.undoLast(); }
+  });
+
+  /* ---------- تحديث الجرس بعد كل رسم ---------- */
+  const origRender = NX.render;
+  NX.render = function () {
+    const r = origRender.apply(NX, arguments);
+    try { NX.updateBell(); } catch (e) { }
+    return r;
+  };
+
+})();
+
+
 /* ==== 30_boot.js ==== */
 /* ============================================================
    23. BOOTSTRAP
    ============================================================ */
 (function () {
+  /* ---------- مؤشر الحفظ + حفظ تلقائي مضمون ---------- */
+  let saveTimer = null;
+  NX.markSaved = function () {
+    const chip = document.getElementById('saveChip');
+    const txt = document.getElementById('saveChipTxt');
+    if (!chip || !txt) return;
+    const info = NX.DB.storageInfo();
+    const hhmm = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    chip.className = 'save-chip' + (info.mode === 'memory' ? ' warn' : '');
+    txt.textContent = info.mode === 'memory' ? NX.t('save.memory') : NX.t('save.saved') + ' ' + hhmm;
+    chip.title = info.mode === 'memory'
+      ? NX.t('save.memoryHint')
+      : NX.t('save.savedAt') + ' ' + NX.date(info.lastSaved, true) + ' · ' + Math.round(info.bytes / 1024) + ' KB';
+    chip.classList.add('busy');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => chip.classList.remove('busy'), 900);
+  };
+
+  function startAutoSave() {
+    /* حفظ دوري — شبكة أمان لو أُغلق المتصفح فجأة */
+    setInterval(() => { if (NX.state) NX.DB.save(); }, 45000);
+    const flush = () => { try { if (NX.state) NX.DB.save(); } catch (e) { } };
+    window.addEventListener('beforeunload', flush);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  }
+
   function wireLogin() {
     const form = document.getElementById('loginForm');
     const err = document.getElementById('loginErr');
@@ -7822,6 +9790,66 @@ NX.page('carriers', {
       NX.startApp();
       NX.notifyCarrierAlerts();
     });
+
+    /* ---------- sign-in recovery (data is local to this browser) ---------- */
+    NX.loginHelp = function () {
+      const st = NX.state;
+      const names = st.users.map(u => u.username + ' · ' + NX.t('role.' + u.role)).join('  |  ');
+      const body = '<p class="mini mb12">' + NX.t('login.helpIntro') + '</p>' +
+        '<div class="alert ' + (NX.Store.ok() ? 'a-ok' : 'a-warn') + ' mb12" style="font-size:11.5px">' +
+        NX.icon(NX.Store.ok() ? 'check' : 'alert') + '<span>' + NX.t(NX.Store.ok() ? 'login.storageOk' : 'login.storageMem') + '</span></div>' +
+        '<div class="kv mb12">' +
+        '<dt>' + NX.t('login.dbVersion') + '</dt><dd class="mono">' + NX.esc(String(st.meta.version || '—')) + '</dd>' +
+        '<dt>' + NX.t('login.usersInDb') + '</dt><dd>' + (names ? NX.esc(names) : '<span class="text-neg">' + NX.t('login.noUsers') + '</span>') + '</dd>' +
+        '</div>' +
+        '<div class="mini">' + NX.t('login.resetHint') + '</div>';
+      NX.modal({
+        title: NX.t('login.helpTitle'), size: 'narrow', body,
+        actions: [
+          { label: NX.t('a.close') || 'إغلاق', onClick: a => a.close() },
+          {
+            label: NX.t('login.backupNow'), onClick: async a => {
+              const data = NX.DB.exportJSON();
+              const name = 'nexora-backup-' + NX.today() + '.json';
+              if (NX.download) await NX.download(name, data, 'application/json');
+              NX.toast(NX.t('login.backupDone'), 'ok');
+            }
+          },
+          {
+            label: NX.t('login.resetAdmin'), cls: 'primary', onClick: a => {
+              let u = st.users.find(x => x.role === 'admin') || st.users[0];
+              const passHash = NX.hash('admin123');
+              if (!u) {
+                u = NX.DB.add('users', {
+                  id: 'usr_admin', username: 'admin', name: 'مدير النظام', nameEn: 'System Admin',
+                  role: 'admin', passHash, active: true, demo: false, createdAt: new Date().toISOString()
+                });
+              } else {
+                NX.DB.update('users', u.id, { passHash, active: true, role: 'admin' });
+              }
+              NX.DB.log('reset', 'users', u.id, 'password reset to default');
+              NX.DB.save();
+              document.getElementById('luser').value = u.username;
+              document.getElementById('lpass').value = 'admin123';
+              const err = document.getElementById('loginErr');
+              if (err) { err.className = 'alert a-err hide mb12'; err.innerHTML = ''; }
+              NX.toast(NX.t('login.resetDone'), 'ok');
+              a.close();
+            }
+          },
+          {
+            label: NX.t('login.newDb'), onClick: async a => {
+              a.close();
+              if (!await NX.confirm({ message: NX.t('login.newDbWarn') })) return;
+              NX.DB.reset(true);
+              location.reload();
+            }
+          }
+        ]
+      });
+    };
+    const helpBtn = document.getElementById('loginHelp');
+    if (helpBtn) helpBtn.addEventListener('click', e => { e.preventDefault(); NX.loginHelp(); });
 
     const creds = [
       ['admin', 'admin123', 'role.admin'],
@@ -7853,7 +9881,11 @@ NX.page('carriers', {
     document.getElementById('btnLang').addEventListener('click', () => NX.setLang(NX.lang === 'ar' ? 'en' : 'ar', true));
     document.getElementById('btnTheme').addEventListener('click', () => NX.setTheme(NX.theme === 'light' ? 'dark' : 'light', true));
     document.getElementById('curSel').addEventListener('change', e => NX.setCurrency(e.target.value));
-    document.getElementById('btnSearchGlobal').addEventListener('click', NX.openGlobalSearch);
+    document.getElementById('btnSearchGlobal').addEventListener('click', NX.palette);
+    const bell = document.getElementById('btnAlerts');
+    if (bell) bell.addEventListener('click', NX.openAlerts);
+    const quick = document.getElementById('btnQuick');
+    if (quick) quick.addEventListener('click', NX.openQuick);
 
     document.getElementById('menuBtn').addEventListener('click', () => {
       const sb = document.getElementById('sidebar');
@@ -7922,6 +9954,7 @@ NX.page('carriers', {
 
   function boot() {
     NX.boot();
+  startAutoSave();
     wireLogin();
     NX.lang = NX.state.meta.lang || 'ar';
     NX.currency = NX.state.meta.currency || 'SAR';
@@ -7952,5 +9985,5 @@ NX.page('carriers', {
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62a18ccfcb2ed1b',t:'MTc5NjA0NDI3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62a18ccfcb2ed1b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
