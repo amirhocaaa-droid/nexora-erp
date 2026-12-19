@@ -863,7 +863,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 2.7.2 — إدخال المنتجات مع فئة المنتج', 'Version 2.7.2 — Product entry with category list'],
+    'app.ver': ['الإصدار 2.8 — قالب منتجاتك قابل للتعديل من الإعدادات', 'Version 2.8 — Your product template, editable in settings'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -932,6 +932,30 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'w.supplySection': ['قسم المورد', 'Supplier section'],
     'tpl.noRows': ['لا توجد صفوف بيانات في الملف', 'No data rows found in the file'],
     'tpl.xlsUnsupported': ['صيغة xls القديمة غير مدعومة — احفظ الملف بصيغة xlsx', 'Legacy .xls is not supported — save as .xlsx'],
+
+    'cat.title': ['قالب المنتجات وقوائمه', 'Product template & lists'],
+    'cat.intro': ['من هنا تعدّل قالب رفع المنتجات بنفسك: قيم القوائم المنسدلة، وترتيب الأعمدة وإظهارها. كل ما تحفظه هنا يظهر مباشرة في الملف الذي تنزّله من زر «قالب الإدخال».', 'Edit the import template yourself: dropdown values, column order and visibility. Saved changes apply to the downloaded template immediately.'],
+    'cat.lineHint': ['سطر واحد لكل قيمة — الترتيب هنا هو ترتيب ظهورها في القائمة', 'One value per line — this order is the dropdown order'],
+    'cat.categories': ['فئات المنتجات (قائمة منسدلة)', 'Product categories (dropdown)'],
+    'cat.categoriesHint': ['تظهر في القالب وفي نموذج المنتج. حذف فئة لا يحذفها من المنتجات القديمة.', 'Used in the template and product form. Removing does not delete it from old products.'],
+    'cat.brands': ['البراندات (قائمة منسدلة)', 'Brands (dropdown)'],
+    'cat.brandsHint': ['أسماء البراندات التي تظهر في القالب — اكتب برانداً في كل سطر', 'Brand names shown in the template — one per line'],
+    'cat.sections': ['أقسام الموردين (قائمة منسدلة)', 'Supplier sections (dropdown)'],
+    'cat.sectionsHint': ['يُسمح بحذف القسم فقط إذا لم يكن مرتبطاً بمورد أو منتج.', 'A section can be removed only when no supplier or product uses it.'],
+    'cat.columns': ['ترتيب أعمدة القالب', 'Template column order'],
+    'cat.columnsHint': ['استخدم ↑ ↓ للترتيب، وأزل العلامة لإخفاء عمود من الملف. عمود الموديل يبقى دائماً لأنه أساس التحقق.', 'Use ↑ ↓ to reorder and untick to hide a column. The model column always stays.'],
+    'cat.order': ['#', '#'],
+    'cat.column': ['العمود', 'Column'],
+    'cat.show': ['إظهار', 'Show'],
+    'cat.up': ['أعلى', 'Up'],
+    'cat.down': ['أسفل', 'Down'],
+    'cat.download': ['تنزيل القالب الآن', 'Download template now'],
+    'cat.reset': ['إرجاع الافتراضي', 'Reset defaults'],
+    'cat.resetConfirm': ['سيُعاد ترتيب الأعمدة والقوائم إلى الافتراضي. متابعة؟', 'Columns and lists will return to defaults. Continue?'],
+    'cat.resetDone': ['تم إرجاع القالب إلى الوضع الافتراضي', 'Template reset to defaults'],
+    'cat.saved': ['تم حفظ إعدادات القالب', 'Template settings saved'],
+    'cat.notRemoved': ['{n} قسم لم يُحذف لأنه مستخدم', '{n} sections kept because they are in use'],
+    'cat.afterSave': ['بعد الحفظ: اضغط «تنزيل القالب الآن» لتحصل على الملف بالترتيب الجديد.', 'After saving, press "Download template now" to get the file with the new order.'],
     'pi.btnTemplate': ['قالب الإدخال (Excel)', 'Entry template (Excel)'],
     'pi.btnImport': ['إدخال منتجات من Excel', 'Import products from Excel'],
     'pi.previewTitle': ['معاينة قبل الحفظ — إدخال المنتجات', 'Preview before saving — product import'],
@@ -2642,7 +2666,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.7.2';
+NX.APP_VERSION = '2.8';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5575,9 +5599,9 @@ NX.opt = {
     return NX.state.products.map(p => ({ value: p.id, label: (p.model ? p.model + ' · ' : '') + p.name }));
   },
   categories() {
-    const std = NX.CATEGORIES || [];
-    const used = NX.state.products.map(p => String(p.category || '').trim()).filter(Boolean);
-    return NX.uniq(std.concat(used)).map(c => ({ value: c, label: c }));
+    const list = (NX.catalog && NX.catalog.categories) ? NX.catalog.categories(true)
+      : NX.uniq((NX.CATEGORIES || []).concat(NX.state.products.map(p => String(p.category || '').trim()).filter(Boolean)));
+    return list.map(c => ({ value: c, label: c }));
   },
   rules() { return NX.state.pricingRules.map(r => ({ value: r.id, label: r.name })); },
   groupName(g) { return g ? (NX.lang === 'ar' ? g.nameAr : (g.nameEn || g.nameAr)) : '—'; },
@@ -8780,7 +8804,7 @@ NX.page('settings', {
 
     view.innerHTML = NX.header(NX.t('set.title'), NX.t('set.sub')) +
       '<div class="card"><div class="tabs">' +
-      [['general', NX.t('set.general')], ['po', NX.t('po.setTitle')], ['backup', NX.t('set.backup')], ['data', NX.t('set.dataManagement')]]
+      [['general', NX.t('set.general')], ['po', NX.t('po.setTitle')], ['catalog', NX.t('cat.title')], ['backup', NX.t('set.backup')], ['data', NX.t('set.dataManagement')]]
         .map(t => '<button data-set-tab="' + t[0] + '" class="' + (tab === t[0] ? 'active' : '') + '">' + t[1] + '</button>').join('') +
       '</div><div class="card-b" id="setBody"></div></div>';
 
@@ -8843,6 +8867,10 @@ NX.page('settings', {
         NX.toast(NX.t('set.savedOk'), 'ok');
         NX.render();
       };
+    }
+
+    if (tab === 'catalog') {
+      NX.catalog.ui(body);
     }
 
     if (tab === 'backup') {
@@ -11031,13 +11059,16 @@ NX.prodImport = (function () {
     const list = NX.state.supplierGroups.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     return list.map(g => (NX.lang === 'ar' ? g.nameAr : (g.nameEn || g.nameAr)));
   }
+  function activeCols() {
+    return (NX.catalog && NX.catalog.activeColumns) ? NX.catalog.activeColumns() : COLUMNS;
+  }
   function supplierNames() { return NX.state.suppliers.map(s => s.name).filter(Boolean); }
   function categoryNames() {
-    const std = NX.CATEGORIES || [];
-    const used = NX.state.products.map(p => String(p.category || '').trim()).filter(Boolean);
-    return NX.uniq(std.concat(used));
+    if (NX.catalog) return NX.catalog.categories(false);
+    return NX.uniq((NX.CATEGORIES || []).concat(NX.state.products.map(p => String(p.category || '').trim()).filter(Boolean)));
   }
   function brandNames() {
+    if (NX.catalog) return NX.catalog.brands(false);
     return NX.uniq(NX.state.products.map(p => String(p.brand || '').trim()).filter(Boolean)).sort();
   }
 
@@ -11045,16 +11076,17 @@ NX.prodImport = (function () {
   function templateSheets() {
     ensureCoreSections();
     const g = groups(), sup = supplierNames(), br = brandNames(), cat = categoryNames();
+    const cols = activeCols();
 
     /* صف مثال واحد (يُتجاهل تلقائياً لأنه يبدأ بكلمة «مثال») */
-    const rowsData = [head()];
+    const rowsData = [cols.map(c => ({ v: c.label, s: 1 }))];
     const sampleVals = {
       group: g[0] || 'سيل أوت', category: cat[0] || 'قطع صغيرة', supplier: sup[0] || '',
       name: 'مثال: تلفزيون 55 بوصة 4K', sku: 'مثال-SKU-1001', model: 'مثال-MODEL-55',
       barcode: 'مثال-1234567890123', brand: 'Samsung', cost: 1455, shelf: 1899, sell: 1799, qty: 10
     };
-    rowsData.push(COLUMNS.map(c => (sampleVals[c.key] === undefined ? '' : sampleVals[c.key])));
-    for (let r = 0; r < 6; r++) rowsData.push(new Array(COLUMNS.length).fill(''));
+    rowsData.push(cols.map(c => (sampleVals[c.key] === undefined ? '' : sampleVals[c.key])));
+    for (let r = 0; r < 6; r++) rowsData.push(new Array(cols.length).fill(''));
 
     const last = 400;
     const LISTS = [
@@ -11063,7 +11095,7 @@ NX.prodImport = (function () {
       { key: 'brand', title: 'البراندات', items: br },
       { key: 'category', title: 'فئات المنتجات', items: cat }
     ];
-    const colIdx = k => COLUMNS.findIndex(c => c.key === k);
+    const colIdx = k => cols.findIndex(c => c.key === k);
     const L = i => String.fromCharCode(65 + i);
 
     const hidden = [LISTS.map(l => l.title)];
@@ -11094,7 +11126,7 @@ NX.prodImport = (function () {
     ];
 
     return [
-      { name: 'المنتجات', freeze: 1, cols: COLUMNS.map(c => c.w), rows: rowsData, validations },
+      { name: 'المنتجات', freeze: 1, cols: cols.map(c => c.w || 14), rows: rowsData, validations },
       { name: 'القوائم', hidden: true, rows: hidden, cols: [22, 20, 28, 20] },
       { name: 'تعليمات', cols: [6, 90], rows: guide }
     ];
@@ -11177,7 +11209,8 @@ NX.prodImport = (function () {
         idx = header.findIndex(h => norm(h).length > 2 && (norm(h).indexOf(norm(s)) >= 0 || norm(s).indexOf(norm(h)) >= 0));
         if (idx >= 0) break;
       }
-      if (idx >= 0) map[c.key] = idx; else if (ci < COLUMNS.length && header.length === COLUMNS.length) map[c.key] = ci;
+      if (idx >= 0) map[c.key] = idx;
+      else if (header.length === COLUMNS.length && String(header[ci] === undefined ? '' : header[ci]).trim() === '') map[c.key] = ci;
     });
 
     const dataRows = rows.slice(hIdx + 1).filter(r => r && r.some(c => String(c === null || c === undefined ? '' : c).trim() !== ''));
@@ -11396,6 +11429,230 @@ NX.prodImport = (function () {
   }
 
   return { COLUMNS, templateSheets, downloadTemplate, ensureCoreSections, parseFile, openPreview, apply, run, findGroup, findSupplier, groups, supplierNames, brandNames, categoryNames };
+})();
+
+
+/* ==== 35_catalog.js ==== */
+/* ============================================================
+   35. PRODUCT CATALOG SETTINGS (قوائم وترتيب قالب المنتجات)
+   ------------------------------------------------------------
+   يتيح للمستخدم تعديل قالب الرفع بنفسه:
+   • فئات المنتجات (قائمة منسدلة في القالب ونموذج المنتج)
+   • البراندات (قائمة منسدلة في القالب)
+   • أقسام الموردين (إضافة/حذف — الحذف ممنوع إن كان القسم مستخدماً)
+   • ترتيب أعمدة القالب وإظهار/إخفاء أي عمود
+   كل التغييرات تُحفظ في قاعدة البيانات وتُسجَّل في سجل التدقيق.
+   ============================================================ */
+NX.catalog = (function () {
+
+  function meta() { return NX.state.meta; }
+  function lines(txt) {
+    return String(txt || '').split('\n').map(s => s.trim()).filter(Boolean);
+  }
+  function uniq(a) { return NX.uniq(a.filter(Boolean)); }
+
+  /* ---------- القوائم ---------- */
+  function categories(forForm) {
+    const m = meta();
+    const base = (m.piCategories && m.piCategories.length) ? m.piCategories.slice() : (NX.CATEGORIES || []).slice();
+    const used = (NX.state.products || []).map(p => String(p.category || '').trim()).filter(Boolean);
+    return uniq(forForm ? base.concat(used) : base);
+  }
+  function brands(forForm) {
+    const m = meta();
+    const base = (m.piBrands && m.piBrands.length) ? m.piBrands.slice()
+      : uniq((NX.state.products || []).map(p => String(p.brand || '').trim()));
+    const used = (NX.state.products || []).map(p => String(p.brand || '').trim()).filter(Boolean);
+    return uniq(forForm ? base.concat(used) : base);
+  }
+  function groups() {
+    return NX.state.supplierGroups.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+  }
+
+  /* ---------- الأعمدة ---------- */
+  function allColumns() { return (NX.prodImport && NX.prodImport.COLUMNS) || []; }
+  function columnState() {
+    const all = allColumns();
+    const saved = meta().piColumns;               /* [{key, on}] */
+    let order = [];
+    if (Array.isArray(saved) && saved.length) {
+      saved.forEach(s => { if (all.some(c => c.key === s.key)) order.push({ key: s.key, on: s.on !== false }); });
+    }
+    all.forEach(c => { if (!order.some(o => o.key === c.key)) order.push({ key: c.key, on: true }); });
+    return order;
+  }
+  function activeColumns() {
+    const st = columnState();
+    const all = allColumns();
+    return st.filter(s => s.on).map(s => all.find(c => c.key === s.key)).filter(Boolean);
+  }
+  function saveColumns(state) {
+    meta().piColumns = state.map(s => ({ key: s.key, on: s.on !== false }));
+    NX.DB.save();
+    NX.DB.log('settings', 'meta', '', 'template columns order updated');
+  }
+
+  /* ---------- حفظ القوائم ---------- */
+  function saveLists(o) {
+    const m = meta();
+    const info = { categories: 0, brands: 0, groups: 0, removed: 0 };
+    if (o.categories !== undefined) {
+      const before = categories().length;
+      m.piCategories = lines(o.categories);
+      info.categories = m.piCategories.length - before;
+    }
+    if (o.brands !== undefined) {
+      m.piBrands = lines(o.brands);
+    }
+    if (o.groups !== undefined) {
+      const wanted = lines(o.groups);
+      const current = groups();
+      /* إضافة الجديد */
+      wanted.forEach((name, i) => {
+        if (!current.some(g => g.nameAr === name)) {
+          NX.DB.add('supplierGroups', { nameAr: name, nameEn: '', order: i + 1, system: false, demo: false }, { silent: true });
+          info.groups++;
+        }
+      });
+      /* حذف المحذوف — فقط إن لم يكن مستخدماً */
+      current.forEach(g => {
+        if (wanted.indexOf(g.nameAr) < 0) {
+          const usedBySupplier = (NX.state.suppliers || []).some(s => s.groupId === g.id);
+          const usedByProduct = (NX.state.products || []).some(p => p.supplierGroupId === g.id);
+          if (usedBySupplier || usedByProduct) { info.removed++; return; }
+          const arr = NX.state.supplierGroups;
+          const i = arr.findIndex(x => x.id === g.id);
+          if (i >= 0) arr.splice(i, 1);
+        }
+      });
+      /* ترتيب حسب الترتيب المكتوب */
+      wanted.forEach((name, i) => {
+        const g = NX.state.supplierGroups.find(x => x.nameAr === name);
+        if (g) g.order = i + 1;
+      });
+    }
+    NX.DB.save();
+    NX.DB.log('settings', 'meta', '', 'catalog lists updated');
+    return info;
+  }
+
+  /* ---------- الواجهة (تبويب في الإعدادات) ---------- */
+  function ui(body) {
+    const cols = columnState();
+    const all = allColumns();
+    const gNames = groups().map(g => g.nameAr);
+
+    body.innerHTML =
+      '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('cat.intro') + '</div></div>' +
+      '<div class="grid g-2 mt16">' +
+      '<div class="card card-b"><div class="mini strong mb8">' + NX.t('cat.categories') + '</div>' +
+      '<div class="mini text-muted mb8">' + NX.t('cat.lineHint') + '</div>' +
+      '<textarea class="inp" rows="7" data-k="catCategories">' + NX.esc(categories().join('\n')) + '</textarea>' +
+      '<div class="hint">' + NX.t('cat.categoriesHint') + '</div></div>' +
+      '<div class="card card-b"><div class="mini strong mb8">' + NX.t('cat.brands') + '</div>' +
+      '<div class="mini text-muted mb8">' + NX.t('cat.lineHint') + '</div>' +
+      '<textarea class="inp" rows="7" data-k="catBrands">' + NX.esc(brands().join('\n')) + '</textarea>' +
+      '<div class="hint">' + NX.t('cat.brandsHint') + '</div></div>' +
+      '</div>' +
+      '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('cat.sections') + '</div>' +
+      '<div class="mini text-muted mb8">' + NX.t('cat.lineHint') + '</div>' +
+      '<textarea class="inp" rows="4" data-k="catGroups">' + NX.esc(gNames.join('\n')) + '</textarea>' +
+      '<div class="hint">' + NX.t('cat.sectionsHint') + '</div></div>' +
+
+      '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('cat.columns') + '</div>' +
+      '<div class="mini text-muted mb8">' + NX.t('cat.columnsHint') + '</div>' +
+      '<div class="tw"><table class="dt"><thead><tr><th style="width:60px">' + NX.t('cat.order') + '</th><th>' + NX.t('cat.column') + '</th><th style="width:120px">' + NX.t('cat.show') + '</th><th style="width:120px"></th></tr></thead><tbody>' +
+      cols.map((c, i) => {
+        const def = all.find(x => x.key === c.key) || { label: c.key };
+        return '<tr><td class="mono">' + (i + 1) + '</td><td><b>' + NX.esc(def.label) + '</b>' +
+          (def.req ? ' <span class="req">*</span>' : '') + '</td>' +
+          '<td><label class="switch"><input type="checkbox" data-col-on="' + c.key + '"' + (c.on ? ' checked' : '') + '><i></i><span></span></label></td>' +
+          '<td><button class="btn xs" data-col-up="' + c.key + '" title="' + NX.t('cat.up') + '">↑</button> ' +
+          '<button class="btn xs" data-col-down="' + c.key + '" title="' + NX.t('cat.down') + '">↓</button></td></tr>';
+      }).join('') + '</tbody></table></div></div>' +
+
+      '<div class="btn-row mt16">' +
+      '<button class="btn primary" id="catSave">' + NX.icon('check') + NX.t('a.save') + '</button>' +
+      '<button class="btn" id="catTpl">' + NX.icon('download') + NX.t('cat.download') + '</button>' +
+      '<button class="btn" id="catReset">' + NX.icon('refresh') + NX.t('cat.reset') + '</button>' +
+      '</div>' +
+      '<div class="hint mt8">' + NX.t('cat.afterSave') + '</div>';
+
+    let state = cols.map(c => ({ key: c.key, on: c.on }));
+
+    function paint() { /* ترتيب فوري بدون إعادة رسم الصفحة */ }
+
+    body.querySelectorAll('[data-col-up]').forEach(b => b.onclick = () => {
+      const k = b.getAttribute('data-col-up');
+      const i = state.findIndex(s => s.key === k);
+      if (i > 0) { const t = state[i - 1]; state[i - 1] = state[i]; state[i] = t; repaint(); }
+    });
+    body.querySelectorAll('[data-col-down]').forEach(b => b.onclick = () => {
+      const k = b.getAttribute('data-col-down');
+      const i = state.findIndex(s => s.key === k);
+      if (i >= 0 && i < state.length - 1) { const t = state[i + 1]; state[i + 1] = state[i]; state[i] = t; repaint(); }
+    });
+    function repaint() {
+      /* إعادة رسم الجدول فقط */
+      const wrap = body.querySelector('.card-b:last-of-type .tw') || body.querySelectorAll('.card-b')[3];
+      const tbl = body.querySelectorAll('table.dt')[0];
+      if (!tbl) return;
+      const tbody = tbl.querySelector('tbody');
+      tbody.innerHTML = state.map((c, i) => {
+        const def = all.find(x => x.key === c.key) || { label: c.key };
+        return '<tr><td class="mono">' + (i + 1) + '</td><td><b>' + NX.esc(def.label) + '</b>' +
+          (def.req ? ' <span class="req">*</span>' : '') + '</td>' +
+          '<td><label class="switch"><input type="checkbox" data-col-on2="' + c.key + '"' + (c.on ? ' checked' : '') + '><i></i><span></span></label></td>' +
+          '<td><button class="btn xs" data-col-up2="' + c.key + '">↑</button> <button class="btn xs" data-col-down2="' + c.key + '">↓</button></td></tr>';
+      }).join('');
+      tbody.querySelectorAll('[data-col-on2]').forEach(cb => cb.onchange = () => {
+        const k = cb.getAttribute('data-col-on2'); const s = state.find(x => x.key === k); if (s) s.on = cb.checked;
+      });
+      tbody.querySelectorAll('[data-col-up2]').forEach(b => b.onclick = () => {
+        const k = b.getAttribute('data-col-up2'); const i = state.findIndex(s => s.key === k);
+        if (i > 0) { const t = state[i - 1]; state[i - 1] = state[i]; state[i] = t; repaint(); }
+      });
+      tbody.querySelectorAll('[data-col-down2]').forEach(b => b.onclick = () => {
+        const k = b.getAttribute('data-col-down2'); const i = state.findIndex(s => s.key === k);
+        if (i >= 0 && i < state.length - 1) { const t = state[i + 1]; state[i + 1] = state[i]; state[i] = t; repaint(); }
+      });
+    }
+    body.querySelectorAll('[data-col-on]').forEach(cb => cb.onchange = () => {
+      const k = cb.getAttribute('data-col-on'); const s = state.find(x => x.key === k); if (s) s.on = cb.checked;
+    });
+
+    body.querySelector('#catSave').onclick = () => {
+      const val = k => { const el = body.querySelector('[data-k="' + k + '"]'); return el ? el.value : undefined; };
+      body.querySelectorAll('[data-col-on]').forEach(cb => {
+        const k = cb.getAttribute('data-col-on'); const s = state.find(x => x.key === k); if (s) s.on = cb.checked;
+      });
+      const model = state.filter(s => s.key !== 'model');
+      if (!model.some(s => s.key === 'model' ? false : true)) { /* الموديل يبقى دائماً */ }
+      /* الموديل إلزامي: يبقى مفعّلاً دائماً */
+      const mIdx = state.findIndex(s => s.key === 'model');
+      if (mIdx >= 0) state[mIdx].on = true;
+
+      const info = saveLists({ categories: val('catCategories'), brands: val('catBrands'), groups: val('catGroups') });
+      saveColumns(state);
+      NX.toast(NX.t('cat.saved') + (info.removed ? ' · ' + NX.t('cat.notRemoved', { n: info.removed }) : ''), 'ok');
+      NX.render();
+    };
+
+    body.querySelector('#catTpl').onclick = () => { NX.prodImport.downloadTemplate(); };
+    body.querySelector('#catReset').onclick = async () => {
+      const ok = await NX.confirm({ message: NX.t('cat.resetConfirm') });
+      if (!ok) return;
+      meta().piColumns = [];
+      meta().piCategories = (NX.CATEGORIES || []).slice();
+      meta().piBrands = [];
+      NX.DB.save();
+      NX.DB.log('settings', 'meta', '', 'catalog reset to defaults');
+      NX.toast(NX.t('cat.resetDone'), 'ok');
+      NX.render();
+    };
+  }
+
+  return { categories, brands, groups, columnState, activeColumns, saveColumns, saveLists, ui, lines };
 })();
 
 
