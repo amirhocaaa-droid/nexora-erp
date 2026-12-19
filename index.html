@@ -749,6 +749,14 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'sy.verifyPending': ['الرفع تم — أعطِ GitHub دقيقتين ثم أعد تحميل الرابط', 'Uploaded — give GitHub two minutes then reload the link'],
     'sy.createdNoPublish': ['أُنشئت المساحة، لكن الرفع التلقائي لم يكتمل — استخدم زر «تنزيل نسخة الفريق» ثم ارفع الملف يدوياً', 'Space created, but auto-publish did not complete — use “Download team build” and upload the file manually'],
     'sy.oneClick': ['إنشاء المساحة الآن ورفع الملف إلى موقعي تلقائياً', 'Create the space now and upload the file to my site'],
+    'sy.check': ['فحص المفتاح', 'Check key'],
+    'sy.checkTitle': ['فحص المفتاح والصلاحيات', 'Key & permissions check'],
+    'sy.checkHint': ['أي بند أحمر = سبب الفشل. أصلحه ثم أعد الفحص قبل الضغط على الزر الكبير.', 'Any red item is the cause. Fix it, re-check, then press the big button.'],
+    'sy.dToken': ['المفتاح صالح', 'Token valid'],
+    'sy.dScope': ['الصلاحيات الممنوحة', 'Granted scopes'],
+    'sy.dGist': ['إنشاء مساحة الفريق (gist)', 'Create team space (gist)'],
+    'sy.dRepo': ['صلاحية تحديث موقعك', 'Permission to update your site'],
+    'sy.dNet': ['الاتصال بـ GitHub', 'Connection to GitHub'],
     'sy.oneClickHint': ['ضغطة واحدة: ينشئ المساحة، يرفع بياناتك، ثم يرفع النسخة إلى موقعك تلقائياً ويتحقق منها. لا تنزيل ولا رفع يدوي.', 'One click: creates the space, uploads your data, then publishes the build to your site and verifies it. No manual download or upload.'],
     'sy.makeKey': ['١) إنشاء مفتاح (gist) بضغطة', '1) Create gist key (1 click)'],
     'sy.makeKeyFull': ['مفتاح كامل (gist + النشر التلقائي)', 'Full key (gist + auto-publish)'],
@@ -959,7 +967,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.5', 'Version 3.5'],
+    'app.ver': ['الإصدار 3.6', 'Version 3.6'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2803,7 +2811,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.5';
+NX.APP_VERSION = '3.6';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -9336,6 +9344,20 @@ NX.page('settings', {
         if (!await NX.confirm({ message: NX.t('sy.offConfirm') })) return;
         S.disconnect(); NX.render();
       };
+      const chk = body.querySelector('#syCheck');
+      if (chk) chk.onclick = () => {
+        const tk = (body.querySelector('#syToken') ? body.querySelector('#syToken').value : '') || NX.sync.config().token;
+        chk.disabled = true;
+        NX.sync.diagnose(tk).then(rows => {
+          chk.disabled = false;
+          const LAB = { token: NX.t('sy.dToken'), scope: NX.t('sy.dScope'), gist: NX.t('sy.dGist'), repo: NX.t('sy.dRepo'), net: NX.t('sy.dNet') };
+          const html = '<div class="grid" style="gap:8px">' + rows.map(r =>
+            '<div class="alert ' + (r.ok ? 'a-ok' : 'a-err') + '" style="font-size:12.5px">' + NX.icon(r.ok ? 'check' : 'alert') +
+            '<div><b>' + NX.esc(LAB[r.key] || r.key) + '</b>' + (r.detail ? '<div class="mini">' + NX.esc(r.detail) + '</div>' : '') + '</div></div>').join('') + '</div>' +
+            '<div class="hint mt12">' + NX.t('sy.checkHint') + '</div>';
+          NX.modal({ title: NX.t('sy.checkTitle'), size: 'narrow', body: html, actions: [{ label: NX.t('a.close'), onClick: a => a.close() }] });
+        }).catch(e => { chk.disabled = false; toast(e.message || 'ERR'); });
+      };
       const cr = body.querySelector('#syCreate');
       if (cr) cr.onclick = () => {
         const tk = (body.querySelector('#syToken').value || '').trim();
@@ -12447,6 +12469,47 @@ NX.sync = (function () {
       });
   }
 
+  /* ---------- فحص المفتاح والصلاحيات: تشخيص واضح ---------- */
+  function diagnose(token) {
+    const tk = String(token || cfg.token || '').trim();
+    const out = [];
+    const H = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + tk };
+    function push(key, ok, detail) { out.push({ key, ok, detail: detail || '' }); }
+    if (!tk) { push('token', false, 'لم يُلصق مفتاح'); return Promise.resolve(out); }
+    if (!/^(gh[pousr]_|github_pat_)/.test(tk)) { push('token', false, 'الصيغة غير صحيحة — يجب أن يبدأ بـ ghp_ أو github_pat_'); return Promise.resolve(out); }
+    return fetch(API + '/user', { headers: H }).then(r => r.text().then(t => {
+      let j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (!r.ok) { push('token', false, (j && j.message) || ('HTTP ' + r.status)); return out; }
+      push('token', true, (j && j.login) ? ('الحساب: ' + j.login) : '');
+      const scopes = (r.headers.get('x-oauth-scopes') || '').trim();
+      const isFine = /^github_pat_/.test(tk);
+      if (isFine) push('scope', true, 'مفتاح دقيق (fine-grained) — تأكد أن Gists = Read and write و Contents = Read and write');
+      else push('scope', /gist/.test(scopes) ? true : false, scopes ? ('الصلاحيات: ' + scopes) : 'لا صلاحيات gist');
+      /* اختبار فعلي لإنشاء مساحة */
+      return fetch(API + '/gists', {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H),
+        body: JSON.stringify({ description: 'nexora-check ' + Date.now(), public: false, files: { 'check.txt': { content: 'ok' } } })
+      }).then(r2 => r2.text().then(t2 => {
+        let j2 = null; try { j2 = JSON.parse(t2); } catch (e) { }
+        if (r2.ok && j2 && j2.id) {
+          push('gist', true, 'المساحة جاهزة');
+          fetch(API + '/gists/' + j2.id, { method: 'DELETE', headers: H }).catch(() => { });
+        } else push('gist', false, (j2 && j2.message) || ('HTTP ' + r2.status));
+        /* الموقع */
+        const info = siteInfo();
+        if (!info) { push('repo', false, 'لا تعمل من رابط GitHub Pages'); return out; }
+        return fetch(API + '/repos/' + info.owner + '/' + info.repo, { headers: H })
+          .then(r3 => r3.text().then(t3 => {
+            let j3 = null; try { j3 = JSON.parse(t3); } catch (e) { }
+            if (!r3.ok) { push('repo', false, (j3 && j3.message) || ('HTTP ' + r3.status)); return out; }
+            const canPush = j3.permissions ? j3.permissions.push : false;
+            push('repo', !!canPush, (info.owner + '/' + info.repo) + (canPush ? ' — يمكن الرفع' : ' — لا صلاحية كتابة (أضف public_repo)'));
+            return out;
+          }));
+      }));
+    })).catch(e => { push('net', false, e.message || 'تعذر الاتصال'); return out; });
+  }
+
   /* ---------- تحقّق من النسخة المنشورة ---------- */
   function verifyLive() {
     const url = location.origin + location.pathname;
@@ -12495,7 +12558,7 @@ NX.sync = (function () {
     }).catch(e => { busy = false; emit('error', { ok: false, error: e.message }); throw e; });
   }
 
-  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, publish, siteInfo, verifyLive, buildWithUsers, usersDownload, seedUsersPayload, code, parseCode, mergeState, snapshotForSync, on, FILE };
+  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, publish, siteInfo, verifyLive, diagnose, buildWithUsers, usersDownload, seedUsersPayload, code, parseCode, mergeState, snapshotForSync, on, FILE };
 })();
 
 
