@@ -863,7 +863,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 2.8.1 — قالب محمي، والتعديل من النظام فقط', 'Version 2.8.1 — Protected template, edits only in-app'],
+    'app.ver': ['الإصدار 2.8.2 — قالب محمي بلا رسائل مزعجة', 'Version 2.8.2 — Protected template, no popups'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -2459,9 +2459,9 @@ NX.XLSX = (function () {
         valXml = '<dataValidations count="' + sh.validations.length + '">' + sh.validations.map(v => {
           const extra = (v.warn ? ' errorStyle="warning"' : '') +
             (v.errorTitle ? ' errorTitle="' + xmlEsc(v.errorTitle) + '" error="' + xmlEsc(v.error || '') + '"' : '') +
-            (v.promptTitle ? ' promptTitle="' + xmlEsc(v.promptTitle) + '" prompt="' + xmlEsc(v.prompt || '') + '"' : '');
+            (v.promptTitle && v.showPrompt ? ' promptTitle="' + xmlEsc(v.promptTitle) + '" prompt="' + xmlEsc(v.prompt || '') + '"' : '');
           const f1 = Array.isArray(v.list) ? '&quot;' + xmlEsc(v.list.join(',')) + '&quot;' : xmlEsc(v.range);
-          return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1"' + extra + ' sqref="' + v.sqref + '">' +
+          return '<dataValidation type="list" allowBlank="1" showInputMessage="' + (v.promptTitle && v.showPrompt ? '1' : '0') + '" showErrorMessage="1"' + extra + ' sqref="' + v.sqref + '">' +
             '<formula1>' + f1 + '</formula1></dataValidation>';
         }).join('') + '</dataValidations>';
       }
@@ -2694,7 +2694,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.8.1';
+NX.APP_VERSION = '2.8.2';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -11142,10 +11142,6 @@ NX.prodImport = (function () {
         sqref: L(colIdx(l.key)) + '2:' + L(colIdx(l.key)) + last,
         range: "'القوائم'!$" + L(LISTS.indexOf(l)) + '$2:$' + L(LISTS.indexOf(l)) + '$' + Math.max(2, l.items.length + 1),
         warn: !l.strict,
-        promptTitle: l.title,
-        prompt: l.strict
-          ? 'اختر من القائمة — تُعدَّل القوائم من داخل النظام: الإعدادات ← قالب المنتجات وقوائمه'
-          : 'اختر من القائمة (أو اكتب قيمة جديدة وسيُنشئها النظام)',
         errorTitle: 'قيمة غير موجودة في القائمة',
         error: l.strict
           ? 'هذه القيمة غير مسجّلة. أضفها أولاً من النظام: الإعدادات ← قالب المنتجات وقوائمه'
