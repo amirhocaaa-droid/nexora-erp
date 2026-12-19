@@ -427,8 +427,8 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .print-head p{margin:2px 0;font-size:11px;color:#444}
 
 /* رابط المشاركة مع الفريق */
-.copybox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:10px}
-.copybox code{flex:1 1 260px;font-family:ui-monospace,Consolas,monospace;font-size:12px;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#0f172a}
+.copybox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.copybox code{flex:1 1 260px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--ink);background:transparent;padding:0}
 .copybox .btn{flex:0 0 auto}
 
 </style>
@@ -727,7 +727,13 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cost.noPlatforms': ['لا توجد منصات مفعّلة بعد.', 'No active platforms yet.'],
     'cost.frozenNote': ['التكلفة تتحدّث تلقائياً مع كل فاتورة شراء، وتُجمَّد على كل عملية بيع لحظة البيع — فتعديل سعر الشراء لاحقاً لا يغيّر أرباح المبيعات السابقة.', 'The cost follows every purchase invoice, and is frozen into each sale at sale time — later purchase-price changes never alter past sale profits.'],
     'prod.landed': ['تكلفة الوصول', 'Landed cost'],
-    'login.help': ['لا أستطيع الدخول؟', "Can't sign in?"],
+    'login.forgotTitle': ['استعادة الدخول', 'Account access'],
+    'login.forgotBody': ['إذا نسيت كلمة المرور، تواصل مع مدير النظام على البريد التالي وسيُعيد تعيينها لك خلال دقائق.', 'If you forgot your password, contact the system admin at the email below and it will be reset for you shortly.'],
+    'login.copyEmail': ['نسخ البريد', 'Copy email'],
+    'login.copied': ['تم نسخ البريد الإلكتروني', 'Email copied'],
+    'login.sendEmail': ['إرسال بريد', 'Send email'],
+    'login.forgotHint': ['اكتب اسم المستخدم الذي تدخل به، ولا تُرسل كلمة المرور لأي شخص — تُسلَّم لك مباشرة من مدير النظام.', 'Include the username you sign in with. Never send your password to anyone — it is handed to you directly by the admin.'],
+    'login.help': ['نسيت كلمة المرور؟', 'Forgot your password?'],
     'login.helpTitle': ['استعادة الدخول', 'Sign-in recovery'],
     'login.helpIntro': ['هذه البيانات محفوظة في متصفحك فقط. يمكنك هنا إعادة تعيين كلمة مرور المدير دون فقدان أي بيانات.', 'Your data lives in this browser only. You can reset the admin password here without losing anything.'],
     'login.storageOk': ['التخزين في المتصفح يعمل', 'Browser storage works'],
@@ -909,7 +915,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.0.2', 'Version 3.0.2'],
+    'app.ver': ['الإصدار 3.0.3', 'Version 3.0.3'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2753,7 +2759,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.0.2';
+NX.APP_VERSION = '3.0.3';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -12313,8 +12319,9 @@ NX.sync = (function () {
       if (NX.sync) NX.sync.start();
     });
 
-    /* ---------- sign-in recovery (data is local to this browser) ---------- */
-    NX.loginHelp = function () {
+    /* ---------- sign-in help: simple contact card (recovery tool hidden behind ?recover=1) ---------- */
+    const SUPPORT_EMAIL = 'amirhocaaa@gmail.com';
+    NX.loginRecover = function () {
       const st = NX.state;
       const names = st.users.map(u => u.username + ' · ' + NX.t('role.' + u.role)).join('  |  ');
       const body = '<p class="mini mb12">' + NX.t('login.helpIntro') + '</p>' +
@@ -12370,6 +12377,46 @@ NX.sync = (function () {
         ]
       });
     };
+    NX.loginHelp = function () {
+      const copyTxt = SUPPORT_EMAIL;
+      const m = NX.modal({
+        title: NX.t('login.forgotTitle'), size: 'narrow',
+        body: '<p class="mini mb12">' + NX.t('login.forgotBody') + '</p>' +
+          '<div class="copybox"><code id="helpMail">' + SUPPORT_EMAIL + '</code>' +
+          '<button class="btn sm" id="helpCopy">' + NX.icon('check') + NX.t('login.copyEmail') + '</button></div>' +
+          '<div class="mini mt12">' + NX.t('login.forgotHint') + '</div>',
+        actions: [
+          { label: NX.t('a.close'), onClick: a => a.close() },
+          {
+            label: NX.t('login.sendEmail'), cls: 'primary', onClick: () => {
+              const sub = encodeURIComponent('استعادة الدخول — Nexora ERP');
+              const bod = encodeURIComponent('اسم المستخدم: \nالاسم: \nالشركة: \n');
+              window.location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + sub + '&body=' + bod;
+            }
+          }
+        ],
+        onMount: a => {
+          const cp = a.body.querySelector('#helpCopy');
+          if (!cp) return;
+          cp.onclick = () => {
+            const done = () => NX.toast(NX.t('login.copied'), 'ok');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(copyTxt).then(done).catch(fb);
+            else fb();
+            function fb() {
+              const ta = document.createElement('textarea');
+              ta.value = copyTxt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); done(); } catch (e) { NX.toast(copyTxt, 'info'); }
+              ta.remove();
+            }
+          };
+        }
+      });
+      return m;
+    };
+    /* الأداة الكاملة (إعادة تعيين المدير/نسخة احتياطية) لا تظهر إلا عند فتح الرابط بـ ?recover=1 */
+    if (/[?&]recover=1/.test(location.search)) NX.loginHelp = NX.loginRecover;
+
     const helpBtn = document.getElementById('loginHelp');
     if (helpBtn) helpBtn.addEventListener('click', e => { e.preventDefault(); NX.loginHelp(); });
 
