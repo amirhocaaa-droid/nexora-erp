@@ -270,6 +270,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);width:100%;max-width:720px;margin:auto;animation:pop .16s ease-out}
 .modal.wide{max-width:1060px}
+.modal.xl{max-width:min(1420px, 96vw)}
 .modal.narrow{max-width:460px}
 @keyframes pop{from{transform:translateY(-6px) scale(.99);opacity:0}to{transform:none;opacity:1}}
 .modal-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -422,6 +423,11 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .print-head h1{font-size:16px;margin:0}
 .print-head p{margin:2px 0;font-size:11px;color:#444}
 
+/* رابط المشاركة مع الفريق */
+.copybox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:10px}
+.copybox code{flex:1 1 260px;font-family:ui-monospace,Consolas,monospace;font-size:12px;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#0f172a}
+.copybox .btn{flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -565,6 +571,58 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'nav.audit': ['سجل التدقيق', 'Audit Log'],
     'nav.logout': ['خروج', 'Sign out'],
 
+    'sy.title': ['مزامنة الفريق', 'Team sync'],
+    'sy.hint': ['مساحة مشتركة واحدة للفريق: كل جهاز مسجّل يرى ويعدّل نفس البيانات تلقائياً كل 30 ثانية، والدمج يحفظ تعديلات الجميع.', 'One shared space: every connected device reads and writes the same data automatically every 30 seconds, and merging keeps everyone\'s edits.'],
+    'sy.statusOn': ['المزامنة مفعّلة على هذا الجهاز', 'Sync is on for this device'],
+    'sy.statusOff': ['المزامنة غير مفعّلة على هذا الجهاز — البيانات محلية فقط حتى تُفعّلها.', 'Sync is off for this device — data is local only until you enable it.'],
+    'sy.lastAt': ['آخر مزامنة', 'Last sync'],
+    'sy.never': ['لم تحدث بعد', 'never'],
+    'sy.code': ['كود الفريق', 'Team code'],
+    'sy.codeHint': ['أرسل هذا الكود لكل عضو — يلصقه في نفس الصفحة عند جهازه ويضغط «ربط». لا ترسله لغير الفريق.', 'Send this code to each member — they paste it on this page on their device and press Link. Keep it inside the team.'],
+    'sy.copy': ['نسخ الكود', 'Copy code'],
+    'sy.copied': ['تم نسخ كود الفريق', 'Team code copied'],
+    'sy.createTitle': ['١) إنشاء مساحة فريق جديدة (المدير)', '1) Create a team space (admin)'],
+    'sy.createHint': ['تُنشئ مساحة خاصة غير منشورة (gist خاص) وتُرفع إليها بياناتك الحالية. لا يحتاج الأعضاء لأي إعداد غير لصق كود الفريق.', 'Creates a private, unlisted space and uploads your current data. Members only need to paste the team code.'],
+    'sy.token': ['مفتاح GitHub (يُحفظ على جهازك فقط)', 'GitHub token (stored on this device only)'],
+    'sy.tokenHint': ['من GitHub: الصورة الشخصية ← Settings ← Developer settings ← Personal access tokens (classic) ← Generate new token ← اختر صلاحية gist فقط ← انسخ المفتاح والصقه هنا.', 'From GitHub: avatar ← Settings ← Developer settings ← Personal access tokens (classic) ← Generate new token ← tick only “gist” ← copy the token and paste it here.'],
+    'sy.create': ['إنشاء المساحة الآن', 'Create space now'],
+    'sy.join': ['ربط بمساحة الفريق', 'Link to team space'],
+    'sy.joinHint': ['لأعضاء الفريق: الصق كود الفريق الذي أرسله لك المدير.', 'For team members: paste the team code your admin sent you.'],
+    'sy.now': ['مزامنة الآن', 'Sync now'],
+    'sy.off': ['إيقاف المزامنة على هذا الجهاز', 'Disconnect this device'],
+    'sy.offConfirm': ['سيتوقّف هذا الجهاز عن المزامنة وتبقى بياناته كما هي. متابعة؟', 'This device will stop syncing; its data stays as is. Continue?'],
+    'sy.auto': ['مزامنة تلقائية كل ٣٠ ثانية', 'Auto-sync every 30s'],
+    'sy.stepsTitle': ['كيف تعمل خطوة بخطوة', 'How it works'],
+    'sy.step1': ['المدير: ينشئ مفتاح gist من GitHub (مرة واحدة) ويلصقه في «إنشاء مساحة».', 'Admin: create a gist token on GitHub (once) and paste it under “Create space”.'],
+    'sy.step2': ['المدير: ينسخ «كود الفريق» ويرسله للأعضاء في الواتساب.', 'Admin: copy the team code and send it to members.'],
+    'sy.step3': ['كل عضو: يفتح الإعدادات ← مزامنة الفريق، يلصق الكود، يضغط «ربط».', 'Each member: open Settings ← Team sync, paste the code, press Link.'],
+    'sy.step4': ['من الآن: أي تعديل من أي جهاز يظهر عند الباقين خلال نصف دقيقة.', 'From then on: any edit on any device appears for the others within half a minute.'],
+    'sy.mergeNote': ['الدمج ذكي: لا يستبدل ملفك بملف الآخرين، بل يجمع السجلات ويأخذ الأحدث في كل سجل، ولا يعيد المحذوف.', 'Smart merge: it does not replace your file with theirs; it unions records, takes the newest version of each, and keeps deletions deleted.'],
+    'sy.warn': ['كود الفريق يمنح من يحمله القدرة على قراءة وكتابة بيانات الفريق. لا تنشره علناً، وأوقف المفتاح من GitHub إن تسرّب ثم أنشئ مساحة جديدة.', 'The team code lets whoever holds it read and write the team data. Do not post it publicly; revoke the token on GitHub if it leaks, then create a new space.'],
+    'sy.okMsg': ['تمت المزامنة', 'Synced'],
+    'sy.created': ['تم إنشاء مساحة الفريق ورفع بياناتك — انسخ كود الفريق وأرسله للأعضاء', 'Team space created and your data uploaded — copy the team code and send it'],
+    'sy.joined': ['تم الربط ودمج بيانات الفريق', 'Linked and team data merged'],
+    'sy.err': ['فشلت المزامنة', 'Sync failed'],
+    'sy.errToken': ['المفتاح غير صحيح — يجب أن يبدأ بـ ghp_ أو github_pat_', 'Invalid token — it must start with ghp_ or github_pat_'],
+    'sy.errCode': ['كود الفريق غير صحيح', 'Invalid team code'],
+    'sy.tooBig': ['حجم البيانات كبير على المزامنة — استخدم النسخة الاحتياطية', 'Data too large to sync — use the backup file'],
+    'tm.title': ['مشاركة مع الفريق', 'Share with team'],
+    'tm.linkTitle': ['رابط الموقع', 'Site link'],
+    'tm.linkHint': ['أرسل هذا الرابط لأعضاء الفريق — كل واحد يفتحه ويُدخل بحسابه الخاص من صفحة الدخول.', 'Send this link to your team — each one opens it and signs in with their own account.'],
+    'tm.copy': ['نسخ الرابط', 'Copy link'],
+    'tm.copied': ['تم نسخ الرابط — أرسله في الواتساب أو البريد', 'Link copied — paste it in WhatsApp or email'],
+    'tm.steps': ['١) افتح الرابط على جهاز العضو ← ٢) يُدخل باسم المستخدم وكلمة المرور التي أنشأتها له ← ٣) يرى فقط الصفحات المسموحة لدوره. بعد أي تحديث للموقع يطلب المتصفح إعادة تحميل الصفحة فقط.', '1) Open the link on the member device ← 2) sign in with the username and password you created ← 3) they only see the pages allowed for their role. After a site update the browser just needs a refresh.'],
+    'tm.accounts': ['حسابات الفريق', 'Team accounts'],
+    'tm.accountsHint': ['أنشئ حساباً لكل شخص بدوره — ولا تعطِ أحداً كلمة مرور المدير.', 'Create one account per person with their role — never share the admin password.'],
+    'tm.openUsers': ['إدارة المستخدمين وكلمات المرور', 'Manage users & passwords'],
+    'tm.dataTitle': ['مهم: أين تُحفظ البيانات', 'Important: where the data lives'],
+    'tm.dataBody': ['النظام يحفظ البيانات داخل متصفح كل جهاز على حدة — لا في الموقع نفسه. معنى ذلك أن كل عضو يفتح الرابط يبدأ ببيانات فارغة/تجريبية خاصة به، ولا يرى بياناتك.', 'The app stores data inside each device\'s browser, not on the server. So each member opening the link gets their own separate copy and cannot see your data.'],
+    'tm.dataOpt1': ['الخيار الأول (الأنسب الآن): جهاز واحد مشترك — كل شخص يسجّل دخوله عليه بدوره، والبيانات تبقى نسخة واحدة.', 'Option 1 (best now): one shared device — everyone signs in with their own account; data stays in one copy.'],
+    'tm.dataOpt2': ['الخيار الثاني: مزامنة يدوية — تصدّر نسخة JSON من الإعدادات ← النسخ الاحتياطي وترسلها للعضو، وهو يستوردها على جهازه.', 'Option 2: manual sync — export a JSON backup and send it to the member to import.'],
+    'tm.dataOpt3': ['الخيار الثالث: مزامنة تلقائية على الإنترنت — يراها الجميع لحظياً (تتطلب إعداداً إضافياً).', 'Option 3: automatic online sync — everyone sees the same data live (needs extra setup).'],
+    'tm.dataWarn': ['قبل أن يعمل أكثر من شخص على أكثر من جهاز: حدّد طريقة المزامنة أولاً حتى لا تتفرّق البيانات وتفقد أرقاماً.', 'Before several people work on several devices: settle the sync method first, otherwise data splits and figures are lost.'],
+    'tm.readOnly': ['هذه الصفحة للعرض فقط بحسابك — التعديل متاح لمدير النظام.', 'Read-only for your account — editing is reserved for the system admin.'],
+    'tm.adminOnlyRestore': ['استيراد النسخة الاحتياطية متاح لمدير النظام فقط (لحماية البيانات من الاستبدال بالخطأ).', 'Backup import is available to the system admin only (to protect data from accidental replacement).'],
     /* roles */
     'role.admin': ['مدير النظام', 'System Admin'],
     'role.purchasing': ['موظف المشتريات', 'Purchasing'],
@@ -863,7 +921,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 2.8.2 — قالب محمي بلا رسائل مزعجة', 'Version 2.8.2 — Protected template, no popups'],
+    'app.ver': ['الإصدار 3.0 — مزامنة الفريق وصلاحيات محمية', 'Version 3.0 — Team sync & guarded roles'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -933,6 +991,20 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'tpl.noRows': ['لا توجد صفوف بيانات في الملف', 'No data rows found in the file'],
     'tpl.xlsUnsupported': ['صيغة xls القديمة غير مدعومة — احفظ الملف بصيغة xlsx', 'Legacy .xls is not supported — save as .xlsx'],
 
+
+    'pl.title': ['سجل الأسعار', 'Price log'],
+    'pl.sub': ['متابعة تغيّر أسعار الشراء', 'Purchase price changes'],
+    'pl.old': ['السعر القديم', 'Old price'],
+    'pl.new': ['السعر الجديد', 'New price'],
+    'pl.diff': ['الفرق', 'Difference'],
+    'pl.source': ['المصدر', 'Source'],
+    'pl.search': ['ابحث باسم المنتج أو الموديل أو المورد', 'Search by product, model or supplier'],
+    'pl.hint': ['الأحمر = ارتفاع السعر · الأخضر = انخفاض', 'Red = price went up · Green = price went down'],
+    'pl.empty': ['لا توجد تغيّرات أسعار مسجّلة بعد — تحدث تلقائياً عند إدخال فاتورة شراء أو استيراد أسعار جديدة', 'No price changes recorded yet — they are logged automatically from purchase invoices or new price imports'],
+    'pl.fromInvoice': ['فاتورة شراء', 'Purchase invoice'],
+    'pl.fromImport': ['استيراد Excel', 'Excel import'],
+    'pl.fromManual': ['تعديل يدوي', 'Manual edit'],
+    'pl.showing': ['يُعرض {n} من {t} حركة (الأحدث أولاً)', 'Showing {n} of {t} changes (newest first)'],
     'cat.title': ['قالب المنتجات وقوائمه', 'Product template & lists'],
     'cat.intro': ['من هنا تعدّل قالب رفع المنتجات بنفسك: قيم القوائم المنسدلة، وترتيب الأعمدة وإظهارها. كل ما تحفظه هنا يظهر مباشرة في الملف الذي تنزّله من زر «قالب الإدخال».', 'Edit the import template yourself: dropdown values, column order and visibility. Saved changes apply to the downloaded template immediately.'],
     'cat.lineHint': ['سطر واحد لكل قيمة — الترتيب هنا هو ترتيب ظهورها في القائمة', 'One value per line — this order is the dropdown order'],
@@ -2694,7 +2766,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.8.2';
+NX.APP_VERSION = '3.0';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -2893,8 +2965,17 @@ NX.DB = (function () {
 
   function table(name) { return (NX.state[name] = NX.state[name] || []); }
   function byId(name, id) { return table(name).find(r => r.id === id); }
+  /* بصمة لكل سجل: توقيت التعديل + الجهاز — تُستخدم في الدمج عند المزامنة */
+  function stamp(rec) { rec._u = Date.now(); rec._d = (NX.deviceId && NX.deviceId()) || 'dev'; return rec; }
+  function tomb(name, id) {
+    const m = NX.state.meta || (NX.state.meta = defaultMeta());
+    const t = m.tomb || (m.tomb = {});
+    t[name + ':' + id] = Date.now();
+    const keys = Object.keys(t);
+    if (keys.length > 3000) keys.slice(0, keys.length - 3000).forEach(k => delete t[k]);
+  }
   function add(name, obj, opts) {
-    const rec = Object.assign({ id: obj.id || NX.uid(name.slice(0, 3)) }, obj);
+    const rec = stamp(Object.assign({ id: obj.id || NX.uid(name.slice(0, 3)) }, obj));
     if (!rec.createdAt) rec.createdAt = new Date().toISOString();
     table(name).push(rec);
     if (!(opts && opts.silent)) save();
@@ -2904,6 +2985,7 @@ NX.DB = (function () {
     const r = byId(name, id);
     if (!r) return null;
     Object.assign(r, patch, { updatedAt: new Date().toISOString() });
+    stamp(r);
     if (!(opts && opts.silent)) save();
     return r;
   }
@@ -2912,6 +2994,7 @@ NX.DB = (function () {
     const i = arr.findIndex(r => r.id === id);
     if (i < 0) return false;
     arr.splice(i, 1);
+    tomb(name, id);
     if (!(opts && opts.silent)) save();
     return true;
   }
@@ -2990,7 +3073,7 @@ NX.DB = (function () {
     return true;
   }
 
-  return { T, load, save, table, byId, add, update, remove, removeWhere, log, reset, clearDemo, exportJSON, importJSON, emptyState, defaultMeta, exists: id => !!byId,
+  return { T, load, save, table, byId, add, update, remove, removeWhere, log, stamp, tomb, reset, clearDemo, exportJSON, importJSON, emptyState, defaultMeta, exists: id => !!byId,
     snapshotNow, snapshots, restoreSnapshot, storageInfo, parseState };
   /* ملاحظة: NX.DB.adoptedFrom / NX.DB.corruptKey تُقرأ من storageInfo() */
 })();
@@ -4694,7 +4777,7 @@ NX.modal = function (cfg) {
   const host = document.getElementById('modals');
   const ov = document.createElement('div');
   ov.className = 'overlay';
-  const size = cfg.size === 'wide' ? ' wide' : (cfg.size === 'narrow' ? ' narrow' : '');
+  const size = cfg.size === 'wide' ? ' wide' : (cfg.size === 'narrow' ? ' narrow' : (cfg.size === 'xl' ? ' xl' : ''));
   ov.innerHTML =
     '<div class="modal' + size + '" role="dialog" aria-modal="true">' +
     '<div class="modal-h"><h3>' + NX.esc(cfg.title || '') + '</h3>' +
@@ -5699,6 +5782,7 @@ NX.pickHeaderRow = function (rows) {
    12. SUPPLIERS PAGE
    ============================================================ */
 NX.page('suppliers', {
+  perm: 'suppliers',
   sub: () => NX.t('sup.sub'),
   render(view) {
     const st = NX.state;
@@ -5885,6 +5969,7 @@ NX.page('suppliers', {
    13. PURCHASES PAGE
    ============================================================ */
 NX.page('purchases', {
+  perm: 'purchases',
   sub: () => NX.t('pur.sub'),
   render(view) {
     const st = NX.state;
@@ -6627,7 +6712,76 @@ NX.productForm = function (product) {
 };
 
 
+/* ============================================================
+   سجل الأسعار: متابعة تغيّر أسعار الشراء عبر كل المنتجات
+   ============================================================ */
+NX.priceLog = function () {
+  const st = NX.state;
+  const all = st.priceHistory.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id || '').localeCompare(String(a.id || '')));
+
+  function rowsOf(q) {
+    const t = String(q || '').toLowerCase();
+    return all.filter(x => {
+      if (!t) return true;
+      const p = st.products.find(pp => pp.id === x.productId) || {};
+      return ((p.name || '') + ' ' + (p.model || '') + ' ' + (p.barcode || '') + ' ' + NX.opt.supplierName(x.supplierId)).toLowerCase().indexOf(t) >= 0;
+    });
+  }
+
+  function pctOf(x) {
+    const o = NX.numOr(x.oldCost, 0), n = NX.numOr(x.newCost, 0);
+    if (o <= 0) return null;
+    return NX.round((n - o) / o * 100, 1);
+  }
+
+  function tableHtml(list) {
+    if (!list.length) return NX.empty(NX.t('pl.empty'), 'history');
+    return '<div class="tw" style="max-height:52vh;overflow:auto"><table class="dt"><thead><tr>' +
+      '<th>' + NX.t('w.date') + '</th><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.model') + '</th>' +
+      '<th>' + NX.t('w.supplier') + '</th><th class="num">' + NX.t('pl.old') + '</th><th class="num">' + NX.t('pl.new') + '</th>' +
+      '<th class="num">' + NX.t('pl.diff') + '</th><th class="num">' + NX.t('po.changePct') + '</th><th>' + NX.t('pl.source') + '</th></tr></thead><tbody>' +
+      list.slice(0, 300).map(x => {
+        const p = st.products.find(pp => pp.id === x.productId) || {};
+        const o = NX.numOr(x.oldCost, 0), n = NX.numOr(x.newCost, 0), d = NX.round(n - o, 2), pc = pctOf(x);
+        return '<tr><td>' + NX.date(x.date) + '</td><td><b>' + NX.esc(p.name || '—') + '</b></td><td class="mono">' + NX.esc(p.model || '—') + '</td>' +
+          '<td>' + NX.esc(NX.opt.supplierName(x.supplierId)) + '</td><td class="num">' + NX.money(o) + '</td><td class="num"><b>' + NX.money(n) + '</b></td>' +
+          '<td class="num ' + (d > 0 ? 'text-neg' : (d < 0 ? 'text-pos' : '')) + '">' + (d > 0 ? '+' : '') + NX.money(d) + '</td>' +
+          '<td class="num ' + (pc === null ? '' : (pc > 0 ? 'text-neg' : 'text-pos')) + '">' + (pc === null ? '—' : NX.pct(pc, 1)) + '</td>' +
+          '<td class="mini">' + (x.invoiceId ? NX.t('pl.fromInvoice') : (x.ref === 'IMPORT' ? NX.t('pl.fromImport') : NX.t('pl.fromManual'))) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="mini mt8">' + NX.t('pl.showing', { n: Math.min(list.length, 300), t: list.length }) + '</div>';
+  }
+
+  const m = NX.modal({
+    title: NX.t('pl.title') + ' — ' + NX.t('pl.sub'), size: 'xl',
+    body: '<div class="row gap8 mb12" style="display:flex;gap:8px;align-items:center">' +
+      '<input class="inp" id="plQ" placeholder="' + NX.esc(NX.t('pl.search')) + '" style="max-width:340px">' +
+      '<span class="mini text-muted">' + NX.t('pl.hint') + '</span></div>' +
+      '<div id="plTable">' + tableHtml(all) + '</div>',
+    actions: [
+      { label: NX.t('a.close'), onClick: a => a.close() },
+      {
+        label: NX.t('a.exportExcel'), onClick: async a => {
+          const list = rowsOf(a.body.querySelector('#plQ').value);
+          const rows = [[NX.t('w.date'), NX.t('w.name'), NX.t('w.model'), NX.t('w.barcode'), NX.t('w.supplier'), NX.t('pl.old'), NX.t('pl.new'), NX.t('pl.diff'), 'النسبة %', NX.t('pl.source')]];
+          list.forEach(x => {
+            const p = st.products.find(pp => pp.id === x.productId) || {};
+            const o = NX.numOr(x.oldCost, 0), n = NX.numOr(x.newCost, 0);
+            rows.push([x.date, p.name || '', p.model || '', p.barcode || '', NX.opt.supplierName(x.supplierId), o, n, NX.round(n - o, 2), pctOf(x) === null ? '' : pctOf(x), x.invoiceId ? 'فاتورة شراء' : (x.ref === 'IMPORT' ? 'استيراد' : 'يدوي')]);
+          });
+          await NX.file.saveXlsx('price-history', [{ name: 'PriceHistory', rows }]);
+          NX.DB.log('export', 'priceHistory', '', 'price log · ' + list.length);
+        }
+      }
+    ]
+  });
+  const q = m.body.querySelector('#plQ');
+  if (q) q.oninput = () => { m.body.querySelector('#plTable').innerHTML = tableHtml(rowsOf(q.value)); };
+  return m;
+};
+
 NX.page('products', {
+  perm: 'products',
   sub: () => NX.t('prod.sub'),
   render(view) {
     const st = NX.state;
@@ -6649,6 +6803,7 @@ NX.page('products', {
     });
 
     view.innerHTML = NX.header(NX.t('prod.title'), NX.t('prod.sub'),
+      '<button class="btn" id="btnPriceLog">' + NX.icon('history') + NX.t('pl.title') + '</button>' +
       (NX.canExport() ? '<button class="btn" id="btnExportP">' + NX.icon('download') + NX.t('a.exportExcel') + '</button>' : '') +
       (NX.canManage('products') ? '<button class="btn" id="btnTplP">' + NX.icon('download') + NX.t('pi.btnTemplate') + '</button>' +
         '<button class="btn" id="btnImportP">' + NX.icon('upload') + NX.t('pi.btnImport') + '</button>' +
@@ -6696,6 +6851,7 @@ NX.page('products', {
 
     view.addEventListener('click', async e => {
       if (e.target.closest('#btnAddP')) { if (NX.requireManage('products')) NX.productForm(null); return; }
+      if (e.target.closest('#btnPriceLog')) { NX.priceLog(); return; }
       if (e.target.closest('#btnTplP')) { NX.prodImport.downloadTemplate(); return; }
       if (e.target.closest('#btnImportP')) { if (NX.requireManage('products')) NX.prodImport.run(); return; }
       if (e.target.closest('#btnExportP')) {
@@ -6758,8 +6914,12 @@ NX.page('products', {
           '</dl></div>' +
           '<div class="card"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3></div><div class="card-b tight"><div class="tw">' + NX.cost.platformHtml(p) + '</div></div></div></div>' +
           '<div class="card mt16"><div class="card-h"><h3>' + NX.t('cost.section') + '</h3></div><div class="card-b tight"><div class="tw">' + NX.cost.breakdownHtml(p) + '</div></div></div>' +
-          '<div class="card mt16"><div class="card-h"><h3>' + NX.t('sup.priceHistory') + '</h3></div><div class="card-b tight"><div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.date') + '</th><th>' + NX.t('w.supplier') + '</th><th class="num">' + NX.t('w.from') + '</th><th class="num">' + NX.t('w.to') + '</th></tr></thead><tbody>' +
-          (h.priceHistory.length ? h.priceHistory.map(x => '<tr><td>' + NX.date(x.date) + '</td><td>' + NX.esc(NX.opt.supplierName(x.supplierId)) + '</td><td class="num">' + NX.money(x.oldCost) + '</td><td class="num"><b>' + NX.money(x.newCost) + '</b></td></tr>').join('') : '<tr><td colspan="4">' + NX.empty(NX.t('sup.noHistory')) + '</td></tr>') +
+          '<div class="card mt16"><div class="card-h"><h3>' + NX.t('sup.priceHistory') + '</h3></div><div class="card-b tight"><div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.date') + '</th><th>' + NX.t('w.supplier') + '</th><th class="num">' + NX.t('w.from') + '</th><th class="num">' + NX.t('w.to') + '</th><th class="num">' + NX.t('po.changePct') + '</th></tr></thead><tbody>' +
+          (h.priceHistory.length ? h.priceHistory.map(x => {
+            const pc = NX.numOr(x.oldCost, 0) > 0 ? NX.round((NX.numOr(x.newCost, 0) - NX.numOr(x.oldCost, 0)) / NX.numOr(x.oldCost, 0) * 100, 1) : null;
+            return '<tr><td>' + NX.date(x.date) + '</td><td>' + NX.esc(NX.opt.supplierName(x.supplierId)) + '</td><td class="num">' + NX.money(x.oldCost) + '</td><td class="num"><b>' + NX.money(x.newCost) + '</b></td>' +
+              '<td class="num ' + (pc === null ? '' : (pc > 0 ? 'text-neg' : 'text-pos')) + '">' + (pc === null ? '—' : NX.pct(pc, 1)) + '</td></tr>';
+          }).join('') : '<tr><td colspan="5">' + NX.empty(NX.t('sup.noHistory')) + '</td></tr>') +
           '</tbody></table></div></div></div>' +
           '<div class="card mt16"><div class="card-h"><h3>' + NX.t('sal.details') + '</h3></div><div class="card-b tight"><div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.date') + '</th><th>' + NX.t('w.platform') + '</th><th>' + NX.t('w.orderNo') + '</th><th class="num">' + NX.t('w.qty') + '</th><th class="num">' + NX.t('w.sellPrice') + '</th><th class="num">' + NX.t('sal.costAtSale') + '</th><th class="num">' + NX.t('w.commission') + '</th><th class="num">' + NX.t('w.netProfit') + '</th><th>' + NX.t('w.status') + '</th></tr></thead><tbody>' +
           (h.lines.length ? h.lines.slice().reverse().slice(0, 25).map(l => '<tr><td>' + NX.date(l.order.saleDate) + '</td><td>' + NX.esc(l.platform.name) + '</td>' +
@@ -6856,6 +7016,7 @@ NX.page('products', {
    15. INVENTORY PAGE
    ============================================================ */
 NX.page('inventory', {
+  perm: 'inventory',
   sub: () => NX.t('inv.sub'),
   render(view) {
     const st = NX.state;
@@ -6962,6 +7123,7 @@ NX.page('inventory', {
    16. PRICING ENGINE PAGE
    ============================================================ */
 NX.page('pricing', {
+  perm: 'pricing',
   sub: () => NX.t('pr.sub'),
   render(view, params) {
     const st = NX.state;
@@ -7243,6 +7405,7 @@ NX.platformSettingsFields = function () {
 };
 
 NX.page('platforms', {
+  perm: 'platforms',
   sub: () => NX.t('pf.sub'),
   render(view) {
     const st = NX.state;
@@ -7401,6 +7564,7 @@ NX.detectTemplateColumns = function (header) {
 };
 
 NX.page('templates', {
+  perm: 'templates',
   sub: () => NX.t('tpl.sub'),
   render(view, params) {
     const st = NX.state;
@@ -7934,6 +8098,7 @@ NX.buildOrderLine = function (product, platform, qty, unitPrice) {
 };
 
 NX.page('sales', {
+  perm: 'sales',
   sub: () => NX.t('sal.sub'),
   render(view, params) {
     const st = NX.state;
@@ -8312,6 +8477,7 @@ NX.page('sales', {
    20. SALES ANALYTICS
    ============================================================ */
 NX.page('analytics', {
+  perm: 'analytics',
   sub: () => NX.t('sal.analytics'),
   render(view) {
     const st = NX.state;
@@ -8464,6 +8630,7 @@ NX.REPORTS = [
 ];
 
 NX.page('reports', {
+  perm: 'reports',
   sub: () => NX.t('rep.sub'),
   render(view) {
     const st = NX.state;
@@ -8823,17 +8990,23 @@ NX.page('reports', {
    22. SETTINGS / USERS / AUDIT
    ============================================================ */
 NX.page('settings', {
+  perm: 'settings',
   sub: () => NX.t('set.sub'),
   render(view) {
     const st = NX.state;
     const m = st.meta;
     NX.ref.set = NX.ref.set || { tab: 'general' };
-    const tab = NX.ref.set.tab;
+    /* الإعدادات الحسّاسة للمدير فقط: القوائم، البيانات، الاستيراد، إعادة التهيئة */
+    const isAdmin = !!(NX.session && NX.session.role === 'admin');
+    const TABS = [['general', NX.t('set.general')], ['po', NX.t('po.setTitle')], ['catalog', NX.t('cat.title')],
+      ['backup', NX.t('set.backup')], ['team', NX.t('tm.title')], ['sync', NX.t('sy.title')], ['data', NX.t('set.dataManagement')]];
+    const allowed = TABS.filter(t => isAdmin || t[0] === 'general' || t[0] === 'backup');
+    let tab = NX.ref.set.tab;
+    if (!allowed.some(t => t[0] === tab)) tab = 'general';
 
     view.innerHTML = NX.header(NX.t('set.title'), NX.t('set.sub')) +
       '<div class="card"><div class="tabs">' +
-      [['general', NX.t('set.general')], ['po', NX.t('po.setTitle')], ['catalog', NX.t('cat.title')], ['backup', NX.t('set.backup')], ['data', NX.t('set.dataManagement')]]
-        .map(t => '<button data-set-tab="' + t[0] + '" class="' + (tab === t[0] ? 'active' : '') + '">' + t[1] + '</button>').join('') +
+      allowed.map(t => '<button data-set-tab="' + t[0] + '" class="' + (tab === t[0] ? 'active' : '') + '">' + t[1] + '</button>').join('') +
       '</div><div class="card-b" id="setBody"></div></div>';
 
     const body = view.querySelector('#setBody');
@@ -8857,7 +9030,12 @@ NX.page('settings', {
         NX.kpi({ label: NX.t('set.storageUsed'), value: (NX.lang === 'ar' ? '\u200E' : '') + NX.num((NX.Store.bytes() / 1024).toFixed(0), 0) + ' ' + (NX.lang === 'ar' ? 'ك.ب' : 'KB'), icon: 'layers', sub: NX.Store.ok() ? (NX.lang === 'ar' ? 'تخزين دائم مفعّل' : 'persistent storage') : (NX.lang === 'ar' ? 'ذاكرة مؤقتة فقط' : 'memory only') }) +
         NX.kpi({ label: NX.t('set.demoMode'), value: m.demo ? NX.t('w.yes') : NX.t('w.no'), icon: 'alert', k: m.demo ? 'k-warn' : 'k-pos' }) +
         '</div>';
-      body.querySelector('#saveGeneral').onclick = () => {
+      if (!isAdmin) {
+        body.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = true; });
+        const sb = body.querySelector('#saveGeneral'); if (sb) sb.remove();
+        body.insertAdjacentHTML('afterbegin', '<div class="alert a-info mb12" style="font-size:12px">' + NX.icon('shield') + '<div>' + NX.t('tm.readOnly') + '</div></div>');
+      }
+      body.querySelector('#saveGeneral') && (body.querySelector('#saveGeneral').onclick = () => {
         const v = NX.readForm(body, [{ key: 'companyName' }, { key: 'companyNameEn' }, { key: 'taxNumber' }, { key: 'phone' }, { key: 'email' }, { key: 'address' }, { key: 'vatRate' }, { key: 'currency' }, { key: 'lowStock' }, { key: 'lang' }, { key: 'theme' }]);
         if (!v.companyName) { NX.toast(NX.t('msg.required'), 'err'); return; }
         st.meta.company = { name: v.companyName, nameEn: v.companyNameEn, taxNumber: v.taxNumber, phone: v.phone, email: v.email, address: v.address };
@@ -8871,7 +9049,7 @@ NX.page('settings', {
         NX.setLang(v.lang, false);
         NX.toast(NX.t('set.savedOk'), 'ok');
         NX.render();
-      };
+      });
     }
 
     if (tab === 'po') {
@@ -8898,7 +9076,16 @@ NX.page('settings', {
     }
 
     if (tab === 'catalog') {
-      NX.catalog.ui(body);
+      if (isAdmin) NX.catalog.ui(body);
+      else body.innerHTML = '<div class="alert a-info">' + NX.icon('shield') + '<div>' + NX.t('tm.readOnly') + '</div></div>';
+    }
+
+    if (tab === 'team') {
+      teamTab(body);
+    }
+
+    if (tab === 'sync' && isAdmin) {
+      syncTab(body);
     }
 
     if (tab === 'backup') {
@@ -8907,9 +9094,12 @@ NX.page('settings', {
         '<p class="mini">' + (NX.lang === 'ar' ? 'يحتوي الملف على كل الجداول: المنتجات، المشتريات، المبيعات، القوالب (بما فيها ملفات Excel الأصلية) والإعدادات.' : 'The backup contains every table: products, purchases, sales, templates (including original Excel files) and settings.') + '</p>' +
         '<button class="btn primary mt12" id="expJson">' + NX.icon('download') + NX.t('set.exportJson') + '</button>' +
         '<div class="mini mt12">' + NX.t('set.lastBackup') + ': <b>' + (m.lastBackup ? NX.date(m.lastBackup) : NX.t('set.never')) + '</b></div></div>' +
-        '<div class="card card-b"><div class="mini strong mb8">' + NX.t('set.importJson') + '</div>' +
-        '<div class="alert a-warn mb12" style="font-size:11.5px">' + NX.icon('alert') + '<div>' + NX.t('set.restoreWarn') + '</div></div>' +
-        '<button class="btn" id="impJson">' + NX.icon('upload') + NX.t('set.importJson') + '</button></div>' +
+        (isAdmin
+          ? '<div class="card card-b"><div class="mini strong mb8">' + NX.t('set.importJson') + '</div>' +
+            '<div class="alert a-warn mb12" style="font-size:11.5px">' + NX.icon('alert') + '<div>' + NX.t('set.restoreWarn') + '</div></div>' +
+            '<button class="btn" id="impJson">' + NX.icon('upload') + NX.t('set.importJson') + '</button></div>'
+          : '<div class="card card-b"><div class="mini strong mb8">' + NX.t('set.importJson') + '</div>' +
+            '<div class="alert a-info" style="font-size:11.5px">' + NX.icon('shield') + '<div>' + NX.t('tm.adminOnlyRestore') + '</div></div></div>') +
         '</div>' +
         '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('set.records') + '</div>' +
         '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('aud.entity') + '</th><th class="num">' + NX.t('set.records') + '</th></tr></thead><tbody>' +
@@ -8924,7 +9114,7 @@ NX.page('settings', {
         NX.toast(NX.t('msg.exported'), 'ok');
         NX.render();
       };
-      body.querySelector('#impJson').onclick = async () => {
+      body.querySelector('#impJson') && (body.querySelector('#impJson').onclick = async () => {
         const file = await NX.pickFile('.json');
         if (!file) return;
         const text = await file.text();
@@ -8938,10 +9128,10 @@ NX.page('settings', {
           NX.currency = NX.state.meta.currency;
           NX.render();
         } catch (e) { NX.toast(NX.t('msg.error') + ': ' + e.message, 'err'); }
-      };
+      });
     }
 
-    if (tab === 'data') {
+    if (tab === 'data' && isAdmin) {
       const info = NX.DB.storageInfo();
       const snaps = info.snapshots;
       const kb = n => (n / 1024).toFixed(1) + ' KB';
@@ -9014,6 +9204,138 @@ NX.page('settings', {
       };
     }
 
+    /* ---------------- تبويب: مزامنة الفريق ---------------- */
+    function syncTab(body) {
+      const S = NX.sync, stt = S.status(), c = S.config();
+      const code = S.code();
+      const lastTxt = stt.lastAt ? NX.date(stt.lastAt, true) : NX.t('sy.never');
+
+      const head = stt.configured
+        ? '<div class="alert a-pos" style="font-size:12.5px">' + NX.icon('check') + '<div><b>' + NX.t('sy.statusOn') + '</b> — ' +
+          NX.t('sy.lastAt') + ': ' + NX.esc(lastTxt) + '</div></div>' +
+          '<div class="mini strong mb8 mt12">' + NX.t('sy.code') + '</div>' +
+          '<div class="copybox"><code id="syCode">' + NX.esc(code) + '</code>' +
+          '<button class="btn primary sm" id="syCopy">' + NX.icon('check') + NX.t('sy.copy') + '</button></div>' +
+          '<div class="hint mt8">' + NX.t('sy.codeHint') + '</div>' +
+          '<div class="btn-row mt16"><button class="btn primary" id="syNow">' + NX.icon('refresh') + NX.t('sy.now') + '</button>' +
+          '<button class="btn danger" id="syOff">' + NX.icon('close') + NX.t('sy.off') + '</button></div>'
+        : '<div class="alert a-warn" style="font-size:12.5px">' + NX.icon('alert') + '<div>' + NX.t('sy.statusOff') + '</div></div>';
+
+      body.innerHTML =
+        '<div class="card card-b"><div class="mini strong mb8">' + NX.t('sy.title') + '</div>' +
+        '<p class="mini">' + NX.t('sy.hint') + '</p>' + head + '</div>' +
+
+        '<div class="grid g-2 mt16">' +
+        '<div class="card card-b"><div class="mini strong mb8">' + NX.t('sy.createTitle') + '</div>' +
+        '<p class="mini">' + NX.t('sy.createHint') + '</p>' +
+        '<div class="form-grid"><div class="field"><label>' + NX.t('sy.token') + '</label>' +
+        '<input id="syToken" type="password" placeholder="ghp_..." autocomplete="off" style="direction:ltr;text-align:left"></div></div>' +
+        '<div class="hint mt8">' + NX.t('sy.tokenHint') + '</div>' +
+        '<button class="btn primary mt12" id="syCreate">' + NX.icon('plus') + NX.t('sy.create') + '</button></div>' +
+
+        '<div class="card card-b"><div class="mini strong mb8">' + NX.t('sy.join') + '</div>' +
+        '<p class="mini">' + NX.t('sy.joinHint') + '</p>' +
+        '<div class="form-grid"><div class="field"><label>' + NX.t('sy.code') + '</label>' +
+        '<input id="syJoinCode" type="text" placeholder="nx1_..." autocomplete="off" style="direction:ltr;text-align:left"></div></div>' +
+        '<button class="btn mt12" id="syJoin">' + NX.icon('link') + NX.t('sy.join') + '</button></div></div>' +
+
+        '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('sy.stepsTitle') + '</div>' +
+        '<ol class="mini" style="margin:6px 0;padding-right:18px">' +
+        '<li>' + NX.t('sy.step1') + '</li><li>' + NX.t('sy.step2') + '</li><li>' + NX.t('sy.step3') + '</li><li>' + NX.t('sy.step4') + '</li></ol>' +
+        '<div class="alert a-info mt8" style="font-size:12px">' + NX.icon('info') + '<div>' + NX.t('sy.mergeNote') + '</div></div>' +
+        '<div class="alert a-warn mt8" style="font-size:12px">' + NX.icon('shield') + '<div>' + NX.t('sy.warn') + '</div></div></div>';
+
+      const toast = (m, k) => NX.toast(m, k || 'err');
+      const copy = body.querySelector('#syCopy');
+      if (copy) copy.onclick = () => {
+        const txt = S.code();
+        const done = () => NX.toast(NX.t('sy.copied'), 'ok');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(fb);
+        else fb();
+        function fb() {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { toast(txt, 'info'); }
+          ta.remove();
+        }
+      };
+      const now = body.querySelector('#syNow');
+      if (now) now.onclick = () => {
+        now.disabled = true;
+        S.once().then(() => { NX.toast(NX.t('sy.okMsg'), 'ok'); NX.render(); })
+          .catch(e => { now.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
+      };
+      const off = body.querySelector('#syOff');
+      if (off) off.onclick = async () => {
+        if (!await NX.confirm({ message: NX.t('sy.offConfirm') })) return;
+        S.disconnect(); NX.render();
+      };
+      const cr = body.querySelector('#syCreate');
+      if (cr) cr.onclick = () => {
+        const tk = (body.querySelector('#syToken').value || '').trim();
+        if (!/^(gh[pousr]_|github_pat_)/.test(tk)) { toast(NX.t('sy.errToken')); return; }
+        cr.disabled = true;
+        S.setConfig({ token: tk, gistId: '', auto: true });
+        S.create().then(() => { NX.toast(NX.t('sy.created'), 'ok'); NX.render(); })
+          .catch(e => { cr.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
+      };
+      const jn = body.querySelector('#syJoin');
+      if (jn) jn.onclick = () => {
+        const raw = (body.querySelector('#syJoinCode').value || '').trim();
+        const p = S.parseCode(raw);
+        if (!p) { toast(NX.t('sy.errCode')); return; }
+        jn.disabled = true;
+        S.setConfig({ token: p.token, gistId: p.gistId, auto: true });
+        S.once().then(() => { NX.toast(NX.t('sy.joined'), 'ok'); NX.render(); })
+          .catch(e => { jn.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
+      };
+    }
+
+    /* ---------------- تبويب: مشاركة مع الفريق ---------------- */
+    function teamTab(body) {
+      const url = location.origin + location.pathname;
+      const rows = st.users.map(u => '<tr><td><b>' + NX.esc(u.name) + '</b></td>' +
+        '<td class="mono">' + NX.esc(u.username) + '</td>' +
+        '<td><span class="badge b-info">' + NX.esc(NX.t('role.' + u.role)) + '</span></td>' +
+        '<td>' + (u.active ? NX.badge(NX.t('w.active'), 'b-pos') : NX.badge(NX.t('w.inactive'), 'b-mute')) + '</td></tr>').join('');
+
+      body.innerHTML =
+        '<div class="card card-b"><div class="mini strong mb8">' + NX.t('tm.linkTitle') + '</div>' +
+        '<p class="mini">' + NX.t('tm.linkHint') + '</p>' +
+        '<div class="copybox"><code id="tmUrl">' + NX.esc(url) + '</code>' +
+        '<button class="btn primary sm" id="tmCopy">' + NX.icon('check') + NX.t('tm.copy') + '</button></div>' +
+        '<div class="alert a-info mt12" style="font-size:12px">' + NX.icon('info') + '<div>' + NX.t('tm.steps') + '</div></div></div>' +
+
+        '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('tm.accounts') + '</div>' +
+        '<p class="mini">' + NX.t('tm.accountsHint') + '</p>' +
+        '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.name') + '</th><th>' + NX.t('w.username') + '</th><th>' + NX.t('w.role') + '</th><th>' + NX.t('w.status') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="btn-row mt12"><button class="btn" id="tmUsers">' + NX.icon('users') + NX.t('tm.openUsers') + '</button></div></div>' +
+
+        '<div class="card card-b mt16"><div class="mini strong mb8">' + NX.t('tm.dataTitle') + '</div>' +
+        '<p class="mini">' + NX.t('tm.dataBody') + '</p>' +
+        '<ul class="mini" style="margin:8px 0;padding-right:18px">' +
+        '<li>' + NX.t('tm.dataOpt1') + '</li><li>' + NX.t('tm.dataOpt2') + '</li><li>' + NX.t('tm.dataOpt3') + '</li></ul>' +
+        '<div class="alert a-warn" style="font-size:12px">' + NX.icon('alert') + '<div>' + NX.t('tm.dataWarn') + '</div></div></div>';
+
+      const cp = body.querySelector('#tmCopy');
+      if (cp) cp.onclick = () => {
+        const txt = url;
+        const done = () => NX.toast(NX.t('tm.copied'), 'ok');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallback());
+        else fallback();
+        function fallback() {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { NX.toast(txt, 'info'); }
+          ta.remove();
+        }
+      };
+      const us = body.querySelector('#tmUsers');
+      if (us) us.onclick = () => NX.go('users');
+    }
+
     view.addEventListener('click', e => {
       const t = e.target.closest('[data-set-tab]');
       if (t) { NX.ref.set.tab = t.getAttribute('data-set-tab'); NX.render(); }
@@ -9023,6 +9345,7 @@ NX.page('settings', {
 
 /* ---------------- USERS & PERMISSIONS ---------------- */
 NX.page('users', {
+  perm: 'users',
   sub: () => NX.t('set.permNote'),
   render(view) {
     const st = NX.state;
@@ -9109,6 +9432,7 @@ NX.page('users', {
 
 /* ---------------- AUDIT LOG ---------------- */
 NX.page('audit', {
+  perm: 'audit',
   sub: () => NX.t('aud.sub'),
   render(view) {
     const rows = NX.state.auditLogs.map(l => ({
@@ -9142,6 +9466,7 @@ NX.page('audit', {
    30. SHIPPING CARRIERS PAGE (الشركات · العقود · الحاسبة · التنبيهات)
    ============================================================ */
 NX.page('carriers', {
+  perm: 'carriers',
   sub: () => NX.t('car.sub'),
   render(view) {
     const st = NX.state;
@@ -9537,6 +9862,7 @@ NX.page('carriers', {
    ACCOUNTING PAGE — تبويبات: القيود | دليل الحسابات | ميزان المراجعة | دفتر الأستاذ
    ============================================================ */
 NX.page('accounting', {
+  perm: 'accounting',
   sub: () => NX.t('acc.sub'),
   render(view) {
     const st = NX.state;
@@ -11703,6 +12029,252 @@ NX.catalog = (function () {
 })();
 
 
+/* ==== 36_sync.js ==== */
+/* ============================================================
+   37. TEAM SYNC — مساحة فريق مشتركة عبر GitHub Gist
+   ------------------------------------------------------------
+   الفكرة: المدير ينشئ «مساحة فريق» (gist خاص) مرة واحدة، ويشارك
+   «كود الفريق» مع الأعضاء. بعد ذلك كل جهاز يقرأ ويكتب نفس الملف
+   ويُدمج التعديلات سجلاً بسجل (الأحدث يفوز) بلا فقدان بيانات.
+   التوكن يُحفظ في متصفح الجهاز نفسه فقط — لا يدخل في البيانات ولا
+   في الملف المشترك.
+   ============================================================ */
+NX.deviceId = function () {
+  try {
+    let d = localStorage.getItem('NXERP_DEVICE');
+    if (!d) {
+      d = 'dev' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('NXERP_DEVICE', d);
+    }
+    return d;
+  } catch (e) { return 'devmem'; }
+};
+
+NX.sync = (function () {
+  const KEY = 'NXERP_SYNC_V1';
+  const FILE = 'nexora-data.json';
+  const API = 'https://api.github.com';
+  const MAX_PUSH = 900 * 1024;
+
+  let cfg = load();
+  let busy = false;
+  let lastMsg = '';
+  let lastAt = null;
+  let listeners = [];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; }
+  }
+  function saveCfg() {
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { }
+  }
+  function on(fn) { listeners.push(fn); }
+  function emit(ev) { listeners.forEach(f => { try { f(ev); } catch (e) { } }); }
+
+  function config() {
+    return { token: cfg.token || '', gistId: cfg.gistId || '', auto: cfg.auto !== false, lastAt: cfg.lastAt || null, active: !!(cfg.token && cfg.gistId) };
+  }
+  function setConfig(o) {
+    cfg = Object.assign(cfg, o || {});
+    saveCfg();
+    if (cfg.token && cfg.gistId) start();
+    else stop();
+    emit('config');
+    return config();
+  }
+  function code() {                       /* كود الفريق القابل للمشاركة */
+    if (!cfg.token || !cfg.gistId) return '';
+    const raw = cfg.gistId + '|' + cfg.token;
+    return 'nx1_' + btoa(unescape(encodeURIComponent(raw))).replace(/=+$/, '');
+  }
+  function parseCode(c) {
+    const m = String(c || '').trim().match(/^nx1_([A-Za-z0-9+/=]+)$/);
+    if (!m) return null;
+    try {
+      const raw = decodeURIComponent(escape(atob(m[1])));
+      const i = raw.indexOf('|');
+      if (i < 0) return null;
+      return { gistId: raw.slice(0, i), token: raw.slice(i + 1) };
+    } catch (e) { return null; }
+  }
+
+  /* ---------- HTTP ---------- */
+  function req(method, path, body) {
+    const h = { 'Accept': 'application/vnd.github+json' };
+    if (cfg.token) h['Authorization'] = 'Bearer ' + cfg.token;
+    if (body) h['Content-Type'] = 'application/json';
+    return fetch(API + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(r => r.text().then(txt => {
+        let j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
+        if (!r.ok) {
+          const msg = (j && j.message) || ('HTTP ' + r.status);
+          const err = new Error(msg);
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      }));
+  }
+
+  /* ---------- الدمج ---------- */
+  function tombOf(st) { return (st && st.meta && st.meta.tomb) || {}; }
+  function mergeMeta(a, b) {
+    /* الأحدث يفوز في إعدادات الشركة، مع الاحتفاظ بأحدث بصمة وكل المدموع */
+    const ta = (a && a.updatedAt) ? Date.parse(a.updatedAt) : 0;
+    const tb = (b && b.updatedAt) ? Date.parse(b.updatedAt) : 0;
+    return Object.assign({}, a, tb >= ta ? b : {});
+  }
+  function mergeState(local, remote) {
+    const out = {};
+    const tomb = Object.assign({}, tombOf(remote), tombOf(local));
+    /* أحدث بصمة لكل مفتاح */
+    Object.keys(tombOf(local)).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, tombOf(local)[k]); });
+    Object.keys(tombOf(remote)).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, tombOf(remote)[k]); });
+
+    (NX.DB ? NX.DB.T : []).forEach(t => {
+      const map = {};
+      (local[t] || []).forEach(r => { if (r && r.id) map[r.id] = r; });
+      (remote[t] || []).forEach(r => {
+        if (!r || !r.id) return;
+        const cur = map[r.id];
+        if (!cur) { map[r.id] = r; return; }
+        const u1 = cur._u || Date.parse(cur.updatedAt || cur.createdAt || 0) || 0;
+        const u2 = r._u || Date.parse(r.updatedAt || r.createdAt || 0) || 0;
+        if (u2 > u1) map[r.id] = r;
+      });
+      /* حذف ما له شاهد حذف أحدث من آخر تعديل */
+      out[t] = Object.keys(map).map(id => map[id]).filter(r => {
+        const d = tomb[t + ':' + r.id];
+        if (!d) return true;
+        const u = r._u || Date.parse(r.updatedAt || r.createdAt || 0) || 0;
+        return u > d;
+      });
+    });
+    out.meta = mergeMeta(local.meta, remote.meta);
+    out.meta.tomb = tomb;
+    return out;
+  }
+
+  function snapshotForSync() {
+    const st = JSON.parse(JSON.stringify(NX.state));
+    if (st.meta) { delete st.meta.saveCount; }
+    return { app: 'Nexora ERP', version: NX.APP_VERSION, syncedAt: new Date().toISOString(), data: st };
+  }
+
+  /* ---------- pull / push ---------- */
+  function pullRemote() {
+    if (!cfg.gistId) return Promise.reject(new Error('NO_GIST'));
+    return req('GET', '/gists/' + cfg.gistId).then(g => {
+      const f = g.files && (g.files[FILE] || g.files[Object.keys(g.files || {})[0]]);
+      if (!f) return { empty: true, raw: null };
+      if (f.truncated && f.raw_url) return fetch(f.raw_url).then(r => r.text()).then(t => ({ raw: t, gist: g }));
+      return { raw: f.content || '', gist: g };
+    });
+  }
+
+  function applyRemote(text) {
+    if (!text) return 0;
+    let payload;
+    try { payload = JSON.parse(text); } catch (e) { throw new Error('BAD_REMOTE'); }
+    const remote = payload.data || payload;
+    if (!remote || !remote.meta) throw new Error('BAD_REMOTE');
+    const before = JSON.stringify(NX.state);
+    NX.state = mergeState(NX.state, remote);
+    NX.DB.save();
+    return before === JSON.stringify(NX.state) ? 0 : 1;
+  }
+
+  function pushNow() {
+    const payload = snapshotForSync();
+    const text = JSON.stringify(payload);
+    if (text.length > MAX_PUSH) return Promise.reject(new Error('TOO_BIG'));
+    if (!cfg.gistId) {
+      return req('POST', '/gists', { description: 'Nexora ERP — مساحة فريق (خاصة)', public: false, files: { [FILE]: { content: text } } })
+        .then(g => { cfg.gistId = g.id; saveCfg(); return g; });
+    }
+    return req('PATCH', '/gists/' + cfg.gistId, { files: { [FILE]: { content: text } } });
+  }
+
+  /* مزامنة كاملة آمنة: اقرأ ← ادمج ← اكتب (تقلل احتمال فقدان تعديلات الآخرين) */
+  function once(opts) {
+    if (!cfg.token || !cfg.gistId) return Promise.reject(new Error('NOT_CONFIGURED'));
+    if (busy) return Promise.resolve({ skipped: true });
+    busy = true; emit('start');
+    return pullRemote()
+      .catch(e => {                        /* المساحة غير موجودة بعد → ننشئها */
+        if (e && e.status === 404) { cfg.gistId = ''; saveCfg(); return { empty: true, raw: null }; }
+        throw e;
+      })
+      .then(res => {
+        let changed = 0;
+        if (res.raw) {
+          try { changed = applyRemote(res.raw); } catch (e) { console.warn('sync merge', e.message); }
+        }
+        /* أعد القراءة: إن كان الملف أحدث من نسختنا نكتب المدموع، وإلا لا داعي */
+        return pushNow().then(() => ({ changed }));
+      })
+      .then(r => {
+        lastAt = new Date().toISOString();
+        cfg.lastAt = lastAt; saveCfg();
+        lastMsg = 'ok';
+        busy = false;
+        if (r.changed) NX.render && NX.render();
+        emit('done', { ok: true, at: lastAt, changed: r.changed });
+        return r;
+      })
+      .catch(e => {
+        busy = false;
+        lastMsg = e.message || 'ERR';
+        emit('error', { ok: false, error: lastMsg });
+        throw e;
+      });
+  }
+
+  /* ---------- التشغيل التلقائي ---------- */
+  let timer = null;
+  function start() {
+    stop();
+    if (!cfg.token || !cfg.gistId) return;
+    timer = setInterval(() => { once().catch(() => { }); }, 30000);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVis);
+    setTimeout(() => once().catch(() => { }), 2500);
+  }
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onVis);
+  }
+  function onFocus() { if (cfg.auto !== false) once().catch(() => { }); }
+  function onVis() { if (document.visibilityState === 'visible' && cfg.auto !== false) once().catch(() => { }); }
+
+  function status() {
+    return { configured: !!(cfg.token && cfg.gistId), gistId: cfg.gistId || '', auto: cfg.auto !== false, lastAt: cfg.lastAt || null, busy, lastMsg };
+  }
+  function disconnect() {
+    stop();
+    cfg = { auto: cfg.auto };
+    saveCfg();
+    emit('config');
+  }
+
+  function create() {                    /* إنشاء مساحة فريق جديدة ورفع البيانات الحالية */
+    busy = true; emit('start');
+    cfg.gistId = '';
+    return pushNow().then(g => {
+      busy = false;
+      cfg.lastAt = new Date().toISOString(); saveCfg(); start(); emit('config');
+      emit('done', { ok: true, created: true });
+      return g;
+    }).catch(e => { busy = false; emit('error', { ok: false, error: e.message }); throw e; });
+  }
+
+  return { config, setConfig, status, once, start, stop, disconnect, create, code, parseCode, mergeState, snapshotForSync, on, FILE };
+})();
+
+
 /* ==== 30_boot.js ==== */
 /* ============================================================
    23. BOOTSTRAP
@@ -11751,6 +12323,7 @@ NX.catalog = (function () {
       err.className = 'alert a-err hide mb12';
       NX.startApp();
       NX.notifyCarrierAlerts();
+      if (NX.sync) NX.sync.start();
     });
 
     /* ---------- sign-in recovery (data is local to this browser) ---------- */
@@ -11934,12 +12507,15 @@ NX.catalog = (function () {
     if (session && NX.state.users.some(u => u.id === session.id && u.active)) {
       NX.session = session;
       NX.startApp();
+      if (NX.sync) NX.sync.start();
     } else {
       document.getElementById('login').style.display = '';
       const f = document.getElementById('luser');
       if (f) f.focus();
     }
     window.addEventListener('beforeunload', () => { try { NX.DB.save(); } catch (e) { } });
+    /* مزامنة الفريق: إن كان هذا الجهاز مربوطاً تُشغّل نفسها؛ وتبقى صامتة إن لم يُضبط شيء */
+    window.addEventListener('online', () => { if (NX.sync && NX.sync.status().configured) NX.sync.once().catch(() => { }); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
