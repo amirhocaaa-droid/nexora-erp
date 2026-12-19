@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora ERP — نظام إدارة ومحاسبة التجارة الإلكترونية</title>
+<script>/* مساحة الفريق: يُملأ هذا السطر تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="";</script>
 <meta name="description" content="نظام ERP متكامل لإدارة ومحاسبة التجارة الإلكترونية والمنصات الرقمية: موردون، مشتريات، مخزون، تسعير، منصات، قوالب Excel، مبيعات، أرباح وتقارير مالية.">
 <style>
 /* ============================================================
@@ -465,6 +466,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
             <input class="inp" id="lpass" type="password" autocomplete="current-password" required>
           </div>
           <div id="loginErr" class="alert a-err hide mb12"></div>
+          <div id="teamState" class="mini" style="margin:0 0 10px;text-align:center"></div>
           <button class="btn primary block" type="submit" data-i18n="login.btn">دخول إلى النظام</button>
         </form>
         <div class="divider"></div>
@@ -730,6 +732,12 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cost.noPlatforms': ['لا توجد منصات مفعّلة بعد.', 'No active platforms yet.'],
     'cost.frozenNote': ['التكلفة تتحدّث تلقائياً مع كل فاتورة شراء، وتُجمَّد على كل عملية بيع لحظة البيع — فتعديل سعر الشراء لاحقاً لا يغيّر أرباح المبيعات السابقة.', 'The cost follows every purchase invoice, and is frozen into each sale at sale time — later purchase-price changes never alter past sale profits.'],
     'prod.landed': ['تكلفة الوصول', 'Landed cost'],
+    'login.teamConnecting': ['جارٍ الاتصال بمساحة الفريق…', 'Connecting to team space…'],
+    'login.teamConnected': ['متصل بمساحة الفريق — ادخل بحسابك', 'Connected to the team — sign in with your account'],
+    'login.teamFail': ['تعذر الاتصال بمساحة الفريق — تحقق من الإنترنت', 'Cannot reach the team space — check your connection'],
+    'sy.build': ['تنزيل نسخة الفريق (index.html)', 'Download team build (index.html)'],
+    'sy.buildHint': ['تُنزّل نسخة من الموقع تحمل كود الفريق داخلها: ارفعها بدل الملف الحالي، وبعدها كل من يفتح الرابط يدخل بحسابه مباشرة بلا أي ربط يدوي.', 'Downloads a copy of the site with the team code inside. Upload it over the current file; after that anyone opening the link signs in directly with their own account, no manual setup.'],
+    'sy.buildDone': ['تم تنزيل نسخة الفريق — ارفعها إلى GitHub', 'Team build downloaded — upload it to GitHub'],
     'login.joinDevice': ['ربط هذا الجهاز بمساحة الفريق', 'Connect this device to the team'],
     'login.joinTitle': ['ربط الجهاز بمساحة الفريق', 'Connect this device to the team'],
     'login.joinBody': ['افعل هذا مرة واحدة على كل جهاز جديد: الصق كود الفريق الذي أرسله لك المدير، وسيصل هذا الجهاز إلى حسابات الفريق وبياناته.', 'Do this once on every new device: paste the team code your admin sent, and this device will receive the team accounts and data.'],
@@ -925,7 +933,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.1', 'Version 3.1'],
+    'app.ver': ['الإصدار 3.2', 'Version 3.2'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2769,7 +2777,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.1';
+NX.APP_VERSION = '3.2';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -9221,7 +9229,9 @@ NX.page('settings', {
           '<button class="btn primary sm" id="syCopy">' + NX.icon('check') + NX.t('sy.copy') + '</button></div>' +
           '<div class="hint mt8">' + NX.t('sy.codeHint') + '</div>' +
           '<div class="btn-row mt16"><button class="btn primary" id="syNow">' + NX.icon('refresh') + NX.t('sy.now') + '</button>' +
-          '<button class="btn danger" id="syOff">' + NX.icon('close') + NX.t('sy.off') + '</button></div>'
+          '<button class="btn" id="syBuild">' + NX.icon('download') + NX.t('sy.build') + '</button>' +
+          '<button class="btn danger" id="syOff">' + NX.icon('close') + NX.t('sy.off') + '</button></div>' +
+          '<div class="alert a-info mt12" style="font-size:12px">' + NX.icon('info') + '<div>' + NX.t('sy.buildHint') + '</div></div>'
         : '<div class="alert a-warn" style="font-size:12.5px">' + NX.icon('alert') + '<div>' + NX.t('sy.statusOff') + '</div></div>';
 
       body.innerHTML =
@@ -9268,6 +9278,12 @@ NX.page('settings', {
         now.disabled = true;
         S.once().then(() => { NX.toast(NX.t('sy.okMsg'), 'ok'); NX.render(); })
           .catch(e => { now.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
+      };
+      const build = body.querySelector('#syBuild');
+      if (build) build.onclick = () => {
+        build.disabled = true;
+        NX.sync.teamDownload().then(() => { NX.toast(NX.t('sy.buildDone'), 'ok'); NX.render(); })
+          .catch(e => { build.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
       };
       const off = body.querySelector('#syOff');
       if (off) off.onclick = async () => {
@@ -12267,6 +12283,23 @@ NX.sync = (function () {
     });
   }
 
+  /* ---------- نسخة الفريق: index.html يحمل كود الفريق داخله ---------- */
+  function buildHtml(srcHtml) {
+    const c = code();
+    if (!c) return null;
+    return String(srcHtml).replace(/window\.NX_TEAM\s*=\s*"[^"]*"/, 'window.NX_TEAM="' + c + '"');
+  }
+  function teamDownload() {
+    const url = location.href.split('#')[0].split('?')[0];
+    return fetch(url + '?ts=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(txt => {
+        const out = buildHtml(txt);
+        if (!out) throw new Error('NO_CODE');
+        return NX.download('index.html', out, 'text/html;charset=utf-8').then(() => true);
+      });
+  }
+
   /* ---------- التشغيل التلقائي ---------- */
   let timer = null;
   function start() {
@@ -12307,7 +12340,7 @@ NX.sync = (function () {
     }).catch(e => { busy = false; emit('error', { ok: false, error: e.message }); throw e; });
   }
 
-  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, code, parseCode, mergeState, snapshotForSync, on, FILE };
+  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, code, parseCode, mergeState, snapshotForSync, on, FILE };
 })();
 
 
@@ -12462,6 +12495,26 @@ NX.sync = (function () {
 
     const helpBtn = document.getElementById('loginHelp');
     if (helpBtn) helpBtn.addEventListener('click', e => { e.preventDefault(); NX.loginHelp(); });
+
+    /* ---------- اتصال تلقائي إذا كانت النسخة تحمل كود الفريق ---------- */
+    (function autoTeam() {
+      const code = window.NX_TEAM;
+      const el = document.getElementById('teamState');
+      const joinLink = document.getElementById('loginJoin');
+      if (!code || !NX.sync || !NX.sync.parseCode(code)) {
+        if (el) el.textContent = '';
+        return;
+      }
+      if (joinLink) joinLink.parentNode.style.display = 'none';   /* لا حاجة للربط اليدوي */
+      if (el) el.innerHTML = '<span class="badge b-info">' + NX.t('login.teamConnecting') + '</span>';
+      NX.sync.join(code).then(() => {
+        if (el) el.innerHTML = '<span class="badge b-pos">' + NX.t('login.teamConnected') + '</span>';
+        emitTeam('ok');
+      }).catch(() => {
+        if (el) el.innerHTML = '<span class="badge b-neg">' + NX.t('login.teamFail') + '</span>';
+      });
+      function emitTeam() { }
+    })();
 
     /* ---------- ربط الجهاز بمساحة الفريق من شاشة الدخول ---------- */
     const joinBtn = document.getElementById('loginJoin');
