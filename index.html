@@ -863,7 +863,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 2.7 — إدخال المنتجات من Excel دفعة واحدة', 'Version 2.7 — Bulk product entry from Excel'],
+    'app.ver': ['الإصدار 2.7.1 — إدخال المنتجات من Excel مع إنشاء الموردين', 'Version 2.7.1 — Excel product entry with auto suppliers'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -960,6 +960,10 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'pi.addStockHint': ['تُسجَّل كحركة إدخال بتاريخ اليوم', 'Recorded as an IN movement dated today'],
     'pi.apply': ['حفظ الصفوف المحددة', 'Save selected rows'],
     'pi.needUpdateConsent': ['ضع علامة «أوافق على تحديث بيانات المنتجات الموجودة» أولاً', 'Tick "I approve updating existing products" first'],
+    'pi.autoSupplier': ['إنشاء الموردين غير الموجودين تلقائياً', 'Create missing suppliers automatically'],
+    'pi.autoSupplierHint': ['إن كتبت اسم مورد غير مسجّل عندك سيُنشأ مورد جديد بهذا الاسم ويُربط بالمنتج — أو أطفئه ليُترك بدون مورد', 'Unknown supplier names are created and linked — turn off to leave them empty'],
+    'pi.doneSup': ['{n} مورد جديد', '{n} new suppliers'],
+    'pi.warnSupplierNew': ['المورد «{s}» غير مسجّل — سيُنشأ تلقائياً', 'Supplier "{s}" is not registered — will be created'],
     'pi.warnSupplier': ['المورد «{s}» غير موجود عندك — سيُترك بدون مورد أو يُستخدم المورد الافتراضي', 'Supplier "{s}" not found — will be left empty or use the default supplier'],
     'pi.warnGroup': ['سيُنشأ قسم جديد «{g}»', 'A new section "{g}" will be created'],
     'pi.done': ['تم: {c} منتج جديد · {u} تحديث · {s} تجاهل · {g} قسم جديد', 'Done: {c} new · {u} updated · {s} skipped · {g} sections'],
@@ -2411,13 +2415,12 @@ NX.XLSX = (function () {
       let valXml = '';
       if (sh.validations && sh.validations.length) {
         valXml = '<dataValidations count="' + sh.validations.length + '">' + sh.validations.map(v => {
-          if (Array.isArray(v.list)) {
-            const inline = v.list.join(',');
-            return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="' + v.sqref + '">' +
-              '<formula1>&quot;' + xmlEsc(inline) + '&quot;</formula1></dataValidation>';
-          }
-          return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="' + v.sqref + '">' +
-            '<formula1>' + xmlEsc(v.range) + '</formula1></dataValidation>';
+          const extra = (v.warn ? ' errorStyle="warning"' : '') +
+            (v.errorTitle ? ' errorTitle="' + xmlEsc(v.errorTitle) + '" error="' + xmlEsc(v.error || '') + '"' : '') +
+            (v.promptTitle ? ' promptTitle="' + xmlEsc(v.promptTitle) + '" prompt="' + xmlEsc(v.prompt || '') + '"' : '');
+          const f1 = Array.isArray(v.list) ? '&quot;' + xmlEsc(v.list.join(',')) + '&quot;' : xmlEsc(v.range);
+          return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1"' + extra + ' sqref="' + v.sqref + '">' +
+            '<formula1>' + f1 + '</formula1></dataValidation>';
         }).join('') + '</dataValidations>';
       }
 
@@ -2639,7 +2642,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.7';
+NX.APP_VERSION = '2.7.1';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -11062,9 +11065,20 @@ NX.prodImport = (function () {
       {
         name: 'المنتجات', freeze: 1, cols: COLUMNS.map(c => c.w), rows: rowsData,
         validations: [
-          { sqref: 'A2:A' + last, range: "'القوائم'!$A$2:$A$" + Math.max(2, g.length + 1) },
-          { sqref: 'B2:B' + last, range: "'القوائم'!$B$2:$B$" + Math.max(2, sup.length + 1) },
-          { sqref: 'G2:G' + last, range: "'القوائم'!$C$2:$C$" + Math.max(2, br.length + 1) }
+          {
+            sqref: 'A2:A' + last, range: "'القوائم'!$A$2:$A$" + Math.max(2, g.length + 1), warn: true,
+            promptTitle: 'القسم', prompt: 'اختر من القائمة — أو اكتب قسماً جديداً وسيُنشأ تلقائياً',
+            errorTitle: 'قسم غير موجود', error: 'اضغط «نعم» للمتابعة وسيُنشئ النظام هذا القسم تلقائياً'
+          },
+          {
+            sqref: 'B2:B' + last, range: "'القوائم'!$B$2:$B$" + Math.max(2, sup.length + 1), warn: true,
+            promptTitle: 'اسم المورد', prompt: 'اختر موردك من القائمة — أو اكتب اسمه كما هو في النظام',
+            errorTitle: 'مورد غير موجود', error: 'اضغط «نعم» للمتابعة، وسيُنشئ النظام المورد تلقائياً عند الاستيراد'
+          },
+          {
+            sqref: 'G2:G' + last, range: "'القوائم'!$C$2:$C$" + Math.max(2, br.length + 1), warn: true,
+            promptTitle: 'البراند', prompt: 'اختر من القائمة أو اكتب برانداً جديداً'
+          }
         ]
       },
       { name: 'القوائم', hidden: true, rows: hidden, cols: [22, 28, 20] },
@@ -11200,7 +11214,7 @@ NX.prodImport = (function () {
 
       /* تنبيهات إضافية على البيانات الوصفية */
       const notes = [];
-      if (raw.supplier && !findSupplier(raw.supplier)) notes.push(NX.t('pi.warnSupplier', { s: raw.supplier }));
+      if (raw.supplier && !findSupplier(raw.supplier)) notes.push(NX.t('pi.warnSupplierNew', { s: raw.supplier }));
       if (raw.group && !findGroup(raw.group)) notes.push(NX.t('pi.warnGroup', { g: raw.group }));
       if (notes.length && status !== 'error' && status !== 'sample') reason += ' — ' + notes.join(' · ');
 
@@ -11227,6 +11241,7 @@ NX.prodImport = (function () {
       '<div class="form-grid mt12">' +
       NX.fieldHtml({ key: 'piDefSupplier', label: NX.t('pi.defSupplier'), type: 'select', options: [{ value: '', label: NX.t('pi.none') }].concat(NX.opt.suppliers()), placeholder: false, hint: NX.t('pi.defSupplierHint') }, '') +
       NX.fieldHtml({ key: 'piAutoGroup', label: NX.t('pi.autoGroup'), type: 'checkbox', hint: NX.t('pi.autoGroupHint') }, true) +
+      NX.fieldHtml({ key: 'piAutoSupplier', label: NX.t('pi.autoSupplier'), type: 'checkbox', hint: NX.t('pi.autoSupplierHint') }, true) +
       NX.fieldHtml({ key: 'piAllowUpdate', label: NX.t('pi.allowUpdate'), type: 'checkbox', hint: NX.t('pi.allowUpdateHint') }, false) +
       NX.fieldHtml({ key: 'piStock', label: NX.t('pi.addStock'), type: 'checkbox', hint: NX.t('pi.addStockHint') }, true) +
       '</div>' +
@@ -11252,7 +11267,7 @@ NX.prodImport = (function () {
           label: NX.t('pi.apply'), cls: 'primary', onClick: a => {
             a.body.querySelectorAll('[data-act]').forEach(s => { parsed.items[Number(s.getAttribute('data-act'))].action = s.value; });
             const opts = NX.readForm(a.body, [
-              { key: 'piDefSupplier' }, { key: 'piAutoGroup', type: 'checkbox' },
+              { key: 'piDefSupplier' }, { key: 'piAutoGroup', type: 'checkbox' }, { key: 'piAutoSupplier', type: 'checkbox' },
               { key: 'piAllowUpdate', type: 'checkbox' }, { key: 'piStock', type: 'checkbox' }
             ]);
             const updates = parsed.items.filter(x => x.action === 'update');
@@ -11260,7 +11275,8 @@ NX.prodImport = (function () {
             const res = apply(parsed.items, opts);
             a.close();
             NX.render();
-            NX.toast(NX.t('pi.done', { c: res.created, u: res.updated, s: res.skipped, g: res.groupsCreated }), 'ok');
+            NX.toast(NX.t('pi.done', { c: res.created, u: res.updated, s: res.skipped, g: res.groupsCreated }) +
+              (res.suppliersCreated ? ' · ' + NX.t('pi.doneSup', { n: res.suppliersCreated }) : ''), 'ok');
           }
         }
       ]
@@ -11273,7 +11289,7 @@ NX.prodImport = (function () {
     const o = opts || {};
     const st = NX.state;
     const vatRate = NX.numOr(st.meta.vatRate, 15);
-    let created = 0, updated = 0, skipped = 0, groupsCreated = 0;
+    let created = 0, updated = 0, skipped = 0, groupsCreated = 0, suppliersCreated = 0;
     const defSup = o.piDefSupplier || '';
 
     items.forEach(x => {
@@ -11289,8 +11305,16 @@ NX.prodImport = (function () {
         }
         groupId = g ? g.id : '';
       }
-      /* المورد */
+      /* المورد: موجود ← يُربط | غير موجود ← يُنشأ تلقائياً (بإذنك) أو يُستخدم الافتراضي */
       let sup = r.supplier ? findSupplier(r.supplier) : null;
+      if (!sup && r.supplier && o.piAutoSupplier !== false) {
+        sup = NX.DB.add('suppliers', {
+          name: r.supplier, nameEn: '', nameAr: r.supplier, groupId: groupId || (NX.state.supplierGroups[0] || {}).id || '',
+          paymentTerms: '', notes: 'أُنشئ تلقائياً من استيراد Excel', status: 'active', demo: false
+        }, { silent: true });
+        suppliersCreated++;
+        NX.DB.log('import', 'suppliers', sup.id, 'Excel: ' + r.supplier);
+      }
       if (!sup && defSup) sup = st.suppliers.find(s => s.id === defSup) || null;
 
       const name = r.name || [r.brand, r.model].filter(Boolean).join(' ').trim();
@@ -11340,8 +11364,8 @@ NX.prodImport = (function () {
     });
 
     NX.DB.save();
-    NX.DB.log('import', 'products', '', 'Excel import → new ' + created + ', updated ' + updated + ', skipped ' + skipped);
-    return { created, updated, skipped, groupsCreated };
+    NX.DB.log('import', 'products', '', 'Excel import → new ' + created + ', updated ' + updated + ', skipped ' + skipped + ', suppliers +' + suppliersCreated);
+    return { created, updated, skipped, groupsCreated, suppliersCreated };
   }
 
   /* ---------- نقطة الدخول من صفحة المنتجات ---------- */
