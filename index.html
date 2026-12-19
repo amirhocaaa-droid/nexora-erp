@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora ERP — نظام إدارة ومحاسبة التجارة الإلكترونية</title>
-<script>/* مساحة الفريق: يُملأ هذا السطر تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="";</script>
+<script>/* مساحة الفريق: يُملأ تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="";
+/* حسابات الفريق المدمجة: تُملأ عند تنزيل نسخة الفريق (بدون كلمات مرور صريحة) */ window.NX_SEED_USERS=null;
+/* بيانات الفريق الأولية: تُملأ عند تنزيل نسخة الفريق */ window.NX_SEED_DATA=null;</script>
 <meta name="description" content="نظام ERP متكامل لإدارة ومحاسبة التجارة الإلكترونية والمنصات الرقمية: موردون، مشتريات، مخزون، تسعير، منصات، قوالب Excel، مبيعات، أرباح وتقارير مالية.">
 <style>
 /* ============================================================
@@ -735,6 +737,22 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'login.teamConnecting': ['جارٍ الاتصال بمساحة الفريق…', 'Connecting to team space…'],
     'login.teamConnected': ['متصل بمساحة الفريق — ادخل بحسابك', 'Connected to the team — sign in with your account'],
     'login.teamFail': ['تعذر الاتصال بمساحة الفريق — تحقق من الإنترنت', 'Cannot reach the team space — check your connection'],
+    'us.buildTitle': ['نسخة الفريق — الحسابات مدمجة', 'Team build — accounts embedded'],
+    'us.buildHint': ['يُنزّل ملف index.html يحمل حسابات الفريق (أسماء المستخدمين والأدوار وكلمات المرور مشفّرة). ارفعه بدل الملف الحالي على موقعك، وبعدها كل عضو يفتح الرابط ويدخل باسمه وكلمته مباشرة — بدون مفتاح ولا خطوات إضافية.', 'Downloads an index.html carrying the team accounts (usernames, roles and hashed passwords). Upload it over the current file; every member then opens the link and signs in directly — no keys, no extra steps.'],
+    'us.buildNote': ['بعد أي تغيير في الأعضاء أو كلمات المرور: نزّل النسخة مرة أخرى وارفعها، وإلا سيبقى كل جهاز على الحسابات القديمة.', 'After changing members or passwords: download the build again and upload it, otherwise devices keep the old accounts.'],
+    'us.build': ['تنزيل نسخة الفريق (index.html)', 'Download team build (index.html)'],
+    'us.buildDone': ['تم تنزيل نسخة الفريق — ارفعها إلى GitHub بدل الملف الحالي', 'Team build downloaded — upload it over the current file'],
+    'sy.makeKey': ['١) إنشاء مفتاح (gist) بضغطة', '1) Create gist key (1 click)'],
+    'sy.makeKeyFull': ['مفتاح كامل (gist + النشر التلقائي)', 'Full key (gist + auto-publish)'],
+    'sy.fullKeyWarn': ['المفتاح الكامل يسمح للنظام بتحديث موقعك تلقائياً — لا تشاركه ولا تنشر الرابط علناً، وأبطِله من GitHub إذا تسرّب.', 'The full key lets the app update your site automatically — never share it or post the link publicly; revoke it on GitHub if it leaks.'],
+    'sy.readyTitle': ['الطريقة الجاهزة — ٣ نقرات', 'Ready method — 3 clicks'],
+    'sy.publish': ['ارفع نسخة الفريق إلى موقعي تلقائياً', 'Publish team build to my site'],
+    'sy.publishConfirm': ['سيُستبدل ملف index.html على موقعك بنسخة الفريق، ويظهر التحديث بعد ٢–٣ دقائق. متابعة؟', 'index.html on your site will be replaced with the team build; the update appears in 2–3 minutes. Continue?'],
+    'sy.publishing': ['جارٍ الرفع إلى موقعك…', 'Publishing to your site…'],
+    'sy.published': ['تم الرفع إلى {repo} — انتظر ٢–٣ دقائق ثم افتح الرابط', 'Published to {repo} — wait 2–3 minutes then open the link'],
+    'sy.errNotPages': ['هذه الميزة تعمل فقط من الرابط المنشور على GitHub Pages', 'This works only from the published GitHub Pages link'],
+    'sy.errScope': ['المفتاح لا يملك صلاحية تعديل الموقع — أنشئ «المفتاح الكامل» وأعد الإعداد', 'The key cannot edit your site — create the full key and set it up again'],
+    'sy.createdAndBuilt': ['تم إنشاء المساحة وتنزيل نسخة الفريق — ارفع الملف إلى GitHub', 'Space created and team build downloaded — upload the file to GitHub'],
     'sy.build': ['تنزيل نسخة الفريق (index.html)', 'Download team build (index.html)'],
     'sy.buildHint': ['تُنزّل نسخة من الموقع تحمل كود الفريق داخلها: ارفعها بدل الملف الحالي، وبعدها كل من يفتح الرابط يدخل بحسابه مباشرة بلا أي ربط يدوي.', 'Downloads a copy of the site with the team code inside. Upload it over the current file; after that anyone opening the link signs in directly with their own account, no manual setup.'],
     'sy.buildDone': ['تم تنزيل نسخة الفريق — ارفعها إلى GitHub', 'Team build downloaded — upload it to GitHub'],
@@ -933,7 +951,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.2', 'Version 3.2'],
+    'app.ver': ['الإصدار 3.4', 'Version 3.4'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2777,7 +2795,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.2';
+NX.APP_VERSION = '3.4';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -9230,6 +9248,7 @@ NX.page('settings', {
           '<div class="hint mt8">' + NX.t('sy.codeHint') + '</div>' +
           '<div class="btn-row mt16"><button class="btn primary" id="syNow">' + NX.icon('refresh') + NX.t('sy.now') + '</button>' +
           '<button class="btn" id="syBuild">' + NX.icon('download') + NX.t('sy.build') + '</button>' +
+          '<button class="btn primary" id="syPublish">' + NX.icon('upload') + NX.t('sy.publish') + '</button>' +
           '<button class="btn danger" id="syOff">' + NX.icon('close') + NX.t('sy.off') + '</button></div>' +
           '<div class="alert a-info mt12" style="font-size:12px">' + NX.icon('info') + '<div>' + NX.t('sy.buildHint') + '</div></div>'
         : '<div class="alert a-warn" style="font-size:12.5px">' + NX.icon('alert') + '<div>' + NX.t('sy.statusOff') + '</div></div>';
@@ -9243,6 +9262,8 @@ NX.page('settings', {
         '<p class="mini">' + NX.t('sy.createHint') + '</p>' +
         '<div class="form-grid"><div class="field"><label>' + NX.t('sy.token') + '</label>' +
         '<input id="syToken" type="password" placeholder="ghp_..." autocomplete="off" style="direction:ltr;text-align:left"></div></div>' +
+        '<div class="btn-row mt8"><a class="btn sm" target="_blank" rel="noopener" href="https://github.com/settings/tokens/new?scopes=gist&description=nexora-sync">' + NX.icon('link') + NX.t('sy.makeKey') + '</a>' +
+        '<a class="btn sm" target="_blank" rel="noopener" href="https://github.com/settings/tokens/new?scopes=gist,public_repo&description=nexora-sync-full">' + NX.icon('link') + NX.t('sy.makeKeyFull') + '</a></div>' +
         '<div class="hint mt8">' + NX.t('sy.tokenHint') + '</div>' +
         '<button class="btn primary mt12" id="syCreate">' + NX.icon('plus') + NX.t('sy.create') + '</button></div>' +
 
@@ -9285,6 +9306,22 @@ NX.page('settings', {
         NX.sync.teamDownload().then(() => { NX.toast(NX.t('sy.buildDone'), 'ok'); NX.render(); })
           .catch(e => { build.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
       };
+      const pub = body.querySelector('#syPublish');
+      if (pub) pub.onclick = async () => {
+        if (!await NX.confirm({ message: NX.t('sy.publishConfirm'), danger: false })) return;
+        pub.disabled = true;
+        NX.toast(NX.t('sy.publishing'), 'info');
+        NX.sync.publish().then(r => {
+          pub.disabled = false;
+          NX.toast(NX.t('sy.published', { repo: r.repo }), 'ok');
+          NX.render();
+        }).catch(e => {
+          pub.disabled = false;
+          const m = e.message === 'NOT_GITHUB_PAGES' ? NX.t('sy.errNotPages')
+            : (e.status === 403 || e.status === 401 ? NX.t('sy.errScope') : NX.t('sy.err') + ': ' + e.message);
+          toast(m);
+        });
+      };
       const off = body.querySelector('#syOff');
       if (off) off.onclick = async () => {
         if (!await NX.confirm({ message: NX.t('sy.offConfirm') })) return;
@@ -9296,7 +9333,7 @@ NX.page('settings', {
         if (!/^(gh[pousr]_|github_pat_)/.test(tk)) { toast(NX.t('sy.errToken')); return; }
         cr.disabled = true;
         S.setConfig({ token: tk, gistId: '', auto: true });
-        S.create().then(() => { NX.toast(NX.t('sy.created'), 'ok'); NX.render(); })
+        S.create().then(() => S.teamDownload().then(() => { NX.toast(NX.t('sy.createdAndBuilt'), 'ok'); NX.render(); }))
           .catch(e => { cr.disabled = false; toast(NX.t('sy.err') + ': ' + e.message); });
       };
       const jn = body.querySelector('#syJoin');
@@ -9377,6 +9414,10 @@ NX.page('users', {
     view.innerHTML = NX.header(NX.t('nav.users'), NX.t('set.permNote'),
       (isAdmin ? '<button class="btn primary" id="addUser">' + NX.icon('plus') + NX.t('set.addUser') + '</button>' : '')) +
       '<div id="usersTable" class="mb16"></div>' +
+      (isAdmin ? '<div class="card mb16"><div class="card-h"><h3>' + NX.t('us.buildTitle') + '</h3></div><div class="card-b">' +
+        '<p class="mini">' + NX.t('us.buildHint') + '</p>' +
+        '<div class="btn-row mt12"><button class="btn primary" id="usersBuild">' + NX.icon('download') + NX.t('us.build') + '</button></div>' +
+        '<div class="hint mt8">' + NX.t('us.buildNote') + '</div></div></div>' : '') +
       '<div class="card"><div class="card-h"><h3>' + NX.t('set.roles') + '</h3></div><div class="card-b">' +
       '<div class="alert a-info mb16" style="font-size:11.5px">' + NX.icon('shield') + '<div>' + NX.t('set.permNote') + '</div></div>' +
       '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.role') + '</th><th>' + NX.t('set.perm.view') + '</th><th>' + NX.t('set.perm.manage') + '</th><th>' + NX.t('set.perm.export') + '</th><th>' + NX.t('set.perm.settings') + '</th></tr></thead><tbody>' +
@@ -9402,6 +9443,13 @@ NX.page('users', {
     }));
 
     view.addEventListener('click', async e => {
+      if (e.target.closest('#usersBuild')) {
+        const btn = e.target.closest('#usersBuild');
+        btn.disabled = true;
+        NX.sync.usersDownload().then(() => { NX.toast(NX.t('us.buildDone'), 'ok'); btn.disabled = false; })
+          .catch(err => { btn.disabled = false; NX.toast(NX.t('msg.error') + ': ' + err.message, 'err'); });
+        return;
+      }
       if (e.target.closest('#addUser')) {
         if (!isAdmin) return NX.toast(NX.t('msg.permissionDenied'), 'err');
         userForm(null);
@@ -12300,6 +12348,78 @@ NX.sync = (function () {
       });
   }
 
+  /* ---------- نسخة الفريق بالحسابات المدمجة (بدون مفتاح ولا مساحة) ---------- */
+  function seedUsersPayload() {
+    return (NX.state.users || []).filter(u => u.active !== false).map(u => ({
+      username: u.username, name: u.name, nameEn: u.nameEn || '', role: u.role,
+      passHash: u.passHash, active: true
+    }));
+  }
+  function buildWithUsers(srcHtml) {
+    const payload = JSON.stringify(seedUsersPayload()).replace(/</g, '\\u003c');
+    let out = String(srcHtml).replace(/window\.NX_SEED_USERS\s*=[\s\S]*?;/, 'window.NX_SEED_USERS=' + payload + ';');
+    /* بيانات الفريق كما هي الآن — تُطبَّق على أي جهاز جديد يفتح الرابط */
+    const data = JSON.stringify(snapshotForSync()).replace(/</g, '\\u003c');
+    out = out.replace(/window\.NX_SEED_DATA\s*=[\s\S]*?;<\/script>/, 'window.NX_SEED_DATA=' + data + ';<\/script>');
+    return out;
+  }
+  function usersDownload() {
+    const url = location.href.split('#')[0].split('?')[0];
+    return fetch(url + '?ts=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(txt => NX.download('index.html', buildWithUsers(txt), 'text/html;charset=utf-8').then(() => true));
+  }
+
+  /* ---------- نشر نسخة الفريق على موقعك تلقائياً (GitHub Contents API) ---------- */
+  function siteInfo() {
+    const h = location.hostname || '';
+    if (!/\.github\.io$/i.test(h)) return null;
+    const owner = h.split('.')[0];
+    const parts = (location.pathname || '').split('/').filter(Boolean);
+    const isUserSite = !parts.length || /\.html?$/i.test(parts[0]);
+    const repo = isUserSite ? owner + '.github.io' : parts[0];
+    const file = isUserSite ? (parts.join('/') || 'index.html') : (parts.slice(1).join('/') || 'index.html');
+    return { owner, repo, file, url: location.origin + (isUserSite ? '/' : '/' + repo + '/') };
+  }
+
+  function b64utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  function publish() {
+    const info = siteInfo();
+    if (!info) return Promise.reject(new Error('NOT_GITHUB_PAGES'));
+    if (!cfg.token) return Promise.reject(new Error('NO_TOKEN'));
+    const src = location.href.split('#')[0].split('?')[0];
+    return fetch(src + '?ts=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(txt => {
+        const out = buildHtml(txt);
+        if (!out) throw new Error('NO_CODE');
+        const path = '/repos/' + info.owner + '/' + info.repo;
+        return req('GET', path).then(repo => {
+          const branch = repo.default_branch || 'main';
+          return req('GET', path + '/contents/' + info.file + '?ref=' + encodeURIComponent(branch))
+            .then(cur => req('PUT', path + '/contents/' + info.file, {
+              message: 'Nexora ERP ' + NX.APP_VERSION + ' — نسخة الفريق (مزامنة تلقائية)',
+              content: b64utf8(out), branch, sha: cur.sha
+            }))
+            .catch(err => {
+              if (err.status === 404) {
+                return req('PUT', path + '/contents/' + info.file, {
+                  message: 'Nexora ERP ' + NX.APP_VERSION + ' — نسخة الفريق',
+                  content: b64utf8(out), branch
+                });
+              }
+              throw err;
+            });
+        }).then(() => ({ ok: true, repo: info.owner + '/' + info.repo, branch: info.branch, url: info.url }));
+      });
+  }
+
   /* ---------- التشغيل التلقائي ---------- */
   let timer = null;
   function start() {
@@ -12340,7 +12460,7 @@ NX.sync = (function () {
     }).catch(e => { busy = false; emit('error', { ok: false, error: e.message }); throw e; });
   }
 
-  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, code, parseCode, mergeState, snapshotForSync, on, FILE };
+  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, publish, siteInfo, buildWithUsers, usersDownload, seedUsersPayload, code, parseCode, mergeState, snapshotForSync, on, FILE };
 })();
 
 
@@ -12647,6 +12767,54 @@ NX.sync = (function () {
     NX.applyI18n();
     wireShell();
     NX.initRouter();
+
+    /* ---------- بيانات الفريق المدمجة: تُطبَّق مرة واحدة على الجهاز الجديد ---------- */
+    (function applySeedData() {
+      const raw = window.NX_SEED_DATA;
+      if (!raw) return;
+      let payload = raw;
+      if (typeof raw === 'string') { try { payload = JSON.parse(raw); } catch (e) { return; } }
+      const data = payload && (payload.data || payload);
+      if (!data || !data.meta) return;
+      const st = NX.state;
+      const hasReal = ['products', 'orders', 'purchaseInvoices', 'suppliers', 'priceHistory']
+        .some(t => (st[t] || []).some(r => !r.demo));
+      if (hasReal || st.meta.seededAt) return;      /* لا نطمس عمل المستخدم */
+      (NX.DB.T || []).forEach(t => { if (!Array.isArray(data[t])) data[t] = []; });
+      data.meta = Object.assign(NX.DB.defaultMeta(), data.meta, { seededAt: Date.now() });
+      NX.state = data;
+      NX.DB.save();
+    })();
+
+    /* ---------- حسابات الفريق المدمجة (نسخة الفريق) ---------- */
+    (function applySeedUsers() {
+      const raw = window.NX_SEED_USERS;
+      if (!raw) return;
+      let arr = raw;
+      if (typeof raw === 'string') { try { arr = JSON.parse(raw); } catch (e) { return; } }
+      if (!Array.isArray(arr) || !arr.length) return;
+      let changed = 0;
+      arr.forEach(su => {
+        if (!su || !su.username) return;
+        const ex = NX.state.users.find(u => String(u.username).toLowerCase() === String(su.username).toLowerCase());
+        if (!ex) {
+          NX.state.users.push({
+            id: su.id || ('usr_' + su.username), username: su.username, name: su.name || su.username,
+            nameEn: su.nameEn || '', role: su.role || 'viewer', passHash: su.passHash,
+            active: su.active !== false, demo: false, createdAt: new Date().toISOString()
+          });
+          changed++;
+        } else if (ex.passHash !== su.passHash || ex.role !== su.role || ex.active !== (su.active !== false) || ex.name !== (su.name || ex.name)) {
+          ex.passHash = su.passHash;
+          ex.role = su.role || ex.role;
+          ex.name = su.name || ex.name;
+          ex.active = su.active !== false;
+          ex.demo = false;
+          changed++;
+        }
+      });
+      if (changed) NX.DB.save();
+    })();
 
     let session = null;
     try { session = JSON.parse(sessionStorage.getItem('nx_session') || 'null'); } catch (e) { }
