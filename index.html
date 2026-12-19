@@ -469,7 +469,10 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
         </form>
         <div class="divider"></div>
         <div class="mini" style="text-align:center">
-          <a href="#" id="loginHelp" data-i18n="login.help">لا أستطيع الدخول؟</a>
+          <a href="#" id="loginHelp" data-i18n="login.help">نسيت كلمة المرور؟</a>
+        </div>
+        <div class="mini" style="text-align:center;margin-top:8px;opacity:.85">
+          <a href="#" id="loginJoin" data-i18n="login.joinDevice">ربط هذا الجهاز بمساحة الفريق</a>
         </div>
         <div class="alert a-info mt16" style="font-size:11.5px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
@@ -727,6 +730,13 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cost.noPlatforms': ['لا توجد منصات مفعّلة بعد.', 'No active platforms yet.'],
     'cost.frozenNote': ['التكلفة تتحدّث تلقائياً مع كل فاتورة شراء، وتُجمَّد على كل عملية بيع لحظة البيع — فتعديل سعر الشراء لاحقاً لا يغيّر أرباح المبيعات السابقة.', 'The cost follows every purchase invoice, and is frozen into each sale at sale time — later purchase-price changes never alter past sale profits.'],
     'prod.landed': ['تكلفة الوصول', 'Landed cost'],
+    'login.joinDevice': ['ربط هذا الجهاز بمساحة الفريق', 'Connect this device to the team'],
+    'login.joinTitle': ['ربط الجهاز بمساحة الفريق', 'Connect this device to the team'],
+    'login.joinBody': ['افعل هذا مرة واحدة على كل جهاز جديد: الصق كود الفريق الذي أرسله لك المدير، وسيصل هذا الجهاز إلى حسابات الفريق وبياناته.', 'Do this once on every new device: paste the team code your admin sent, and this device will receive the team accounts and data.'],
+    'login.joinHint': ['بعد الربط ستستطيع الدخول باسم المستخدم وكلمة المرور التي أعطاك المدير — وليس بكلمات الحسابات التجريبية.', 'After connecting you sign in with the username and password the admin gave you — not the demo accounts.'],
+    'login.joinBtn': ['ربط الجهاز', 'Connect device'],
+    'login.joinWait': ['جارٍ الربط…', 'Connecting…'],
+    'login.joinDone': ['تم ربط الجهاز — ادخل الآن بحسابك', 'Device connected — sign in with your account now'],
     'login.forgotTitle': ['استعادة الدخول', 'Account access'],
     'login.forgotBody': ['إذا نسيت كلمة المرور، تواصل مع مدير النظام على البريد التالي وسيُعيد تعيينها لك خلال دقائق.', 'If you forgot your password, contact the system admin at the email below and it will be reset for you shortly.'],
     'login.copyEmail': ['نسخ البريد', 'Copy email'],
@@ -915,7 +925,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.0.3', 'Version 3.0.3'],
+    'app.ver': ['الإصدار 3.1', 'Version 3.1'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2759,7 +2769,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.0.3';
+NX.APP_VERSION = '3.1';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -12224,6 +12234,39 @@ NX.sync = (function () {
       });
   }
 
+  /* ---------- انضمام جهاز جديد: تبنّي بيانات الفريق بدل دمجها ---------- */
+  function adoptRemote(text) {
+    let payload;
+    try { payload = JSON.parse(text); } catch (e) { throw new Error('BAD_REMOTE'); }
+    const remote = payload.data || payload;
+    if (!remote || !remote.meta) throw new Error('BAD_REMOTE');
+    (NX.DB.T || []).forEach(t => { if (!Array.isArray(remote[t])) remote[t] = []; });
+    NX.DB.snapshotNow && NX.DB.snapshotNow('before-join');
+    NX.state = remote;
+    NX.state.meta = Object.assign(NX.DB.defaultMeta(), NX.state.meta);
+    NX.state.meta.lastBackup = NX.state.meta.lastBackup || null;
+    NX.DB.save();
+  }
+
+  function join(codeText) {
+    const p = parseCode(codeText);
+    if (!p) return Promise.reject(new Error('BAD_CODE'));
+    cfg.token = p.token; cfg.gistId = p.gistId; cfg.auto = true;
+    saveCfg();
+    return pullRemote().then(res => {
+      if (res.raw && res.raw.trim()) {
+        const hasLocal = NX.state && (NX.DB.T || []).some(t => (NX.state[t] || []).length > 6);
+        adoptRemote(res.raw);
+        emit('joined', { adopted: true, hadLocal: !!hasLocal });
+      } else {
+        pushNow();
+        emit('joined', { adopted: false });
+      }
+      start();
+      return { ok: true };
+    });
+  }
+
   /* ---------- التشغيل التلقائي ---------- */
   let timer = null;
   function start() {
@@ -12264,7 +12307,7 @@ NX.sync = (function () {
     }).catch(e => { busy = false; emit('error', { ok: false, error: e.message }); throw e; });
   }
 
-  return { config, setConfig, status, once, start, stop, disconnect, create, code, parseCode, mergeState, snapshotForSync, on, FILE };
+  return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, code, parseCode, mergeState, snapshotForSync, on, FILE };
 })();
 
 
@@ -12419,6 +12462,39 @@ NX.sync = (function () {
 
     const helpBtn = document.getElementById('loginHelp');
     if (helpBtn) helpBtn.addEventListener('click', e => { e.preventDefault(); NX.loginHelp(); });
+
+    /* ---------- ربط الجهاز بمساحة الفريق من شاشة الدخول ---------- */
+    const joinBtn = document.getElementById('loginJoin');
+    if (joinBtn) joinBtn.addEventListener('click', e => {
+      e.preventDefault();
+      const m = NX.modal({
+        title: NX.t('login.joinTitle'), size: 'narrow',
+        body: '<p class="mini mb12">' + NX.t('login.joinBody') + '</p>' +
+          '<div class="field"><label>' + NX.t('sy.code') + '</label>' +
+          '<input class="inp" id="joinCode" placeholder="nx1_..." autocomplete="off" style="direction:ltr;text-align:left"></div>' +
+          '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('login.joinHint') + '</div></div>',
+        actions: [
+          { label: NX.t('a.close'), onClick: a => a.close() },
+          {
+            label: NX.t('login.joinBtn'), cls: 'primary', onClick: (a, btn) => {
+              const code = (a.body.querySelector('#joinCode').value || '').trim();
+              if (!NX.sync.parseCode(code)) { NX.toast(NX.t('sy.errCode'), 'err'); return; }
+              btn.disabled = true; btn.textContent = NX.t('login.joinWait');
+              NX.sync.join(code).then(() => {
+                btn.disabled = false;
+                a.close();
+                NX.toast(NX.t('login.joinDone'), 'ok');
+                setTimeout(() => location.reload(), 900);
+              }).catch(err => {
+                btn.disabled = false; btn.textContent = NX.t('login.joinBtn');
+                NX.toast(NX.t('sy.err') + ': ' + (err.message || ''), 'err');
+              });
+            }
+          }
+        ]
+      });
+      return m;
+    });
 
     document.getElementById('loginLang').addEventListener('click', () => {
       NX.setLang(NX.lang === 'ar' ? 'en' : 'ar', true);
