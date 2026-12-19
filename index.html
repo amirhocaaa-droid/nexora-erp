@@ -863,7 +863,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 2.6 — تخطيط أوامر الشراء الذكي', 'Version 2.6 — Smart purchase-order planning'],
+    'app.ver': ['الإصدار 2.7 — إدخال المنتجات من Excel دفعة واحدة', 'Version 2.7 — Bulk product entry from Excel'],
     'login.demo': ['حسابات تجريبية (اضغط للتعبئة)', 'Demo accounts (click to fill)'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
@@ -927,6 +927,43 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'w.netProfit': ['صافي الربح', 'Net profit'],
     'w.grossProfit': ['الربح الإجمالي', 'Gross profit'],
     'w.cogs': ['تكلفة البضاعة المباعة', 'Cost of goods sold'],
+
+    'w.shelfPrice': ['سعر الرف', 'Shelf price'],
+    'w.supplySection': ['قسم المورد', 'Supplier section'],
+    'tpl.noRows': ['لا توجد صفوف بيانات في الملف', 'No data rows found in the file'],
+    'tpl.xlsUnsupported': ['صيغة xls القديمة غير مدعومة — احفظ الملف بصيغة xlsx', 'Legacy .xls is not supported — save as .xlsx'],
+    'pi.btnTemplate': ['قالب الإدخال (Excel)', 'Entry template (Excel)'],
+    'pi.btnImport': ['إدخال منتجات من Excel', 'Import products from Excel'],
+    'pi.previewTitle': ['معاينة قبل الحفظ — إدخال المنتجات', 'Preview before saving — product import'],
+    'pi.previewHint': ['لم يُحفظ أي شيء بعد. راجع كل صف واختر: تحديث منتج موجود · إنشاء جديد · تجاهل. الموديل قد يتشابه، لذلك لا يدمج النظام تلقائياً.', 'Nothing is saved yet. Review each row and choose: update, create, or skip. Similar models are never merged automatically.'],
+    'pi.kRows': ['صفوف في الملف', 'Rows in file'],
+    'pi.sNew': ['جديد', 'New'],
+    'pi.sExists': ['موجود', 'Exists'],
+    'pi.sError': ['خطأ', 'Error'],
+    'pi.sSample': ['مثال', 'Sample'],
+    'pi.sSimilar': ['تشابه / خطأ', 'Similar / error'],
+    'pi.row': ['المنتج', 'Product'],
+    'pi.state': ['الحالة', 'State'],
+    'pi.action': ['القرار', 'Action'],
+    'pi.a.update': ['تحديث الموجود', 'Update existing'],
+    'pi.a.create': ['إنشاء جديد', 'Create new'],
+    'pi.a.skip': ['تجاهل', 'Skip'],
+    'pi.defSupplier': ['مورد افتراضي للصفوف بدون مورد', 'Default supplier for rows without one'],
+    'pi.defSupplierHint': ['يُستخدم فقط إذا كان اسم المورد في الملف غير موجود عندك', 'Used only when the supplier name in the file is not found'],
+    'pi.none': ['بدون', 'None'],
+    'pi.noSupplier': ['بدون مورد', 'no supplier'],
+    'pi.autoGroup': ['إنشاء الأقسام غير الموجودة تلقائياً', 'Create missing sections automatically'],
+    'pi.autoGroupHint': ['مثال: إن كتبت «سيل أوت» ولم يكن موجوداً سيُنشأ قسم جديد بهذا الاسم', 'e.g. a new section is created when the name is not found'],
+    'pi.allowUpdate': ['أوافق على تحديث بيانات المنتجات الموجودة', 'I approve updating existing products'],
+    'pi.allowUpdateHint': ['مطلوب فقط إذا اخترت «تحديث الموجود» لأحد الصفوف. التحديث يغيّر الاسم/البراند/الأسعار ويُسجّل في سجل التدقيق', 'Required only when you choose "update" on a row. Changes are logged'],
+    'pi.addStock': ['إضافة الكمية الافتتاحية للمخزون', 'Add opening quantity to stock'],
+    'pi.addStockHint': ['تُسجَّل كحركة إدخال بتاريخ اليوم', 'Recorded as an IN movement dated today'],
+    'pi.apply': ['حفظ الصفوف المحددة', 'Save selected rows'],
+    'pi.needUpdateConsent': ['ضع علامة «أوافق على تحديث بيانات المنتجات الموجودة» أولاً', 'Tick "I approve updating existing products" first'],
+    'pi.warnSupplier': ['المورد «{s}» غير موجود عندك — سيُترك بدون مورد أو يُستخدم المورد الافتراضي', 'Supplier "{s}" not found — will be left empty or use the default supplier'],
+    'pi.warnGroup': ['سيُنشأ قسم جديد «{g}»', 'A new section "{g}" will be created'],
+    'pi.done': ['تم: {c} منتج جديد · {u} تحديث · {s} تجاهل · {g} قسم جديد', 'Done: {c} new · {u} updated · {s} skipped · {g} sections'],
+    'pi.tplDone': ['تم تنزيل القالب — افتحه في Excel واملأ بياناتك', 'Template downloaded — open it in Excel and fill your data'],
     'w.minPrice': ['أقل سعر مسموح', 'Minimum price'],
     'w.sellPrice': ['سعر البيع', 'Selling price'],
     'w.costExVat': ['التكلفة قبل الضريبة', 'Cost excl. VAT'],
@@ -1152,6 +1189,8 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'prod.lastCost': ['آخر تكلفة', 'Last cost'],
     'prod.avgCost': ['متوسط التكلفة', 'Average cost'],
     'prod.targetMargin': ['نسبة الربح المستهدفة %', 'Target margin %'],
+    'prod.shelfHint': ['السعر المعروض على الرف (قد يختلف عن سعر البيع)', 'Shelf/display price (may differ from selling price)'],
+    'prod.sellHint': ['السعر الذي تبيع به فعلاً — يُستخدم في حساب الربح', 'The price you actually sell at — used in profit calc'],
     'prod.priceNow': ['سعر البيع المقترح', 'Suggested price'],
     'prod.hasSales': ['مبيعات', 'Sales'],
     'prod.noModel': ['بدون موديل', 'No model'],
@@ -2332,23 +2371,59 @@ NX.XLSX = (function () {
   }
 
   /* ---------- write a new workbook ---------- */
+  /* قيمة الخلية قد تكون بسيطة أو {v, s} لضبط نمط خلية واحدة */
+  function cellVal(v) { return (v && typeof v === 'object' && Object.prototype.hasOwnProperty.call(v, 'v')) ? v.v : v; }
+  function cellStyle(v, shStyle) { return (v && typeof v === 'object' && v.s !== undefined) ? v.s : shStyle; }
+
   async function build(sheets) {
     const sheetXml = sheets.map((sh, i) => {
       const rows = sh.rows.map((row, r) => {
-        const cells = row.map((val, c) => {
+        const cells = row.map((raw, c) => {
+          const val = cellVal(raw);
+          const st = cellStyle(raw, sh.style);
+          const sAttr = (st === undefined || st === null || st === '') ? '' : ' s="' + st + '"';
           if (val === null || val === undefined || val === '') return '';
           const ref = colLetter(c) + (r + 1);
-          if (typeof val === 'number' && isFinite(val)) {
-            return '<c r="' + ref + '"' + (sh.style ? ' s="' + sh.style + '"' : '') + '><v>' + val + '</v></c>';
-          }
-          if (typeof val === 'boolean') return '<c r="' + ref + '" t="b"><v>' + (val ? 1 : 0) + '</v></c>';
-          return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(val) + '</t></is></c>';
+          if (typeof val === 'number' && isFinite(val)) return '<c r="' + ref + '"' + sAttr + '><v>' + val + '</v></c>';
+          if (typeof val === 'boolean') return '<c r="' + ref + '"' + sAttr + ' t="b"><v>' + (val ? 1 : 0) + '</v></c>';
+          return '<c r="' + ref + '"' + sAttr + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(String(val)) + '</t></is></c>';
         }).join('');
-        return '<row r="' + (r + 1) + '">' + cells + '</row>';
+        return '<row r="' + (r + 1) + '"' + (sh.freeze && r === 0 ? ' ht="22" customHeight="1"' : '') + '>' + cells + '</row>';
       }).join('');
+
+      /* عرض الأعمدة */
+      let colsXml = '';
+      if (sh.cols && sh.cols.length) {
+        colsXml = '<cols>' + sh.cols.map((w, ci) => '<col min="' + (ci + 1) + '" max="' + (ci + 1) + '" width="' + (typeof w === 'object' ? (w.w || 14) : w) + '" customWidth="1"/>').join('') + '</cols>';
+      }
+
+      /* تثبيت صف العناوين */
+      let viewXml = '';
+      if (sh.freeze) {
+        viewXml = '<sheetViews><sheetView workbookViewId="0"' + (i === 0 ? ' tabSelected="1"' : '') + '>' +
+          '<pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/>' +
+          '</sheetView></sheetViews>';
+      } else if (i === 0) {
+        viewXml = '<sheetViews><sheetView workbookViewId="0" tabSelected="1"/></sheetViews>';
+      }
+
+      /* قوائم منسدلة (Data Validation) */
+      let valXml = '';
+      if (sh.validations && sh.validations.length) {
+        valXml = '<dataValidations count="' + sh.validations.length + '">' + sh.validations.map(v => {
+          if (Array.isArray(v.list)) {
+            const inline = v.list.join(',');
+            return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="' + v.sqref + '">' +
+              '<formula1>&quot;' + xmlEsc(inline) + '&quot;</formula1></dataValidation>';
+          }
+          return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="' + v.sqref + '">' +
+            '<formula1>' + xmlEsc(v.range) + '</formula1></dataValidation>';
+        }).join('') + '</dataValidations>';
+      }
+
       return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-        '<sheetData>' + rows + '</sheetData></worksheet>';
+        viewXml + colsXml + '<sheetData>' + rows + '</sheetData>' + valXml + '</worksheet>';
     });
 
     const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -2368,7 +2443,7 @@ NX.XLSX = (function () {
 
     const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      '<sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc((s.name || 'Sheet' + (i + 1)).replace(/[\\\/\?\*\[\]:]/g, '_').slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
+      '<sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc((s.name || 'Sheet' + (i + 1)).replace(/[\\\/\?\*\[\]:]/g, '_').slice(0, 31)) + '" sheetId="' + (i + 1) + '"' + (s.hidden ? ' state="hidden"' : '') + ' r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
 
     const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -2386,13 +2461,16 @@ NX.XLSX = (function () {
       '<fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill></fills>' +
       '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-      '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
       '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+      '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
       '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
     const strings = [];
-    sheets.forEach(sh => sh.rows.forEach(r => r.forEach(v => {
+    sheets.forEach(sh => sh.rows.forEach(r => r.forEach(raw => {
+      const v = cellVal(raw);
       if (typeof v === 'string' && v !== '' && strings.indexOf(v) < 0) strings.push(v);
     })));
     const sharedStrings = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -2561,7 +2639,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '2.6';
+NX.APP_VERSION = '2.7';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4338,6 +4416,9 @@ NX.po = (function () {
     const plats = activePlatforms();
     const list = plats.length ? plats : [{}];
     const margin = product ? NX.numOr(product.targetMargin, 20) : NX.numOr(o.margin, 20);
+    const fixedSell = (o.sellPrice !== undefined && o.sellPrice !== null && o.sellPrice !== '')
+      ? NX.numOr(o.sellPrice, 0)
+      : (product && NX.numOr(product.sellPrice, 0) > 0 ? NX.numOr(product.sellPrice, 0) : null);
     const minPrice = product ? NX.numOr(product.minPrice, 0) : 0;
     const runs = list.map(pf => {
       const r = NX.Pricing.compute({
@@ -4347,7 +4428,7 @@ NX.po = (function () {
         platform: pf,
         profitMode: 'pctPrice',
         profitValue: margin,
-        price: (o.sellPrice !== undefined && o.sellPrice !== null && o.sellPrice !== '') ? NX.numOr(o.sellPrice, 0) : null,
+        price: fixedSell,
         minPrice: minPrice
       });
       return r;
@@ -4369,7 +4450,7 @@ NX.po = (function () {
       isLoss: netProfit < 0,
       assumptions: {
         vatRecoverable: cfg.vatRecoverable, platforms: plats.length,
-        sellSource: (o.sellPrice ? 'manual' : 'solved'), marginTarget: margin
+        sellSource: (fixedSell ? 'manual' : 'solved'), marginTarget: margin
       }
     };
   }
@@ -4377,6 +4458,7 @@ NX.po = (function () {
   /* ---------- سعر البيع المعتمد للمقارنة ---------- */
   function sellPriceOf(product) {
     if (!product) return { price: 0, source: 'none' };
+    if (NX.numOr(product.sellPrice, 0) > 0) return { price: NX.round(NX.numOr(product.sellPrice, 0), 2), source: 'manual' };
     const pp = product.platformPrices || {};
     const vals = Object.keys(pp).map(k => NX.numOr(pp[k], 0)).filter(v => v > 0);
     if (vals.length) return { price: NX.round(NX.sum(vals) / vals.length, 2), source: 'platforms' };
@@ -6266,6 +6348,9 @@ NX.productForm = function (product) {
     { key: 'vatRate', label: NX.t('w.vatRate'), type: 'number', step: '0.5' },
     { key: 'targetMargin', label: NX.t('prod.targetMargin'), type: 'number', step: '0.5', hint: NX.t('cost.marginHint') },
     { key: 'minPrice', label: NX.t('w.minPrice'), type: 'number', step: '0.01' },
+    { key: 'shelfPrice', label: NX.t('w.shelfPrice'), type: 'number', step: '0.01', hint: NX.t('prod.shelfHint') },
+    { key: 'sellPrice', label: NX.t('w.sellPrice'), type: 'number', step: '0.01', hint: NX.t('prod.sellHint') },
+    { key: 'supplierGroupId', label: NX.t('w.supplySection'), type: 'select', options: NX.opt.groups(), placeholder: false },
     { key: 'agentSupport', label: NX.t('w.agent'), type: 'number', step: '0.01' },
     { key: 'url', label: NX.t('w.url'), full: true },
     { key: 'status', label: NX.t('w.status'), type: 'select', options: [{ value: 'active', label: NX.t('w.active') }, { value: 'inactive', label: NX.t('w.inactive') }], placeholder: false },
@@ -6492,6 +6577,9 @@ NX.page('products', {
         id: p.id, name: p.name, nameEn: p.nameEn || '', brand: p.brand || '', model: p.model || '', barcode: p.barcode || '',
         sku: p.sku || '', category: p.category || '', supplier: NX.opt.supplierName(p.supplierId), supplierId: p.supplierId || '',
         cost: NX.numOr(p.lastCostExVat, 0), vatRate: p.vatRate, costInc: NX.numOr(p.costIncVat, 0), minPrice: NX.numOr(p.minPrice, 0),
+        shelf: NX.numOr(p.shelfPrice, 0), sell: NX.numOr(p.sellPrice, 0),
+        groupId: p.supplierGroupId || ((st.suppliers.find(s2 => s2.id === p.supplierId) || {}).groupId || ''),
+        group: NX.opt.groupName(st.supplierGroups.find(g => g.id === (p.supplierGroupId || ((st.suppliers.find(s2 => s2.id === p.supplierId) || {}).groupId || '')))),
         targetMargin: NX.numOr(p.targetMargin, 0), suggested: sug ? sug.price : 0, suggestedMargin: sug ? sug.marginRevenue : 0,
         stock: q, status: p.status || 'active', raw: p,
         landed: NX.Pricing.landed(p).total, extra: NX.Pricing.landed(p).linesTotal
@@ -6500,7 +6588,8 @@ NX.page('products', {
 
     view.innerHTML = NX.header(NX.t('prod.title'), NX.t('prod.sub'),
       (NX.canExport() ? '<button class="btn" id="btnExportP">' + NX.icon('download') + NX.t('a.exportExcel') + '</button>' : '') +
-      (NX.canManage('products') ? '<button class="btn" id="btnImportP">' + NX.icon('upload') + NX.t('a.importExcel') + '</button>' +
+      (NX.canManage('products') ? '<button class="btn" id="btnTplP">' + NX.icon('download') + NX.t('pi.btnTemplate') + '</button>' +
+        '<button class="btn" id="btnImportP">' + NX.icon('upload') + NX.t('pi.btnImport') + '</button>' +
         '<button class="btn primary" id="btnAddP">' + NX.icon('plus') + NX.t('prod.add') + '</button>' : '')) +
       '<div class="grid g-kpi mb16">' +
       NX.kpi({ label: NX.t('dash.totalProducts'), value: NX.num(st.products.length, 0), icon: 'box', sub: NX.num(st.products.filter(p => p.status === 'active').length, 0) + ' ' + NX.t('w.active') }) +
@@ -6516,11 +6605,13 @@ NX.page('products', {
         { key: 'barcode', label: NX.t('w.barcode'), render: r => '<span class="mono">' + NX.esc(r.barcode || '—') + '</span>' },
         { key: 'sku', label: NX.t('w.sku'), render: r => '<span class="mono">' + NX.esc(r.sku || '—') + '</span>' },
         { key: 'category', label: NX.t('w.category') },
-        { key: 'supplier', label: NX.t('w.supplier') },
+        { key: 'supplier', label: NX.t('w.supplier'), render: r => NX.esc(r.supplier) + (r.group && r.group !== '—' ? '<div class="mini">' + NX.esc(r.group) + '</div>' : '') },
         { key: 'cost', label: NX.t('prod.lastCost'), sortVal: r => r.cost,
           render: r => NX.money(r.cost) + (r.extra > 0 ? '<div class="mini text-pos" title="' + NX.t('prod.landed') + '">' + NX.money(r.landed) + '</div>' : '') },
         { key: 'minPrice', label: NX.t('w.minPrice'), money: true },
         { key: 'targetMargin', label: NX.t('w.profitPct'), render: r => NX.pct(r.targetMargin, NX.numOr(r.targetMargin) % 1 ? 2 : 0) },
+        { key: 'shelf', label: NX.t('w.shelfPrice'), money: true },
+        { key: 'sell', label: NX.t('w.sellPrice'), money: true },
         { key: 'suggested', label: NX.t('prod.priceNow'), render: r => '<b>' + NX.money(r.suggested) + '</b><div class="mini ' + (r.suggestedMargin < 0 ? 'text-neg' : 'text-muted') + '">' + NX.pct(r.suggestedMargin) + '</div>' },
         { key: 'stock', label: NX.t('w.stock'), render: r => '<span class="badge ' + (r.stock <= 0 ? 'b-mute' : (r.stock <= (st.meta.lowStock || 5) ? 'b-warn' : 'b-pos')) + '">' + NX.num(r.stock, 0) + '</span>' },
         { key: 'status', label: NX.t('w.status'), render: r => NX.badge(NX.t('w.' + r.status), r.status === 'active' ? 'b-pos' : 'b-mute') }
@@ -6528,12 +6619,13 @@ NX.page('products', {
       rows, exportName: 'products', sheetName: 'Products',
       filters: [
         { key: 'supplierId', label: NX.t('w.supplier'), options: NX.opt.suppliers() },
+        { key: 'groupId', label: NX.t('w.supplySection'), options: NX.opt.groups() },
         { key: 'category', label: NX.t('w.category'), options: NX.opt.categories() },
         { key: 'status', label: NX.t('w.status'), options: [{ value: 'active', label: NX.t('w.active') }, { value: 'inactive', label: NX.t('w.inactive') }] }
       ],
       searchKeys: ['name', 'nameEn', 'model', 'barcode', 'sku', 'brand', 'supplier', 'category'],
       searchPlaceholder: NX.t('prod.searchHint'),
-      footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '', '', NX.money(NX.sum(rs, r => r.cost)) + '<div class="mini">' + NX.money(NX.sum(rs, r => r.landed)) + '</div>', '', '', '', NX.num(NX.sum(rs, r => r.stock), 0), ''],
+      footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '', '', NX.money(NX.sum(rs, r => r.cost)) + '<div class="mini">' + NX.money(NX.sum(rs, r => r.landed)) + '</div>', '', '', '', '', '', NX.num(NX.sum(rs, r => r.stock), 0), ''],
       actions: r => '<button class="btn xs" data-pv="' + r.id + '" title="' + NX.t('a.view') + '">' + NX.icon('eye') + '</button>' +
         '<button class="btn xs" data-pp="' + r.id + '" title="' + NX.t('nav.pricing') + '">' + NX.icon('calc') + '</button>' +
         (NX.canManage('products') ? '<button class="btn xs" data-pe="' + r.id + '" title="' + NX.t('a.edit') + '">' + NX.icon('edit') + '</button>' +
@@ -6542,7 +6634,8 @@ NX.page('products', {
 
     view.addEventListener('click', async e => {
       if (e.target.closest('#btnAddP')) { if (NX.requireManage('products')) NX.productForm(null); return; }
-      if (e.target.closest('#btnImportP')) { if (NX.requireManage('products')) importProducts(); return; }
+      if (e.target.closest('#btnTplP')) { NX.prodImport.downloadTemplate(); return; }
+      if (e.target.closest('#btnImportP')) { if (NX.requireManage('products')) NX.prodImport.run(); return; }
       if (e.target.closest('#btnExportP')) {
         await NX.file.saveXlsx('products', [{
           name: 'Products', rows: [['name', 'nameEn', 'brand', 'model', 'barcode', 'sku', 'category', 'supplier', 'costExVat', 'vatRate', 'minPrice', 'targetMargin', 'stock']].concat(
@@ -6595,6 +6688,9 @@ NX.page('products', {
           '<dt>' + NX.t('prod.lastCost') + '</dt><dd>' + NX.money(p.lastCostExVat) + ' + ' + NX.pct(p.vatRate) + '</dd>' +
           '<dt>' + NX.t('prod.landed') + '</dt><dd><b>' + NX.money(NX.Pricing.landed(p).total) + '</b>' + (NX.Pricing.landed(p).linesTotal > 0 ? ' <span class="mini text-pos">(+' + NX.money(NX.Pricing.landed(p).linesTotal) + ')</span>' : '') + '</dd>' +
           '<dt>' + NX.t('w.minPrice') + '</dt><dd>' + NX.money(p.minPrice) + '</dd>' +
+          '<dt>' + NX.t('w.shelfPrice') + '</dt><dd>' + NX.money(p.shelfPrice) + '</dd>' +
+          '<dt>' + NX.t('w.sellPrice') + '</dt><dd>' + NX.money(p.sellPrice) + '</dd>' +
+          '<dt>' + NX.t('w.supplySection') + '</dt><dd>' + NX.esc(NX.opt.groupName(NX.state.supplierGroups.find(g => g.id === p.supplierGroupId))) + '</dd>' +
           '<dt>' + NX.t('w.supplier') + '</dt><dd>' + NX.esc(NX.opt.supplierName(p.supplierId)) + '</dd>' +
           '<dt>' + NX.t('w.url') + '</dt><dd>' + (p.url ? '<a href="' + NX.esc(p.url) + '" target="_blank">' + NX.esc(p.url.slice(0, 40)) + '</a>' : '—') + '</dd>' +
           '</dl></div>' +
@@ -10886,6 +10982,380 @@ NX.page('accounting', {
   function esc_(v) { return String(v === undefined || v === null ? '' : v); }
 
   NX.poUI = { planner, reviewScreen, issue, poView, receive, printPO, poHtml, exportPO, reports, runReport };
+})();
+
+
+/* ==== 34_prod_import.js ==== */
+/* ============================================================
+   34. BULK PRODUCT ENTRY FROM EXCEL (قالب بقوائم منسدلة)
+   ------------------------------------------------------------
+   • قالب Excel جاهز: أعمدة محددة + قوائم منسدلة للقسم والمورد والبراند
+   • قراءة الملف: مطابقة الأعمدة تلقائياً (عربي/إنجليزي)
+   • كشف التكرار: باركود ← SKU ← موديل+براند ← تشابه الموديل
+     (الموديل قد يتشابه بين منتجين مختلفين → لا دمج تلقائي أبداً)
+   • شاشة معاينة: المستخدم يقرر لكل صف (تحديث / جديد / تجاهل)
+   • لا تعديل على منتج موجود إلا بموافقة صريحة + تسجيل في سجل التدقيق
+   ============================================================ */
+NX.prodImport = (function () {
+
+  /* ---------- الأعمدة ---------- */
+  const COLUMNS = [
+    { key: 'group',    label: 'القسم (قسم المورد)', w: 20, list: true },
+    { key: 'supplier', label: 'اسم المورد', w: 24, list: true },
+    { key: 'name',     label: 'اسم المنتج', w: 34 },
+    { key: 'sku',      label: 'SKU', w: 16 },
+    { key: 'model',    label: 'الموديل', w: 20, req: true },
+    { key: 'barcode',  label: 'الباركود', w: 18 },
+    { key: 'brand',    label: 'اسم البراند', w: 16, list: true },
+    { key: 'cost',     label: 'سعر التكلفة', w: 14, num: true },
+    { key: 'shelf',    label: 'سعر الرف', w: 12, num: true },
+    { key: 'sell',     label: 'سعر البيع', w: 12, num: true },
+    { key: 'qty',      label: 'الكمية الافتتاحية', w: 16, num: true }
+  ];
+
+  function head() { return COLUMNS.map(c => ({ v: c.label, s: 1 })); }
+
+  /* ---------- قوائم القالب ---------- */
+  function groups() {
+    const list = NX.state.supplierGroups.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    return list.map(g => (NX.lang === 'ar' ? g.nameAr : (g.nameEn || g.nameAr)));
+  }
+  function supplierNames() { return NX.state.suppliers.map(s => s.name).filter(Boolean); }
+  function brandNames() {
+    return NX.uniq(NX.state.products.map(p => String(p.brand || '').trim()).filter(Boolean)).sort();
+  }
+
+  /* ---------- بناء القالب ---------- */
+  function templateSheets() {
+    ensureCoreSections();
+    const g = groups(), sup = supplierNames(), br = brandNames();
+    /* صف مثال واحد واضح (يُتجاهل تلقائياً عند الاستيراد لأنه يبدأ بكلمة «مثال») */
+    const rowsData = [head()];
+    rowsData.push([
+      g[0] || 'سيل أوت', sup[0] || '', 'مثال: تلفزيون 55 بوصة 4K', 'مثال-SKU-1001',
+      'مثال-MODEL-55', 'مثال-1234567890123', 'Samsung', 1455, 1899, 1799, 10
+    ]);
+    /* صفوف جاهزة بقوائم فارغة */
+    for (let r = 0; r < 6; r++) rowsData.push(new Array(COLUMNS.length).fill(''));
+
+    const last = 400;
+    const hidden = [['أقسام الموردين', 'الموردون', 'البراندات']];
+    const maxLen = Math.max(g.length, sup.length, br.length, 1);
+    for (let i = 0; i < maxLen; i++) hidden.push([g[i] || '', sup[i] || '', br[i] || '']);
+
+    const guide = [
+      ['طريقة الإدخال — أوامر الشراء والمنتجات'],
+      [''],
+      ['١', 'لا تكتب في الصفوف التجريبية (المكتوب فيها «مثال:») — احذفها أو اكتب فوقها بياناتك.'],
+      ['٢', 'الأعمدة التي فيها سهم قائمة منسدلة: القسم · اسم المورد · اسم البراند. اختر من القائمة ولا تكتب يدوياً.'],
+      ['٣', 'العمود الإلزامي: الموديل. بقية الأعمدة اختيارية ويمكن تركها فارغة.'],
+      ['٤', 'اسم المنتج: إن تركته فارغاً سيُبنى تلقائياً من (البراند + الموديل).'],
+      ['٥', 'سعر التكلفة قبل الضريبة. الضريبة تُحسب 15% تلقائياً (يمكن تعديلها بعد الاستيراد).'],
+      ['٦', 'سعر الرف وسعر البيع رقمان مختلفان: سعر الرف = السعر المعروض، سعر البيع = ما تبيعه به فعلاً.'],
+      ['٧', 'الكمية الافتتاحية: تُسجَّل كحركة إدخال مخزون بتاريخ اليوم. اتركها فارغة إن لم تكن لديك كمية.'],
+      ['٨', 'الموديل قد يتشابه بين منتجين: النظام لا يدمج تلقائياً، بل يعرض لك كل صف ويقرر أنت.'],
+      ['٩', 'مورد غير موجود في القائمة؟ أضفه أولاً من صفحة الموردين ثم أعد تنزيل القالب.'],
+      ['١٠', 'بعد الحفظ: ارفع الملف من صفحة المنتجات ← زر «استيراد Excel» وستظهر شاشة معاينة قبل أي تعديل.']
+    ];
+
+    return [
+      {
+        name: 'المنتجات', freeze: 1, cols: COLUMNS.map(c => c.w), rows: rowsData,
+        validations: [
+          { sqref: 'A2:A' + last, range: "'القوائم'!$A$2:$A$" + Math.max(2, g.length + 1) },
+          { sqref: 'B2:B' + last, range: "'القوائم'!$B$2:$B$" + Math.max(2, sup.length + 1) },
+          { sqref: 'G2:G' + last, range: "'القوائم'!$C$2:$C$" + Math.max(2, br.length + 1) }
+        ]
+      },
+      { name: 'القوائم', hidden: true, rows: hidden, cols: [22, 28, 20] },
+      { name: 'تعليمات', cols: [6, 90], rows: guide }
+    ];
+  }
+
+  /* يضمن وجود قسمي «سيل أوت» و«تكلفة» قبل بناء القالب (إضافة فقط، بلا حذف) */
+  function ensureCoreSections() {
+    const wanted = ['سيل أوت', 'تكلفة'];
+    let added = 0;
+    wanted.forEach(name => {
+      if (!findGroup(name)) {
+        NX.DB.add('supplierGroups', { nameAr: name, nameEn: '', order: (NX.state.supplierGroups.length || 0) + 1, system: false, demo: false }, { silent: true });
+        added++;
+      }
+    });
+    if (added) { NX.DB.save(); NX.DB.log('settings', 'supplierGroups', '', 'PO/import sections seeded: ' + wanted.join(', ')); }
+    return added;
+  }
+
+  async function downloadTemplate() {
+    ensureCoreSections();
+    await NX.file.saveXlsx('قالب-إدخال-المنتجات', templateSheets());
+    NX.DB.log('export', 'products', '', 'product import template');
+  }
+
+  /* ---------- أدوات المطابقة ---------- */
+  const norm = s => String(s === undefined || s === null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[\s_\-\.\/\\]+/g, ' ').trim();
+
+  function findGroup(v) {
+    const n = norm(v);
+    if (!n) return null;
+    return NX.state.supplierGroups.find(g => norm(g.nameAr) === n || norm(g.nameEn) === n) || null;
+  }
+  function findSupplier(v) {
+    const n = norm(v);
+    if (!n) return null;
+    return NX.state.suppliers.find(s => norm(s.name) === n) ||
+      NX.state.suppliers.find(s => norm(s.name).indexOf(n) >= 0 || n.indexOf(norm(s.name)) >= 0) || null;
+  }
+  const num = v => {
+    const s = String(v === undefined || v === null ? '' : v).replace(/[^\d.\-]/g, '');
+    const n = Number(s);
+    return isFinite(n) ? n : 0;
+  };
+
+  /* ---------- تحليل الملف ---------- */
+  async function parseFile(file) {
+    const parsed = await NX.readSheetFile(file);
+    const sheet = parsed.sheets.find(s => s.state !== 'hidden' && s.name !== 'القوائم' && s.name !== 'تعليمات') || parsed.sheets[0];
+    const rows = sheet.rows || [];
+    const hIdx = NX.pickHeaderRow(rows);
+    const header = rows[hIdx] || [];
+
+    /* مطابقة الأعمدة: بالعنوان أولاً ثم بالترتيب الافتراضي */
+    const alias = {
+      group: ['القسم (قسم المورد)', 'القسم', 'قسم المورد', 'قسم الموردين', 'section', 'group'],
+      supplier: ['اسم المورد', 'المورد', 'supplier'],
+      name: ['اسم المنتج', 'المنتج', 'name', 'product name'],
+      sku: ['sku', 'الsku'],
+      model: ['الموديل', 'رقم الموديل', 'model'],
+      barcode: ['الباركود', 'باركود', 'barcode', 'ean'],
+      brand: ['اسم البراند', 'البراند', 'العلامة التجارية', 'brand'],
+      cost: ['سعر التكلفة', 'التكلفة', 'cost'],
+      shelf: ['سعر الرف', 'shelf price'],
+      sell: ['سعر البيع', 'sell price', 'selling price'],
+      qty: ['الكمية الافتتاحية', 'الكمية', 'qty', 'quantity']
+    };
+    const map = {};
+    COLUMNS.forEach((c, ci) => {
+      const syn = alias[c.key] || [c.label];
+      let idx = -1;
+      for (const s of syn) {
+        idx = header.findIndex(h => norm(h) === norm(s));
+        if (idx >= 0) break;
+      }
+      if (idx < 0) for (const s of syn) {
+        idx = header.findIndex(h => norm(h).length > 2 && (norm(h).indexOf(norm(s)) >= 0 || norm(s).indexOf(norm(h)) >= 0));
+        if (idx >= 0) break;
+      }
+      if (idx >= 0) map[c.key] = idx; else if (ci < COLUMNS.length && header.length === COLUMNS.length) map[c.key] = ci;
+    });
+
+    const dataRows = rows.slice(hIdx + 1).filter(r => r && r.some(c => String(c === null || c === undefined ? '' : c).trim() !== ''));
+    const items = dataRows.map((r, i) => {
+      const g = k => (map[k] === undefined ? '' : r[map[k]]);
+      const model = String(g('model') || '').trim();
+      const barcode = String(g('barcode') || '').trim();
+      const sku = String(g('sku') || '').trim();
+      const brand = String(g('brand') || '').trim();
+      const name = String(g('name') || '').trim();
+      const raw = { group: String(g('group') || '').trim(), supplier: String(g('supplier') || '').trim(), name, sku, model, barcode, brand, cost: num(g('cost')), shelf: num(g('shelf')), sell: num(g('sell')), qty: num(g('qty')) };
+      const rowNo = hIdx + 2 + i;
+
+      /* كشف التكرار */
+      let match = null, how = '';
+      if (barcode) { match = NX.state.products.find(p => String(p.barcode || '').trim() === barcode) || null; if (match) how = 'barcode'; }
+      if (!match && sku) { match = NX.state.products.find(p => norm(p.sku) === norm(sku)) || null; if (match) how = 'sku'; }
+      if (!match && model) {
+        const sameModel = NX.state.products.filter(p => norm(p.model) === norm(model));
+        if (sameModel.length === 1) {
+          const p = sameModel[0];
+          if (!brand || !p.brand || norm(p.brand) === norm(brand)) { match = p; how = 'model'; }
+          else { match = p; how = 'model+brand'; }
+        } else if (sameModel.length > 1) {
+          match = sameModel[0]; how = 'model-multi';
+        }
+      }
+      let similar = null;
+      if (!match && model) {
+        similar = NX.state.products.find(p => {
+          const a = norm(p.model), b = norm(model);
+          if (!a || !b || a === b) return false;
+          if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return true;
+          /* تشابه: نفس الحروف الأولى + نفس البراند */
+          return a.slice(0, 6) === b.slice(0, 6) && (!brand || !p.brand || norm(p.brand) === norm(brand));
+        }) || null;
+      }
+
+      const isSample = /^مثال/.test(name) || /^مثال/.test(model) || /^مثال/.test(barcode) || /^مثال/.test(sku);
+      let status = 'new', reason = 'منتج جديد — سيُنشأ سجل جديد';
+      if (isSample) { status = 'sample'; reason = 'صف مثال من القالب — يُتجاهل تلقائياً'; }
+      else if (!model) { status = 'error'; reason = 'بدون رقم موديل — لا يمكن التحقق من هوية المنتج'; }
+      else if (match && how === 'barcode') { status = 'exists'; reason = 'الباركود مطابق لمنتج موجود'; }
+      else if (match && how === 'sku') { status = 'exists'; reason = 'SKU مطابق لمنتج موجود'; }
+      else if (match && how === 'model') { status = 'exists'; reason = 'الموديل مطابق لمنتج موجود'; }
+      else if (match && how === 'model-multi') { status = 'similar'; reason = 'أكثر من منتج بنفس الموديل — راجع قبل الاختيار'; }
+      else if (match && how === 'model+brand') { status = 'similar'; reason = 'نفس الموديل لكن البراند مختلف — قد يكون منتجاً آخر'; }
+      else if (similar) { status = 'similar'; reason = 'الموديل قريب من منتج موجود (' + (similar.model || similar.name) + ')'; }
+
+      /* تنبيهات إضافية على البيانات الوصفية */
+      const notes = [];
+      if (raw.supplier && !findSupplier(raw.supplier)) notes.push(NX.t('pi.warnSupplier', { s: raw.supplier }));
+      if (raw.group && !findGroup(raw.group)) notes.push(NX.t('pi.warnGroup', { g: raw.group }));
+      if (notes.length && status !== 'error' && status !== 'sample') reason += ' — ' + notes.join(' · ');
+
+      const action = status === 'exists' ? 'update' : (status === 'similar' || status === 'error' || status === 'sample' ? 'skip' : 'create');
+      return { rowNo, raw, match, similar, status, reason, action, how };
+    });
+    return { header, map, items, sheetName: sheet.name, fileName: parsed.fileName || (file && file.name) || '' };
+  }
+
+  /* ---------- شاشة المعاينة ---------- */
+  function openPreview(parsed) {
+    const it = parsed.items;
+    const count = s => it.filter(x => x.status === s).length;
+    const label = { new: NX.t('pi.sNew'), exists: NX.t('pi.sExists'), similar: NX.t('pi.sSimilar'), error: NX.t('pi.sError'), sample: NX.t('pi.sSample') };
+    const badgeCls = { new: 'b-info', exists: 'b-warn', similar: 'b-neg', error: 'b-mute', sample: 'b-mute' };
+
+    const body = '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('pi.previewHint') + '</div></div>' +
+      '<div class="grid g-kpi mt12">' +
+      NX.kpi({ label: NX.t('pi.kRows'), value: NX.num(it.filter(x => x.status !== 'sample').length, 0), icon: 'layers' }) +
+      NX.kpi({ label: NX.t('pi.sNew'), value: NX.num(count('new'), 0), icon: 'plus', k: 'k-info' }) +
+      NX.kpi({ label: NX.t('pi.sExists'), value: NX.num(count('exists'), 0), icon: 'check', k: 'k-warn' }) +
+      NX.kpi({ label: NX.t('pi.sSimilar'), value: NX.num(count('similar') + count('error'), 0), icon: 'alert', k: 'k-neg' }) +
+      '</div>' +
+      '<div class="form-grid mt12">' +
+      NX.fieldHtml({ key: 'piDefSupplier', label: NX.t('pi.defSupplier'), type: 'select', options: [{ value: '', label: NX.t('pi.none') }].concat(NX.opt.suppliers()), placeholder: false, hint: NX.t('pi.defSupplierHint') }, '') +
+      NX.fieldHtml({ key: 'piAutoGroup', label: NX.t('pi.autoGroup'), type: 'checkbox', hint: NX.t('pi.autoGroupHint') }, true) +
+      NX.fieldHtml({ key: 'piAllowUpdate', label: NX.t('pi.allowUpdate'), type: 'checkbox', hint: NX.t('pi.allowUpdateHint') }, false) +
+      NX.fieldHtml({ key: 'piStock', label: NX.t('pi.addStock'), type: 'checkbox', hint: NX.t('pi.addStockHint') }, true) +
+      '</div>' +
+      '<div class="tw mt12" style="max-height:46vh;overflow:auto"><table class="dt"><thead><tr>' +
+      '<th style="width:56px">#</th><th>' + NX.t('pi.row') + '</th><th>' + NX.t('pi.state') + '</th><th>' + NX.t('pi.action') + '</th></tr></thead><tbody>' +
+      it.map((x, i) => '<tr data-row="' + i + '"' + (x.status === 'sample' ? ' class="muted"' : '') + '>' +
+        '<td class="mono">' + x.rowNo + '</td>' +
+        '<td class="wrap"><b>' + NX.esc(x.raw.name || ('—')) + '</b><div class="mini mono">' + NX.esc(x.raw.model || '') + (x.raw.barcode ? ' · ' + NX.esc(x.raw.barcode) : '') + '</div>' +
+        '<div class="mini">' + NX.esc(x.raw.group || '—') + ' · ' + NX.esc(x.raw.supplier || NX.t('pi.noSupplier')) + ' · ' +
+        NX.money(x.raw.cost) + ' / ' + NX.money(x.raw.shelf) + ' / ' + NX.money(x.raw.sell) + '</div>' +
+        '<div class="mini ' + (x.status === 'similar' || x.status === 'error' ? 'text-neg' : 'text-muted') + '">' + NX.esc(x.reason) + '</div></td>' +
+        '<td>' + NX.badge(label[x.status], badgeCls[x.status]) + '</td>' +
+        '<td><select class="inp" data-act="' + i + '" style="min-width:130px">' +
+        ['update', 'create', 'skip'].map(a => '<option value="' + a + '"' + (x.action === a ? ' selected' : '') + '>' + NX.t('pi.a.' + a) + '</option>').join('') +
+        '</select></td></tr>').join('') +
+      '</tbody></table></div>';
+
+    const m = NX.modal({
+      title: NX.t('pi.previewTitle') + (parsed.fileName ? ' — «' + parsed.fileName + '»' : ''), size: 'wide', body,
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        {
+          label: NX.t('pi.apply'), cls: 'primary', onClick: a => {
+            a.body.querySelectorAll('[data-act]').forEach(s => { parsed.items[Number(s.getAttribute('data-act'))].action = s.value; });
+            const opts = NX.readForm(a.body, [
+              { key: 'piDefSupplier' }, { key: 'piAutoGroup', type: 'checkbox' },
+              { key: 'piAllowUpdate', type: 'checkbox' }, { key: 'piStock', type: 'checkbox' }
+            ]);
+            const updates = parsed.items.filter(x => x.action === 'update');
+            if (updates.length && !opts.piAllowUpdate) { NX.toast(NX.t('pi.needUpdateConsent'), 'err'); return; }
+            const res = apply(parsed.items, opts);
+            a.close();
+            NX.render();
+            NX.toast(NX.t('pi.done', { c: res.created, u: res.updated, s: res.skipped, g: res.groupsCreated }), 'ok');
+          }
+        }
+      ]
+    });
+    return m;
+  }
+
+  /* ---------- التطبيق ---------- */
+  function apply(items, opts) {
+    const o = opts || {};
+    const st = NX.state;
+    const vatRate = NX.numOr(st.meta.vatRate, 15);
+    let created = 0, updated = 0, skipped = 0, groupsCreated = 0;
+    const defSup = o.piDefSupplier || '';
+
+    items.forEach(x => {
+      if (x.action === 'skip') { skipped++; return; }
+      const r = x.raw;
+      /* القسم */
+      let groupId = '';
+      if (r.group) {
+        let g = findGroup(r.group);
+        if (!g && o.piAutoGroup !== false) {
+          g = NX.DB.add('supplierGroups', { nameAr: r.group, nameEn: '', order: (st.supplierGroups.length || 0) + 1, system: false, demo: false }, { silent: true });
+          groupsCreated++;
+        }
+        groupId = g ? g.id : '';
+      }
+      /* المورد */
+      let sup = r.supplier ? findSupplier(r.supplier) : null;
+      if (!sup && defSup) sup = st.suppliers.find(s => s.id === defSup) || null;
+
+      const name = r.name || [r.brand, r.model].filter(Boolean).join(' ').trim();
+
+      if (x.action === 'update' && x.match) {
+        const p = x.match;
+        const upd = {};
+        if (r.name) upd.name = r.name;
+        if (r.brand) upd.brand = r.brand;
+        if (r.barcode) upd.barcode = r.barcode;
+        if (r.sku) upd.sku = r.sku;
+        if (r.model) upd.model = r.model;
+        if (sup) upd.supplierId = sup.id;
+        if (groupId) upd.supplierGroupId = groupId;
+        if (r.cost > 0) {
+          upd.lastCostExVat = r.cost;
+          upd.costIncVat = NX.round(r.cost * (1 + vatRate / 100), 2);
+          upd.lastCostDate = NX.today();
+          if (NX.round(r.cost, 2) !== NX.round(NX.numOr(p.lastCostExVat, 0), 2)) {
+            NX.DB.add('priceHistory', { productId: p.id, supplierId: sup ? sup.id : p.supplierId, invoiceId: '', oldCost: NX.numOr(p.lastCostExVat, 0), newCost: r.cost, date: NX.today(), demo: false }, { silent: true });
+          }
+        }
+        if (r.shelf > 0) upd.shelfPrice = r.shelf;
+        if (r.sell > 0) upd.sellPrice = r.sell;
+        NX.DB.update('products', p.id, upd, { silent: true });
+        NX.DB.log('import-update', 'products', p.id, 'Excel: ' + (r.model || p.model) + ' · ' + Object.keys(upd).join(','));
+        updated++;
+        if (r.qty > 0 && o.piStock !== false) NX.DB.add('movements', { productId: p.id, type: 'in', qty: r.qty, date: NX.today(), ref: 'IMPORT', note: 'استيراد Excel', demo: false }, { silent: true });
+        return;
+      }
+
+      /* إنشاء جديد */
+      const rec = NX.DB.add('products', {
+        name: name, nameEn: '', brand: r.brand || '', model: r.model || '', barcode: r.barcode || '',
+        sku: r.sku || ('SKU-' + Math.random().toString(36).slice(2, 8).toUpperCase()),
+        category: '', supplierGroupId: groupId, weight: 0,
+        lastCostExVat: r.cost || 0, vatRate: vatRate,
+        costIncVat: NX.round((r.cost || 0) * (1 + vatRate / 100), 2),
+        shelfPrice: r.shelf || 0, sellPrice: r.sell || 0,
+        minPrice: 0, targetMargin: 20, supplierId: sup ? sup.id : '', agentSupport: 0, agentEnabled: false,
+        priceManual: 0, url: '', notes: '', status: 'active', demo: false, lastCostDate: NX.today()
+      }, { silent: true });
+      NX.DB.log('import', 'products', rec.id, 'Excel: ' + (r.model || name));
+      if (r.cost > 0) NX.DB.add('priceHistory', { productId: rec.id, supplierId: rec.supplierId, invoiceId: '', oldCost: 0, newCost: r.cost, date: NX.today(), demo: false }, { silent: true });
+      if (r.qty > 0 && o.piStock !== false) NX.DB.add('movements', { productId: rec.id, type: 'in', qty: r.qty, date: NX.today(), ref: 'IMPORT', note: 'استيراد Excel', demo: false }, { silent: true });
+      created++;
+    });
+
+    NX.DB.save();
+    NX.DB.log('import', 'products', '', 'Excel import → new ' + created + ', updated ' + updated + ', skipped ' + skipped);
+    return { created, updated, skipped, groupsCreated };
+  }
+
+  /* ---------- نقطة الدخول من صفحة المنتجات ---------- */
+  async function run() {
+    const file = await NX.pickFile('.xlsx,.xlsm,.csv');
+    if (!file) return;
+    let parsed;
+    try { parsed = await parseFile(file); }
+    catch (e) { console.error(e); NX.toast(e.message === 'XLS_FORMAT' ? NX.t('tpl.xlsUnsupported') : NX.t('tpl.readError'), 'err'); return; }
+    if (!parsed.items.length) { NX.toast(NX.t('tpl.noRows'), 'warn'); return; }
+    openPreview(parsed);
+  }
+
+  return { COLUMNS, templateSheets, downloadTemplate, ensureCoreSections, parseFile, openPreview, apply, run, findGroup, findSupplier, groups, supplierNames, brandNames };
 })();
 
 
