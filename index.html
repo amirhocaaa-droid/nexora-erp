@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora ERP — نظام إدارة ومحاسبة التجارة الإلكترونية</title>
-<script>/* مساحة الفريق: يُملأ تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="nx1_Zjc3OWExOGE2NzcyMjQwZTZkYjg1ZWIyM2E4YWMwMDh8Z2hwX0x0b3kyR2gwWWFtcDRieGpkRlpjNVJnTHNHcFhPdzBaUk5Jdw";
+<script>/* مساحة الفريق: يُملأ تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="";
 /* حسابات الفريق المدمجة: تُملأ عند تنزيل نسخة الفريق (بدون كلمات مرور صريحة) */ window.NX_SEED_USERS=null;
 /* بيانات الفريق الأولية: تُملأ عند تنزيل نسخة الفريق */ window.NX_SEED_DATA=null;</script>
 <meta name="description" content="نظام ERP متكامل لإدارة ومحاسبة التجارة الإلكترونية والمنصات الرقمية: موردون، مشتريات، مخزون، تسعير، منصات، قوالب Excel، مبيعات، أرباح وتقارير مالية.">
@@ -779,6 +779,9 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'login.joinBtn': ['ربط الجهاز', 'Connect device'],
     'login.joinWait': ['جارٍ الربط…', 'Connecting…'],
     'login.joinDone': ['تم ربط الجهاز — ادخل الآن بحسابك', 'Device connected — sign in with your account now'],
+    'login.recUser': ['اسم المستخدم الذي نسيت كلمته', 'Username you forgot'],
+    'login.recUserHint': ['اكتبه بالحرف كما تدخل به (مثال: Aamer). اتركه فارغاً لإعادة تعيين أول حساب مدير.', 'Type it exactly as you sign in (e.g. Aamer). Leave empty to reset the first admin account.'],
+    'login.recNoUser': ['لا يوجد مستخدم بهذا الاسم — الأسماء المتاحة مكتوبة أعلاه:', 'No user with that name — available names are listed above:'],
     'login.forgotTitle': ['استعادة الدخول', 'Account access'],
     'login.forgotBody': ['إذا نسيت كلمة المرور، تواصل مع مدير النظام على البريد التالي وسيُعيد تعيينها لك خلال دقائق.', 'If you forgot your password, contact the system admin at the email below and it will be reset for you shortly.'],
     'login.copyEmail': ['نسخ البريد', 'Copy email'],
@@ -974,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.7 — مساحة بلا حد', 'Version 3.7 — unlimited storage'],
+    'app.ver': ['الإصدار 3.8 — قالب بلا حد للصفوف', 'Version 3.8 — unlimited rows'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2564,7 +2567,11 @@ NX.XLSX = (function () {
       /* عرض الأعمدة */
       let colsXml = '';
       if (sh.cols && sh.cols.length) {
-        colsXml = '<cols>' + sh.cols.map((w, ci) => '<col min="' + (ci + 1) + '" max="' + (ci + 1) + '" width="' + (typeof w === 'object' ? (w.w || 14) : w) + '" customWidth="1"/>').join('') + '</cols>';
+        colsXml = '<cols>' + sh.cols.map((w, ci) => {
+          const o = (typeof w === 'object' && w) ? w : { w: w };
+          const st = (o.style !== undefined && o.style !== null) ? ' style="' + o.style + '"' : '';
+          return '<col min="' + (ci + 1) + '" max="' + (ci + 1) + '" width="' + (o.w || 14) + '" customWidth="1"' + st + '/>';
+        }).join('') + '</cols>';
       }
 
       /* تثبيت صف العناوين */
@@ -2818,7 +2825,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.7';
+NX.APP_VERSION = '3.8';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -11626,7 +11633,7 @@ NX.prodImport = (function () {
     const LOCKED_HDR = 1;        /* نمط الغلاف */
     const UNLOCKED = 5;          /* خلية غير مقفلة */
     const UNLOCKED_NUM = 6;      /* خلية رقمية غير مقفلة */
-    const DATA_ROWS = 300;
+    const DATA_ROWS = 1000;      /* صفوف مُجهّزة + ما بعدها بلا حد (نمط العمود غير مقفل) */
     const rowsData = [cols.map(c => ({ v: c.label, s: LOCKED_HDR }))];
     const sampleVals = {
       group: g[0] || 'سيل أوت', category: cat[0] || 'قطع صغيرة', supplier: sup[0] || '',
@@ -11638,7 +11645,7 @@ NX.prodImport = (function () {
       rowsData.push(cols.map(c => ({ v: '', s: c.num ? UNLOCKED_NUM : UNLOCKED })));
     }
 
-    const last = 400;
+    const last = 20000;          /* القوائم المنسدلة تعمل على مدى واسع جداً */
     const LISTS = [
       { key: 'group', title: 'أقسام الموردين', items: g, strict: true },
       { key: 'supplier', title: 'الموردون', items: sup, strict: false },
@@ -11670,7 +11677,7 @@ NX.prodImport = (function () {
       ['ملف محمي'],
       ['هذا الملف محمي: لا يمكن تعديل قوائمه ولا أعمدته ولا إضافة أوراق.'],
       ['كل تعديل على القوائم أو ترتيب الأعمدة يتم من داخل النظام: الإعدادات ← «قالب المنتجات وقوائمه».'],
-      ['تستطيع الكتابة في خلايا البيانات فقط (الصفوف من 2 إلى ' + (DATA_ROWS + 1) + ').'],
+      ['تستطيع الكتابة في خلايا البيانات فقط — وبلا حد أقصى للصفوف: أضف ما تشاء تحت العناوين.'],
       [''],
       ['قواعد الإدخال'],
       ['١', 'صف المثال يبدأ بكلمة «مثال» والنظام يتجاهله تلقائياً — اكتب فوقه أو احذفه.'],
@@ -11688,7 +11695,9 @@ NX.prodImport = (function () {
     return [
       {
         name: 'المنتجات', freeze: 1, protect: 'nexora',
-        cols: cols.map(c => c.w || 14), rows: rowsData, validations
+        /* نمط العمود غير مقفل: أي صف تضيفه تحت 1000 صف يبقى قابلاً للكتابة بلا حد */
+        cols: cols.map(c => ({ w: c.w || 14, style: c.num ? UNLOCKED_NUM : UNLOCKED })),
+        rows: rowsData, validations
       },
       { name: 'القوائم', hidden: true, protect: 'nexora', rows: hidden, cols: [22, 20, 28, 20] },
       { name: 'تعليمات', protect: 'nexora', cols: [6, 90], rows: guide }
@@ -12699,7 +12708,10 @@ NX.sync = (function () {
         '<dt>' + NX.t('login.dbVersion') + '</dt><dd class="mono">' + NX.esc(String(st.meta.version || '—')) + '</dd>' +
         '<dt>' + NX.t('login.usersInDb') + '</dt><dd>' + (names ? NX.esc(names) : '<span class="text-neg">' + NX.t('login.noUsers') + '</span>') + '</dd>' +
         '</div>' +
-        '<div class="mini">' + NX.t('login.resetHint') + '</div>';
+        '<div class="mini mb12">' + NX.t('login.resetHint') + '</div>' +
+        '<div class="field"><label>' + NX.t('login.recUser') + '</label>' +
+        '<input class="inp" id="recUser" placeholder="Aamer" autocomplete="off">' +
+        '<div class="hint">' + NX.t('login.recUserHint') + '</div></div>';
       NX.modal({
         title: NX.t('login.helpTitle'), size: 'narrow', body,
         actions: [
@@ -12714,7 +12726,10 @@ NX.sync = (function () {
           },
           {
             label: NX.t('login.resetAdmin'), cls: 'primary', onClick: a => {
-              let u = st.users.find(x => x.role === 'admin') || st.users[0];
+              const wanted = ((document.getElementById('recUser') || {}).value || '').trim().toLowerCase();
+              let u = wanted ? st.users.find(x => String(x.username).toLowerCase() === wanted) : null;
+              if (wanted && !u) { NX.toast(NX.t('login.recNoUser') + ' ' + wanted, 'err'); return; }
+              if (!u) u = st.users.find(x => x.role === 'admin') || st.users[0];
               const passHash = NX.hash('admin123');
               if (!u) {
                 u = NX.DB.add('users', {
