@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora ERP — نظام إدارة ومحاسبة التجارة الإلكترونية</title>
-<script>/* مساحة الفريق: يُملأ تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="nx1_ZWJlYzU4OTVkMDA4MzY5ZWI4OThmZTYyZWE0YWZiYWJ8Z2hwX0thYzVzV2dSUkpOMHVrTUpnWHlJWUg4R210YTE4ejNsRFRtRQ";
+<script>/* مساحة الفريق: يُملأ تلقائياً عند تنزيل نسخة الفريق */ window.NX_TEAM="";
 /* حسابات الفريق المدمجة: تُملأ عند تنزيل نسخة الفريق (بدون كلمات مرور صريحة) */ window.NX_SEED_USERS=null;
 /* بيانات الفريق الأولية: تُملأ عند تنزيل نسخة الفريق */ window.NX_SEED_DATA=null;</script>
 <meta name="description" content="نظام ERP متكامل لإدارة ومحاسبة التجارة الإلكترونية والمنصات الرقمية: موردون، مشتريات، مخزون، تسعير، منصات، قوالب Excel، مبيعات، أرباح وتقارير مالية.">
@@ -804,6 +804,13 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'save.savedAt': ['آخر حفظ', 'Last saved'],
     'save.memory': ['الذاكرة فقط — صدّر نسخة', 'Memory only — export now'],
     'save.memoryHint': ['المتصفح يمنع الحفظ — نزّل نسخة احتياطية قبل الإغلاق', 'Browser storage is blocked — download a backup before closing'],
+    'msg.storageWide': ['المساحة السريعة امتلأت — النظام يحفظ الآن في قاعدة المتصفح الواسعة بلا حد عملي', 'Fast storage is full — saving to the wide browser database (no practical limit)'],
+    'set.wideStorage': ['المساحة الواسعة (IndexedDB)', 'Wide storage (IndexedDB)'],
+    'set.wideOn': ['مفعّلة — السعة تقارب مساحة قرص الجهاز', 'On — capacity is about the device disk space'],
+    'set.wideOff': ['غير متاحة في هذا المتصفح — استخدم Chrome أو Edge أو Safari الحديث', 'Not available in this browser — use a modern Chrome, Edge or Safari'],
+    'set.storageNow': ['حجم البيانات الحالي', 'Current data size'],
+    'set.storageUnlimited': ['لا حد عملي للإضافات: كل منتج/فاتورة/سجل يُحفظ في القاعدة الواسعة، ويبقى المتصفح السريع للبدء.', 'No practical limit: every product/invoice/record is kept in the wide database while the fast store is used for instant start.'],
+    'set.idbMode': ['قاعدة المتصفح الواسعة', 'Wide browser database'],
     'set.persistence': ['الاحتفاظ بالبيانات', 'Data persistence'],
     'set.persistHint': ['بياناتك تُحفظ داخل هذا المتصفح تلقائياً بعد كل إدخال، وتبقى كما هي عند تحديث الموقع — طالما فتحت الموقع من نفس العنوان (مثل رابط GitHub Pages الخاص بك) وبنفس المتصفح.', 'Your data is saved automatically in this browser after every entry and survives site updates — as long as you open the site from the same address (e.g. your GitHub Pages link) in the same browser.'],
     'set.storageMode': ['مكان الحفظ', 'Storage'],
@@ -967,7 +974,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.6', 'Version 3.6'],
+    'app.ver': ['الإصدار 3.7 — مساحة بلا حد', 'Version 3.7 — unlimited storage'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2811,7 +2818,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.6';
+NX.APP_VERSION = '3.7';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -2847,6 +2854,35 @@ NX.Store = (function () {
     bytes() { return this.size(NX.DB_KEY); },
     total() { return this.keys().reduce((n, k) => n + this.size(k), 0); },
     quota() { return 5 * 1024 * 1024; }
+  };
+})();
+
+/* ---------- تخزين واسع: IndexedDB (سعة قرص المتصفح تقريباً بلا حد) ---------- */
+NX.IDB = (function () {
+  const DBNAME = 'NexoraWide', STORE = 'kv';
+  let dbp = null, ok = null;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      try {
+        if (!window.indexedDB) return rej(new Error('NO_IDB'));
+        const rq = indexedDB.open(DBNAME, 1);
+        rq.onupgradeneeded = () => { try { rq.result.createObjectStore(STORE); } catch (e) { } };
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => rej(rq.error || new Error('IDB_OPEN'));
+      } catch (e) { rej(e); }
+    });
+    return dbp;
+  }
+  function tx(mode) {
+    return open().then(db => db.transaction(STORE, mode).objectStore(STORE));
+  }
+  return {
+    supported() { return !!(window.indexedDB); },
+    put(k, v) { return tx('readwrite').then(st => new Promise((res, rej) => { const r = st.put(v, k); r.onsuccess = () => res(true); r.onerror = () => rej(r.error); })).then(r => { ok = true; return r; }).catch(() => { ok = false; return false; }); },
+    get(k) { return tx('readonly').then(st => new Promise((res, rej) => { const r = st.get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); })).catch(() => null); },
+    del(k) { return tx('readwrite').then(st => new Promise(res => { const r = st.delete(k); r.onsuccess = () => res(true); r.onerror = () => res(false); })).catch(() => false); },
+    ready() { return ok === true; }
   };
 })();
 
@@ -2976,6 +3012,11 @@ NX.DB = (function () {
     st.meta.saveCount = (st.meta.saveCount || 0) + 1;
     const raw = JSON.stringify(st);
     if (raw === lastRaw) return { ok: true, skipped: true };
+    /* النسخة الواسعة أولاً (بلا حد عملي) — ثم نسخة سريعة في متصفح للبدء الفوري */
+    let idbOk = false;
+    if (NX.IDB && NX.IDB.supported()) {
+      NX.IDB.put(NX.DB_KEY, raw).then(v => { idbOk = !!v; if (v) NX.DB.idbSaved = Date.now(); else NX.DB.idbSaved = NX.DB.idbSaved || null; });
+    }
     let r = NX.Store.set(NX.DB_KEY, raw);
     if (!r.ok && r.quota) {
       /* حرّر مساحة: احذف اللقطات القديمة ثم أعد المحاولة */
@@ -2989,6 +3030,14 @@ NX.DB = (function () {
       NX.DB.mode = 'disk';
       if (saves % 20 === 0) snapshotNow('auto');
       if (NX.markSaved) NX.markSaved();
+    } else if (NX.IDB && NX.IDB.supported()) {
+      /* المتصفح السريع ممتلئ لكن القاعدة الواسعة تحتفظ بكل شيء */
+      NX.DB.mode = 'idb';
+      lastRaw = '';
+      saves++;
+      NX.DB.lastSaved = st.meta.updatedAt;
+      if (NX.markSaved) NX.markSaved();
+      if (!NX.DB.quotaNoticed) { NX.DB.quotaNoticed = true; NX.toast && NX.toast(NX.t('msg.storageWide'), 'info'); }
     } else {
       NX.DB.mode = 'memory';
       NX.toast && NX.toast(NX.t('msg.storageFull'), 'err');
@@ -3001,6 +3050,8 @@ NX.DB = (function () {
     const snaps = snapshots();
     return {
       ok: NX.Store.ok(), mode: NX.DB.mode || (NX.Store.ok() ? 'disk' : 'memory'),
+      idb: !!(NX.IDB && NX.IDB.supported()), wide: !!(NX.IDB && NX.IDB.supported()),
+      lastBytes: (NX.state ? JSON.stringify(NX.state).length : 0),
       key: NX.DB_KEY, bytes: NX.Store.bytes(), totalBytes: NX.Store.total(), quota: NX.Store.quota(),
       lastSaved: NX.DB.lastSaved || (NX.state && NX.state.meta ? NX.state.meta.updatedAt : null),
       saves: NX.state && NX.state.meta ? (NX.state.meta.saveCount || saves) : saves, snapshots: snaps,
@@ -3532,6 +3583,22 @@ NX.boot = function () {
     }
   }
   NX.meta = NX.state.meta;
+  /* استرجاع النسخة الواسعة إن كانت أحدث (المتصفح السريع قد يكون ممتلئاً أو قديماً) */
+  if (NX.IDB && NX.IDB.supported()) {
+    NX.IDB.get(NX.DB_KEY).then(raw => {
+      if (!raw) return;
+      const wide = NX.DB.parseState(raw);
+      if (!wide || !wide.meta) return;
+      const cur = String(NX.state.meta.updatedAt || '');
+      const w = String(wide.meta.updatedAt || '');
+      if (w > cur) {
+        NX.state = wide;
+        NX.meta = wide.meta;
+        NX.DB.mode = 'idb';
+        if (NX.render && NX.session) NX.render();
+      }
+    }).catch(() => { });
+  }
   const finfo = NX.DB.storageInfo();
   NX.DB.mode = finfo.mode;
   if (!finfo.snapshots.length) NX.DB.snapshotNow('first-run');
@@ -9186,7 +9253,13 @@ NX.page('settings', {
         '<div class="kv mt12">' +
         '<dt>' + NX.t('set.storageMode') + '</dt><dd>' + (info.mode === 'disk'
           ? '<span class="badge b-pos">' + NX.t('set.storageDisk') + '</span>'
-          : '<span class="badge b-neg">' + NX.t('set.storageMem') + '</span>') + '</dd>' +
+          : (info.mode === 'idb'
+            ? '<span class="badge b-info">' + NX.t('set.idbMode') + '</span>'
+            : '<span class="badge b-neg">' + NX.t('set.storageMem') + '</span>')) + '</dd>' +
+        '<dt>' + NX.t('set.wideStorage') + '</dt><dd>' + (info.idb
+          ? '<span class="badge b-pos">' + NX.t('set.wideOn') + '</span>'
+          : '<span class="badge b-mute">' + NX.t('set.wideOff') + '</span>') + '</dd>' +
+        '<dt>' + NX.t('set.storageNow') + '</dt><dd class="mono">' + kb(info.lastBytes || 0) + '</dd>' +
         '<dt>' + NX.t('set.dbSize') + '</dt><dd class="mono">' + kb(info.bytes) + '</dd>' +
         '<dt>' + NX.t('save.savedAt') + '</dt><dd>' + NX.date(info.lastSaved, true) + '</dd>' +
         '<dt>' + NX.t('set.saves') + '</dt><dd class="mono">' + NX.num(info.saves, 0) + '</dd>' +
@@ -9199,7 +9272,8 @@ NX.page('settings', {
               '<td><button class="btn sm" data-snap="' + sn.key + '">' + NX.t('set.snapRestore') + '</button></td></tr>').join('') +
             '</tbody></table></div>'
           : '<div class="mini mt12">' + NX.t('set.snapNone') + '</div>') +
-        '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('set.copyHint') + '</div></div>' +
+        '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('set.storageUnlimited') + '</div></div>' +
+        '<div class="alert a-info mt8" style="font-size:11.5px">' + NX.icon('info') + '<div>' + NX.t('set.copyHint') + '</div></div>' +
         '</div>';
 
       body.innerHTML = '<div class="grid g-2">' +
@@ -12170,7 +12244,7 @@ NX.sync = (function () {
   const KEY = 'NXERP_SYNC_V1';
   const FILE = 'nexora-data.json';
   const API = 'https://api.github.com';
-  const MAX_PUSH = 900 * 1024;
+  const MAX_PUSH = 4 * 1024 * 1024;   /* حتى ٤ ميجابايت لكل رفع */
 
   let cfg = load();
   let busy = false;
