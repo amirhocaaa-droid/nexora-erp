@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.8 — قالب بلا حد للصفوف', 'Version 3.8 — unlimited rows'],
+    'app.ver': ['الإصدار 3.9 — قالب تعديل الأسعار', 'Version 3.9 — price template'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1085,6 +1085,37 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.afterSave': ['بعد الحفظ: اضغط «تنزيل القالب الآن» لتحصل على الملف بالترتيب الجديد.', 'After saving, press "Download template now" to get the file with the new order.'],
     'pi.btnTemplate': ['قالب الإدخال (Excel)', 'Entry template (Excel)'],
     'pi.btnImport': ['إدخال منتجات من Excel', 'Import products from Excel'],
+    'prT.btnTpl': ['قالب تعديل الأسعار (Excel)', 'Price change template (Excel)'],
+    'prT.btnImp': ['رفع الأسعار المعدّلة', 'Upload changed prices'],
+    'prT.title': ['مراجعة تغيير الأسعار', 'Review price changes'],
+    'prT.hint': ['الملف يحمل منتجاتك بأسعارها الحالية. غيّر عمود «سعر البيع» فقط ثم اضغط تطبيق — لا يتغيّر إلا ما اختلف عن السعر الحالي.', 'The file lists your products with current prices. Edit only «Selling price» then apply — only changed values are written.'],
+    'prT.rows': ['صفوف في الملف', 'Rows in file'],
+    'prT.changed': ['سيتغيّر سعرها', 'Prices changing'],
+    'prT.same': ['بدون تغيير', 'Unchanged'],
+    'prT.errs': ['صفوف مستبعدة', 'Skipped rows'],
+    'prT.warn': ['تنبيهات', 'Warnings'],
+    'prT.stOld': ['السعر الحالي', 'Current'],
+    'prT.stNew': ['السعر الجديد', 'New'],
+    'prT.diff': ['الفرق', 'Difference'],
+    'prT.state': ['الحالة', 'State'],
+    'prT.apply': ['تطبيق الأسعار', 'Apply prices'],
+    'prT.done': ['تم تحديث أسعار {c} منتج', '{c} product prices updated'],
+    'prT.none': ['لا يوجد صف صالح للتطبيق', 'No valid row to apply'],
+    'prT.sChanged': ['سيتغيّر', 'Will change'],
+    'prT.sSame': ['بدون تغيير', 'Unchanged'],
+    'prT.sErr': ['مستبعد', 'Skipped'],
+    'prT.eNoProduct': ['المنتج غير موجود في الموقع', 'Product not found in the app'],
+    'prT.eDup': ['تكرار: نفس المنتج بقيمتين مختلفتين', 'Duplicate: same product with two different prices'],
+    'prT.eDupSku': ['SKU مكرر على أكثر من منتج — اكتب الموديل والبراند', 'SKU shared by more than one product — use model + brand'],
+    'prT.eAmbig': ['الموديل والبراند متكرران — اكتب SKU للتمييز', 'Model + brand not unique — fill SKU'],
+    'prT.ePrice': ['سعر غير صالح (رقم أكبر من صفر فقط)', 'Invalid price (a number greater than zero)'],
+    'prT.wZero': ['سعر صفر — سيمسح سعر البيع الحالي', 'Zero price — current selling price will be cleared'],
+    'prT.wBig': ['تغيّر كبير في السعر', 'Large price change'],
+    'prT.wBelowCost': ['أقل من سعر التكلفة', 'Below cost'],
+    'prT.filterAll': ['كل الصفوف', 'All rows'],
+    'prT.filterChanged': ['المتغيّرة فقط', 'Changed only'],
+    'prT.filterWarn': ['التنبيهات فقط', 'Warnings only'],
+    'prT.filterErr': ['المستبعدة فقط', 'Skipped only'],
     'pi.previewTitle': ['معاينة قبل الحفظ — إدخال المنتجات', 'Preview before saving — product import'],
     'pi.previewHint': ['لم يُحفظ أي شيء بعد. راجع كل صف واختر: تحديث منتج موجود · إنشاء جديد · تجاهل. الموديل قد يتشابه، لذلك لا يدمج النظام تلقائياً.', 'Nothing is saved yet. Review each row and choose: update, create, or skip. Similar models are never merged automatically.'],
     'pi.kRows': ['صفوف في الملف', 'Rows in file'],
@@ -2825,7 +2856,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.8';
+NX.APP_VERSION = '3.9';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -6926,6 +6957,8 @@ NX.page('products', {
       (NX.canExport() ? '<button class="btn" id="btnExportP">' + NX.icon('download') + NX.t('a.exportExcel') + '</button>' : '') +
       (NX.canManage('products') ? '<button class="btn" id="btnTplP">' + NX.icon('download') + NX.t('pi.btnTemplate') + '</button>' +
         '<button class="btn" id="btnImportP">' + NX.icon('upload') + NX.t('pi.btnImport') + '</button>' +
+        '<button class="btn" id="btnPriceTpl" title="' + NX.t('prT.btnTpl') + '">' + NX.icon('tag') + NX.t('prT.btnTpl') + '</button>' +
+        '<button class="btn" id="btnPriceImp" title="' + NX.t('prT.btnImp') + '">' + NX.icon('upload') + NX.t('prT.btnImp') + '</button>' +
         '<button class="btn primary" id="btnAddP">' + NX.icon('plus') + NX.t('prod.add') + '</button>' : '')) +
       '<div class="grid g-kpi mb16">' +
       NX.kpi({ label: NX.t('dash.totalProducts'), value: NX.num(st.products.length, 0), icon: 'box', sub: NX.num(st.products.filter(p => p.status === 'active').length, 0) + ' ' + NX.t('w.active') }) +
@@ -6972,6 +7005,8 @@ NX.page('products', {
       if (e.target.closest('#btnAddP')) { if (NX.requireManage('products')) NX.productForm(null); return; }
       if (e.target.closest('#btnPriceLog')) { NX.priceLog(); return; }
       if (e.target.closest('#btnTplP')) { NX.prodImport.downloadTemplate(); return; }
+      if (e.target.closest('#btnPriceTpl')) { NX.priceImport.download(); return; }
+      if (e.target.closest('#btnPriceImp')) { if (NX.requireManage('products')) NX.priceImport.run(); return; }
       if (e.target.closest('#btnImportP')) { if (NX.requireManage('products')) NX.prodImport.run(); return; }
       if (e.target.closest('#btnExportP')) {
         await NX.file.saveXlsx('products', [{
@@ -12642,6 +12677,288 @@ NX.sync = (function () {
   }
 
   return { config, setConfig, status, once, start, stop, disconnect, create, join, adoptRemote, buildHtml, teamDownload, publish, siteInfo, verifyLive, diagnose, buildWithUsers, usersDownload, seedUsersPayload, code, parseCode, mergeState, snapshotForSync, on, FILE };
+})();
+
+
+/* ==== 37_price_import.js ==== */
+/* ============================================================
+   37. تعديل أسعار البيع من Excel (قالب الأسعار)
+   ------------------------------------------------------------
+   • قالب يصدره النظام بكل المنتجات وأسعارها الحالية
+     (SKU · الموديل · البراند · سعر البيع)
+   • المستخدم يعدّل عمود «سعر البيع» فقط ثم يرفع الملف
+   • معاينة قبل التطبيق: كم سيتغيّر، وكم بقي، وكم صف مستبعد ولماذا
+   • لا تخمين: SKU ← ثم موديل+براند بشرط عدم التكرار
+   • كل تغيير يُسجَّل في سجل التدقيق (القديم ← الجديد)
+   ============================================================ */
+NX.priceImport = (function () {
+
+  const COLS = [
+    { key: 'sku', label: 'SKU', w: 20 },
+    { key: 'model', label: 'الموديل', w: 26 },
+    { key: 'brand', label: 'البراند', w: 18 },
+    { key: 'sell', label: 'سعر البيع', w: 14, num: true }
+  ];
+
+  const LOCKED_HDR = 1, UNLOCKED = 5, UNLOCKED_NUM = 6;
+
+  const norm = s => String(s === undefined || s === null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[\s_\-\.\/\\]+/g, ' ').trim();
+
+  /* أرقام عربية/فارسية + فواصل + رمز عملة */
+  function parsePrice(v) {
+    if (v === undefined || v === null || String(v).trim() === '') return null;
+    const s = String(v)
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[,\u066C\u060C\s]/g, '')
+      .replace(/[^\d.\-]/g, '');
+    if (s === '' || s === '-' || s === '.') return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function list() {
+    return (NX.state.products || []).filter(p => p);
+  }
+
+  /* ---------- بناء القالب ---------- */
+  function sheets() {
+    const ps = list().slice().sort((a, b) => String(a.supplierId || '').localeCompare(String(b.supplierId || '')) ||
+      String(a.category || '').localeCompare(String(b.category || '')));
+    const rows = [COLS.map(c => ({ v: c.label, s: LOCKED_HDR }))];
+    ps.forEach(p => {
+      rows.push([
+        { v: String(p.sku || ''), s: UNLOCKED },
+        { v: String(p.model || ''), s: UNLOCKED },
+        { v: String(p.brand || ''), s: UNLOCKED },
+        { v: NX.numOr(p.sellPrice, 0), s: UNLOCKED_NUM }
+      ]);
+    });
+
+    const guide = [
+      ['طريقة تعديل أسعار البيع'],
+      [''],
+      ['هذا الملف محمي: لا يمكن تغيير الأعمدة ولا إضافة أوراق. المسموح: الكتابة في عمود «سعر البيع».'],
+      [''],
+      ['خطوة بخطوة'],
+      ['١', 'الملف يحتوي كل منتجاتك: SKU · الموديل · البراند · سعر البيع الحالي.'],
+      ['٢', 'غيّر الرقم في عمود «سعر البيع» للمنتجات التي تريد تغييرها فقط.'],
+      ['٣', 'اترك بقية الصفوف كما هي — النظام لا يغيّر إلا ما اختلف عن السعر الحالي.'],
+      ['٤', 'لا تكتب أي حرف أو رمز عملة؛ رقم فقط مثل 1899 أو 1899.50.'],
+      ['٥', 'لا تعدّل SKU ولا الموديل ولا البراند إلا إذا كنت تريد استبعاد الصف.'],
+      ['٦', 'احفظ الملف، ثم من صفحة المنتجات: «رفع الأسعار المعدّلة» ← معاينة ← تطبيق.'],
+      [''],
+      ['ملاحظات'],
+      ['• في المعاينة ترى: السعر الحالي ← السعر الجديد، والفرق، ومَن سيستبعد ولماذا.'],
+      ['• تنبيه (لا يمنع التطبيق) إذا كان التغيّر كبيراً أو السعر أقل من التكلفة.'],
+      ['• كل تعديل يُسجَّل في سجل التدقيق بالتاريخ والمستخدم.'],
+      ['• سعر الرف لا يتغيّر من هذا الملف — هذا الملف للبيع فقط.']
+    ];
+
+    return [
+      {
+        name: 'الأسعار', freeze: 1, protect: 'nexora',
+        /* نمط العمود غير مقفل: أي صف تضيفه يبقى قابلاً للكتابة */
+        cols: COLS.map(c => ({ w: c.w, style: c.num ? UNLOCKED_NUM : UNLOCKED })),
+        rows: rows
+      },
+      { name: 'تعليمات', protect: 'nexora', cols: [6, 96], rows: guide }
+    ];
+  }
+
+  async function download() {
+    await NX.file.saveXlsx('قالب-تعديل-الأسعار', sheets(), { protectStructure: 'nexora' });
+    NX.DB.log('export', 'products', '', 'price change template · ' + list().length + ' products');
+  }
+
+  /* ---------- تحليل الملف ---------- */
+  async function parse(file) {
+    const parsed = await NX.readSheetFile(file);
+    const sheet = parsed.sheets.find(s => s.state !== 'hidden' && s.name !== 'تعليمات' && s.name !== 'القوائم') || parsed.sheets[0];
+    const rows = sheet.rows || [];
+    const hIdx = NX.pickHeaderRow(rows);
+    const header = rows[hIdx] || [];
+    const alias = {
+      sku: ['sku', 'الsku', 'كود المنتج', 'كود'],
+      model: ['الموديل', 'رقم الموديل', 'model'],
+      brand: ['البراند', 'اسم البراند', 'brand', 'العلامة التجارية'],
+      sell: ['سعر البيع', 'السعر', 'sell', 'sell price', 'selling price']
+    };
+    const map = {};
+    COLS.forEach((c, ci) => {
+      const syn = alias[c.key] || [c.label];
+      let idx = -1;
+      for (const s of syn) { idx = header.findIndex(h => norm(h) === norm(s)); if (idx >= 0) break; }
+      if (idx < 0 && header.length >= COLS.length) idx = ci;   /* ترتيب افتراضي */
+      map[c.key] = idx;
+    });
+
+    const bySku = {}, byMB = {};
+    list().forEach(p => {
+      const k = norm(p.sku); if (k) (bySku[k] = bySku[k] || []).push(p);
+      const mb = norm(p.model) + '|' + norm(p.brand);
+      if (norm(p.model)) (byMB[mb] = byMB[mb] || []).push(p);
+    });
+
+    const items = [];
+    for (let i = hIdx + 1; i < rows.length; i++) {
+      const row = rows[i] || [];
+      const g = k => (map[k] >= 0 ? row[map[k]] : '');
+      const sku = String(g('sku') || '').trim();
+      const model = String(g('model') || '').trim();
+      const brand = String(g('brand') || '').trim();
+      const rawSell = g('sell');
+      if (!sku && !model && !brand && (rawSell === '' || rawSell === undefined || rawSell === null)) continue;
+      const rowNo = i + 1;
+
+      const item = { rowNo, sku, model, brand, rawSell, productId: '', oldSell: 0, newSell: 0, diff: 0, warn: '', status: '', reason: '' };
+
+      /* مطابقة المنتج */
+      let p = null;
+      if (sku) {
+        const hit = bySku[norm(sku)] || [];
+        if (hit.length === 1) p = hit[0];
+        else if (hit.length > 1) { item.status = 'error'; item.reason = NX.t('prT.eDupSku'); items.push(item); continue; }
+      }
+      if (!p && model) {
+        const hit = byMB[norm(model) + '|' + norm(brand)] || [];
+        if (hit.length === 1) p = hit[0];
+        else if (hit.length > 1) { item.status = 'error'; item.reason = NX.t('prT.eAmbig'); items.push(item); continue; }
+      }
+      if (!p) { item.status = 'error'; item.reason = NX.t('prT.eNoProduct'); items.push(item); continue; }
+
+      item.productId = p.id;
+      item.oldSell = NX.round(NX.numOr(p.sellPrice, 0), 2);
+
+      const nv = parsePrice(rawSell);
+      if (nv === null || nv < 0) { item.status = 'error'; item.reason = NX.t('prT.ePrice'); items.push(item); continue; }
+      item.newSell = NX.round(nv, 2);
+      item.diff = NX.round(item.newSell - item.oldSell, 2);
+      item.status = Math.abs(item.diff) < 0.005 ? 'same' : 'changed';
+
+      const cost = NX.numOr(p.lastCostExVat, 0);
+      if (item.status === 'changed' && item.newSell === 0) item.warn = NX.t('prT.wZero');
+      else if (item.status === 'changed' && cost > 0 && item.newSell < cost) item.warn = NX.t('prT.wBelowCost');
+      else if (item.status === 'changed' && item.oldSell > 0 && (item.newSell > item.oldSell * 1.5 || item.newSell < item.oldSell * 0.5)) item.warn = NX.t('prT.wBig');
+      items.push(item);
+    }
+
+    /* تكرار نفس المنتج بقيمتين مختلفتين داخل الملف → يُستبعد الاثنان */
+    const seen = {};
+    items.forEach(x => {
+      if (!x.productId || x.status === 'error') return;
+      const k = x.productId;
+      if (seen[k] === undefined) { seen[k] = x; return; }
+      const first = seen[k];
+      if (Math.abs(first.newSell - x.newSell) > 0.004) {
+        first.status = 'error'; first.reason = NX.t('prT.eDup');
+        x.status = 'error'; x.reason = NX.t('prT.eDup');
+      }
+    });
+
+    return { header, map, items, sheetName: sheet.name, fileName: parsed.fileName || (file && file.name) || '' };
+  }
+
+  /* ---------- شاشة المعاينة ---------- */
+  function openPreview(parsed) {
+    const it = parsed.items;
+    const count = s => it.filter(x => x.status === s).length;
+    const changed = it.filter(x => x.status === 'changed');
+    const warns = changed.filter(x => x.warn).length;
+
+    const badge = { changed: ['prT.sChanged', 'b-warn'], same: ['prT.sSame', 'b-pos'], error: ['prT.sErr', 'b-neg'] };
+    const rowHtml = x => '<tr data-st="' + x.status + '">' +
+      '<td class="mono">' + x.rowNo + '</td>' +
+      '<td class="mono">' + NX.esc(x.sku || '—') + '</td>' +
+      '<td>' + NX.esc(x.model || '—') + '<div class="mini">' + NX.esc(x.brand || '') + '</div></td>' +
+      '<td class="num">' + NX.money(x.oldSell) + '</td>' +
+      '<td class="num"><b>' + (x.status === 'error' ? '—' : NX.money(x.newSell)) + '</b></td>' +
+      '<td class="num ' + (x.diff > 0 ? 'text-pos' : (x.diff < 0 ? 'text-neg' : 'text-muted')) + '">' +
+        (x.status === 'error' ? '—' : (x.diff > 0 ? '+' : '') + NX.money(x.diff)) + '</td>' +
+      '<td>' + NX.badge(NX.t(badge[x.status][0]), badge[x.status][1]) +
+        (x.reason ? '<div class="mini text-neg">' + NX.esc(x.reason) + '</div>' : '') +
+        (x.warn ? '<div class="mini text-warn">' + NX.esc(x.warn) + '</div>' : '') + '</td></tr>';
+
+    const body = '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('prT.hint') + '</div></div>' +
+      '<div class="grid g-kpi mt12">' +
+      NX.kpi({ label: NX.t('prT.rows'), value: NX.num(it.length, 0), icon: 'layers' }) +
+      NX.kpi({ label: NX.t('prT.changed'), value: NX.num(changed.length, 0), icon: 'tag', k: 'k-warn' }) +
+      NX.kpi({ label: NX.t('prT.same'), value: NX.num(count('same'), 0), icon: 'check', k: 'k-pos' }) +
+      NX.kpi({ label: NX.t('prT.errs'), value: NX.num(count('error'), 0), icon: 'alert', k: 'k-neg' }) +
+      '</div>' +
+      '<div class="row gap8 mt12" style="align-items:center">' +
+      '<select class="inp" id="prTFilter" style="max-width:220px">' +
+      [['all', NX.t('prT.filterAll')], ['changed', NX.t('prT.filterChanged')], ['warn', NX.t('prT.filterWarn')], ['error', NX.t('prT.filterErr')]]
+        .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>' +
+      (warns ? '<span class="mini text-warn">' + warns + ' · ' + NX.t('prT.warn') + '</span>' : '') +
+      '</div>' +
+      '<div class="tw mt12" style="max-height:44vh;overflow:auto"><table class="dt"><thead><tr>' +
+      '<th style="width:56px">#</th><th>SKU</th><th>' + NX.t('w.model') + '</th>' +
+      '<th class="num">' + NX.t('prT.stOld') + '</th><th class="num">' + NX.t('prT.stNew') + '</th>' +
+      '<th class="num">' + NX.t('prT.diff') + '</th><th>' + NX.t('prT.state') + '</th></tr></thead><tbody>' +
+      it.map(rowHtml).join('') + '</tbody></table></div>';
+
+    const m = NX.modal({
+      title: NX.t('prT.title') + (parsed.fileName ? ' — «' + parsed.fileName + '»' : ''), size: 'wide', body,
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        {
+          label: NX.t('prT.apply') + (changed.length ? ' (' + changed.length + ')' : ''), cls: 'primary', onClick: a => {
+            if (!changed.length) { NX.toast(NX.t('prT.none'), 'warn'); return; }
+            const res = apply(changed);
+            a.close();
+            NX.render();
+            NX.toast(NX.t('prT.done', { c: res.updated }), 'ok');
+          }
+        }
+      ]
+    });
+
+    const sel = m.body.querySelector('#prTFilter');
+    const tbody = m.body.querySelector('tbody');
+    if (sel) sel.onchange = () => {
+      const v = sel.value;
+      Array.prototype.forEach.call(tbody.querySelectorAll('tr'), tr => {
+        const st = tr.getAttribute('data-st');
+        tr.style.display = (v === 'all' || (v === 'warn' ? (st === 'changed' && tr.querySelector('.text-warn')) : st === v)) ? '' : 'none';
+      });
+    };
+    return m;
+  }
+
+  /* ---------- التطبيق ---------- */
+  function apply(items) {
+    let updated = 0;
+    items.forEach(x => {
+      if (x.status !== 'changed') return;
+      const p = NX.state.products.find(pp => pp.id === x.productId);
+      if (!p) return;
+      NX.DB.update('products', p.id, { sellPrice: x.newSell }, { silent: true });
+      NX.DB.log('price-update', 'products', p.id, (p.sku || p.model || '') + ' · sell ' + x.oldSell + ' → ' + x.newSell + ' (Excel)');
+      updated++;
+    });
+    if (updated) NX.DB.save();
+    return { updated };
+  }
+
+  /* ---------- نقطة الدخول ---------- */
+  async function run() {
+    const file = await NX.pickFile('.xlsx,.xlsm,.csv');
+    if (!file) return;
+    let parsed;
+    try { parsed = await parse(file); }
+    catch (e) {
+      console.error(e);
+      NX.toast(e && e.message === 'XLS_FORMAT' ? NX.t('tpl.xlsUnsupported') : NX.t('tpl.readError'), 'err');
+      return;
+    }
+    if (!parsed.items.length) { NX.toast(NX.t('tpl.noRows'), 'warn'); return; }
+    openPreview(parsed);
+  }
+
+  return { COLS, sheets, download, parse, openPreview, apply, run, parsePrice };
 })();
 
 
