@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.9 — قالب تعديل الأسعار', 'Version 3.9 — price template'],
+    'app.ver': ['الإصدار 3.9.1 — قالب أسعار فارغ', 'Version 3.9.1 — empty price template'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1088,7 +1088,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'prT.btnTpl': ['قالب تعديل الأسعار (Excel)', 'Price change template (Excel)'],
     'prT.btnImp': ['رفع الأسعار المعدّلة', 'Upload changed prices'],
     'prT.title': ['مراجعة تغيير الأسعار', 'Review price changes'],
-    'prT.hint': ['الملف يحمل منتجاتك بأسعارها الحالية. غيّر عمود «سعر البيع» فقط ثم اضغط تطبيق — لا يتغيّر إلا ما اختلف عن السعر الحالي.', 'The file lists your products with current prices. Edit only «Selling price» then apply — only changed values are written.'],
+    'prT.hint': ['القالب فارغ: اكتب في كل صف SKU المنتج (من القائمة المنسدلة) وسعر البيع الجديد، ثم اضغط تطبيق. الصفوف الفارغة تُتجاهل.', 'The template is empty: type the product SKU (dropdown) and the new selling price per row, then apply. Blank rows are ignored.'],
     'prT.rows': ['صفوف في الملف', 'Rows in file'],
     'prT.changed': ['سيتغيّر سعرها', 'Prices changing'],
     'prT.same': ['بدون تغيير', 'Unchanged'],
@@ -2856,7 +2856,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.9';
+NX.APP_VERSION = '3.9.1';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -12723,47 +12723,74 @@ NX.priceImport = (function () {
     return (NX.state.products || []).filter(p => p);
   }
 
-  /* ---------- بناء القالب ---------- */
+  /* ---------- بناء القالب (فارغ — تُدخل فيه ما تريد تعديله فقط) ---------- */
+  const REF = 'منتجاتي (مرجع)';
+  const MAIN = 'الأسعار';
+  const EMPTY_ROWS = 300;      /* صفوف جاهزة للكتابة؛ وما بعدها يبقى قابلاً للكتابة (نمط العمود) */
+
   function sheets() {
     const ps = list().slice().sort((a, b) => String(a.supplierId || '').localeCompare(String(b.supplierId || '')) ||
       String(a.category || '').localeCompare(String(b.category || '')));
+
+    /* ورقة الإدخال: فارغة تماماً — أنت تكتب المنتجات التي تريد تعديلها فقط */
     const rows = [COLS.map(c => ({ v: c.label, s: LOCKED_HDR }))];
+    for (let r = 0; r < EMPTY_ROWS; r++) {
+      rows.push(COLS.map(c => ({ v: '', s: c.num ? UNLOCKED_NUM : UNLOCKED })));
+    }
+
+    /* ورقة مرجعية: كل منتجاتك وأسعارها الحالية (للنسخ منها فقط) */
+    const ref = [
+      [{ v: 'SKU', s: LOCKED_HDR }, { v: 'الموديل', s: LOCKED_HDR }, { v: 'البراند', s: LOCKED_HDR },
+       { v: 'اسم المنتج', s: LOCKED_HDR }, { v: 'سعر البيع الحالي', s: LOCKED_HDR }, { v: 'آخر تكلفة', s: LOCKED_HDR }]
+    ];
     ps.forEach(p => {
-      rows.push([
+      ref.push([
         { v: String(p.sku || ''), s: UNLOCKED },
         { v: String(p.model || ''), s: UNLOCKED },
         { v: String(p.brand || ''), s: UNLOCKED },
-        { v: NX.numOr(p.sellPrice, 0), s: UNLOCKED_NUM }
+        { v: String(p.name || ''), s: UNLOCKED },
+        { v: NX.numOr(p.sellPrice, 0), s: UNLOCKED_NUM },
+        { v: NX.numOr(p.lastCostExVat, 0), s: UNLOCKED_NUM }
       ]);
     });
 
+    const validations = ps.length ? [{
+      sqref: 'A2:A20000',
+      range: "'" + REF + "'!$A$2:$A$" + (ps.length + 1),
+      warn: false,
+      errorTitle: 'هذا SKU غير موجود في منتجاتك',
+      error: 'انسخ SKU من ورقة «' + REF + '» أو اكتبه بنفس الصيغة تماماً'
+    }] : [];
+
     const guide = [
-      ['طريقة تعديل أسعار البيع'],
+      ['طريقة تعديل أسعار البيع — القالب فارغ'],
       [''],
-      ['هذا الملف محمي: لا يمكن تغيير الأعمدة ولا إضافة أوراق. المسموح: الكتابة في عمود «سعر البيع».'],
+      ['القالب فارغ: أنت تكتب فيه المنتجات التي تريد تعديل سعرها فقط، ثم ترفعه.'],
+      ['الملف محمي: لا يمكن تغيير الأعمدة ولا إضافة أوراق. المسموح: الكتابة في صفوف البيانات.'],
       [''],
       ['خطوة بخطوة'],
-      ['١', 'الملف يحتوي كل منتجاتك: SKU · الموديل · البراند · سعر البيع الحالي.'],
-      ['٢', 'غيّر الرقم في عمود «سعر البيع» للمنتجات التي تريد تغييرها فقط.'],
-      ['٣', 'اترك بقية الصفوف كما هي — النظام لا يغيّر إلا ما اختلف عن السعر الحالي.'],
-      ['٤', 'لا تكتب أي حرف أو رمز عملة؛ رقم فقط مثل 1899 أو 1899.50.'],
-      ['٥', 'لا تعدّل SKU ولا الموديل ولا البراند إلا إذا كنت تريد استبعاد الصف.'],
+      ['١', 'عمود SKU: اضغط الخلية فتظهر قائمة منسدلة بكل منتجاتك — اختر المنتج منها (أو انسخ SKU من ورقة «' + REF + '»).'],
+      ['٢', 'الموديل والبراند: اختياريان إذا كتبت SKU. يُستخدمان للمطابقة إذا تركت SKU فارغاً (بشرط ألا يتكرر الموديل مع نفس البراند).'],
+      ['٣', 'سعر البيع: اكتب السعر الجديد بالأرقام فقط (مثل 1899 أو 1899.50). هذا هو السعر النهائي الذي تبيع به.'],
+      ['٤', 'أضف صفاً لكل منتج تريد تعديله — لا حد لعدد الصفوف.'],
+      ['٥', 'اترك بقية الصفوف فارغة، ولا تكرر نفس المنتج مرتين (التكرار بسعرين مختلفين يُستبعد).'],
       ['٦', 'احفظ الملف، ثم من صفحة المنتجات: «رفع الأسعار المعدّلة» ← معاينة ← تطبيق.'],
       [''],
       ['ملاحظات'],
-      ['• في المعاينة ترى: السعر الحالي ← السعر الجديد، والفرق، ومَن سيستبعد ولماذا.'],
-      ['• تنبيه (لا يمنع التطبيق) إذا كان التغيّر كبيراً أو السعر أقل من التكلفة.'],
-      ['• كل تعديل يُسجَّل في سجل التدقيق بالتاريخ والمستخدم.'],
-      ['• سعر الرف لا يتغيّر من هذا الملف — هذا الملف للبيع فقط.']
+      ['• ورقة «' + REF + '» للاطلاع والنسخ فقط — لا تُقرأ عند الرفع ولا يلزم تعديلها.'],
+      ['• في المعاينة ترى: السعر الحالي ← الجديد، والفرق، ومَن سيستبعد ولماذا قبل أي حفظ.'],
+      ['• تنبيه (لا يمنع التطبيق) إذا كان التغيّر كبيراً أو السعر أقل من التكلفة أو صفراً.'],
+      ['• سعر الرف لا يتغيّر من هذا الملف — هذا الملف لسعر البيع فقط.'],
+      ['• كل تعديل يُسجَّل في سجل التدقيق بالتاريخ والمستخدم.']
     ];
 
     return [
       {
-        name: 'الأسعار', freeze: 1, protect: 'nexora',
-        /* نمط العمود غير مقفل: أي صف تضيفه يبقى قابلاً للكتابة */
+        name: MAIN, freeze: 1, protect: 'nexora',
         cols: COLS.map(c => ({ w: c.w, style: c.num ? UNLOCKED_NUM : UNLOCKED })),
-        rows: rows
+        rows: rows, validations
       },
+      { name: REF, protect: 'nexora', freeze: 1, cols: [20, 26, 16, 40, 16, 14], rows: ref },
       { name: 'تعليمات', protect: 'nexora', cols: [6, 96], rows: guide }
     ];
   }
@@ -12776,7 +12803,9 @@ NX.priceImport = (function () {
   /* ---------- تحليل الملف ---------- */
   async function parse(file) {
     const parsed = await NX.readSheetFile(file);
-    const sheet = parsed.sheets.find(s => s.state !== 'hidden' && s.name !== 'تعليمات' && s.name !== 'القوائم') || parsed.sheets[0];
+    const sheet = parsed.sheets.find(s => s.name === MAIN) ||
+      parsed.sheets.find(s => s.state !== 'hidden' && s.name !== 'تعليمات' && s.name !== 'القوائم' && s.name !== REF) ||
+      parsed.sheets[0];
     const rows = sheet.rows || [];
     const hIdx = NX.pickHeaderRow(rows);
     const header = rows[hIdx] || [];
@@ -12958,7 +12987,7 @@ NX.priceImport = (function () {
     openPreview(parsed);
   }
 
-  return { COLS, sheets, download, parse, openPreview, apply, run, parsePrice };
+  return { COLS, MAIN, REF, sheets, download, parse, openPreview, apply, run, parsePrice };
 })();
 
 
