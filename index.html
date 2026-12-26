@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 4.2 — قالب المبيعات', 'Version 4.2 — sales template'],
+    'app.ver': ['الإصدار 4.3 — منصات جاهزة وخفض المخزون بالمبيعات', 'Version 4.3 — ready platforms & stock deduction'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2963,7 +2963,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.2';
+NX.APP_VERSION = '4.3';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -7703,6 +7703,78 @@ NX.page('pricing', {
 
 
 /* ==== 25_platforms.js ==== */
+/* ============================================================
+   المنصات الافتراضية — تُضاف تلقائياً لأي قاعدة بيانات (بلا تكرار)
+   كارفور · اكسترا · الغانم · تكنو بيست · امازون · ترينديول · نون
+   ============================================================ */
+NX.DEFAULT_PLATFORMS = [
+  { name: 'Carrefour', nameAr: 'كارفور', commissionRate: 12, commissionBasis: 'post', shippingFee: 25, serviceFee: 5, paymentFeeRate: 0, paymentFeeFixed: 0, color: '#0f766e' },
+  { name: 'eXtra', nameAr: 'اكسترا', commissionRate: 10, commissionBasis: 'post', shippingFee: 30, serviceFee: 0, paymentFeeRate: 1.75, paymentFeeFixed: 0, color: '#1d4ed8' },
+  { name: 'Alghanim', nameAr: 'الغانم', commissionRate: 11, commissionBasis: 'pre', shippingFee: 28, serviceFee: 2, paymentFeeRate: 1.9, paymentFeeFixed: 0, color: '#0369a1' },
+  { name: 'Techno Best', nameAr: 'تكنو بيست', commissionRate: 10, commissionBasis: 'post', shippingFee: 25, serviceFee: 0, paymentFeeRate: 0, paymentFeeFixed: 0, color: '#7c3aed' },
+  { name: 'Amazon', nameAr: 'امازون', commissionRate: 15, commissionBasis: 'pre', shippingFee: 0, serviceFee: 0, paymentFeeRate: 0, paymentFeeFixed: 0, color: '#b45309' },
+  { name: 'Trendyol', nameAr: 'ترينديول', commissionRate: 18, commissionBasis: 'post', shippingFee: 35, serviceFee: 3, paymentFeeRate: 0, paymentFeeFixed: 0, color: '#be123c' },
+  { name: 'noon', nameAr: 'نون', commissionRate: 14, commissionBasis: 'post', shippingFee: 22, serviceFee: 0, paymentFeeRate: 2.5, paymentFeeFixed: 0, color: '#0891b2' }
+];
+
+NX.platformKey = function (v) {
+  return String(v === undefined || v === null ? '' : v).toLowerCase()
+    .replace(/[\u064B-\u0652]/g, '')
+    .replace(/[إأآ]/g, 'ا')
+    .replace(/السعودية|السعوديه|saudi|ksa|store|ستور/g, '')
+    .replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/^ال/, '')
+    .replace(/[\s_\-\.\/,]+/g, '').trim();
+};
+
+NX.findPlatformByName = function (v) {
+  const k = NX.platformKey(v);
+  if (!k) return null;
+  const list = NX.state.platforms || [];
+  return list.find(p => NX.platformKey(p.name) === k || NX.platformKey(p.nameAr) === k) ||
+    list.find(p => { const a = NX.platformKey(p.name), b = NX.platformKey(p.nameAr); return (a && (a.indexOf(k) >= 0 || k.indexOf(a) >= 0)) || (b && (b.indexOf(k) >= 0 || k.indexOf(b) >= 0)); }) || null;
+};
+
+/* يضمن وجود المنصات السبع الافتراضية — إضافة فقط، ولا يمس أي منصة موجودة */
+NX.ensurePlatforms = function () {
+  const st = NX.state;
+  if (!st || !Array.isArray(st.platforms)) return 0;
+  let added = 0, renamed = 0;
+  (NX.DEFAULT_PLATFORMS || []).forEach(d => {
+    const existing = NX.findPlatformByName(d.nameAr) || NX.findPlatformByName(d.name);
+    if (existing) {
+      /* المنصة موجودة: نوحّد اسمها العربي إلى الاسم المطلوب (كارفور · اكسترا …) */
+      if (String(existing.nameAr || '').trim() !== d.nameAr) {
+        NX.DB.update('platforms', existing.id, { nameAr: d.nameAr }, { silent: true });
+        renamed++;
+      }
+      return;
+    }
+    const vat = NX.numOr(st.meta.vatRate, 15);
+    const rec = NX.DB.add('platforms', {
+      name: d.name, nameAr: d.nameAr, active: true, demo: false, system: true,
+      createdAt: new Date().toISOString(),
+      commissionRate: d.commissionRate, commissionVatRate: vat, commissionBasis: d.commissionBasis,
+      shippingFee: d.shippingFee, serviceFee: d.serviceFee,
+      paymentFeeRate: d.paymentFeeRate, paymentFeeFixed: d.paymentFeeFixed,
+      feeVatRate: vat, feesIncludeVat: true, outVatRate: vat,
+      pricingRuleId: '', color: d.color
+    }, { silent: true });
+    const rule = NX.DB.add('pricingRules', {
+      name: 'قاعدة ' + d.nameAr, platformId: rec.id, profitMode: 'pctPrice', profitValue: 20,
+      agentEnabled: true, agentMode: 'cost', agentAmount: 0, marketing: 0, coupon: 0,
+      minPrice: 0, rounding: 0.05, demo: false
+    }, { silent: true });
+    NX.DB.update('platforms', rec.id, { pricingRuleId: rule.id }, { silent: true });
+    added++;
+  });
+  if (added || renamed) {
+    NX.DB.save();
+    NX.DB.log('settings', 'platforms', '', 'default platforms added: ' + added + ', renamed: ' + renamed);
+  }
+  return added;
+};
+
 /* ============================================================
    17. MARKETPLACES PAGE
    ============================================================ */
@@ -13765,7 +13837,8 @@ NX.salesImport = (function () {
 
   /* ---------- بناء القالب ---------- */
   function sheets() {
-    const plats = (NX.state.platforms || []).map(p => p.name).filter(Boolean);
+    if (NX.ensurePlatforms) { try { NX.ensurePlatforms(); } catch (e) { } }
+    const plats = (NX.state.platforms || []).filter(p => p.active !== false).map(p => (NX.lang === 'ar' ? (p.nameAr || p.name) : (p.name || p.nameAr))).filter(Boolean);
     const ps = (NX.state.products || []).slice().sort((a, b) => String(a.sku || '').localeCompare(String(b.sku || '')));
 
     const rows = [COLS.map(c => ({ v: c.label, s: LOCKED_HDR }))];
@@ -13871,12 +13944,7 @@ NX.salesImport = (function () {
     });
 
     const plats = NX.state.platforms || [];
-    const findPlatform = v => {
-      const n = norm(v);
-      if (!n) return null;
-      return plats.find(p => norm(p.name) === n) || plats.find(p => norm(p.nameAr) === n) ||
-        plats.find(p => norm(p.name).indexOf(n) >= 0 || n.indexOf(norm(p.name)) >= 0) || null;
-    };
+    const findPlatform = v => (NX.findPlatformByName ? NX.findPlatformByName(v) : null);
     const products = NX.state.products || [];
     const bySku = {}, byBarcode = {}, byModel = {};
     products.forEach(p => {
@@ -14453,6 +14521,9 @@ NX.salesImport = (function () {
       });
       if (changed) NX.DB.save();
     })();
+
+    /* المنصات الافتراضية (كارفور · اكسترا · الغانم · تكنو بيست · امازون · ترينديول · نون) */
+    if (NX.ensurePlatforms) { try { NX.ensurePlatforms(); } catch (e) { console.warn('platforms seed', e); } }
 
     let session = null;
     try { session = JSON.parse(sessionStorage.getItem('nx_session') || 'null'); } catch (e) { }
