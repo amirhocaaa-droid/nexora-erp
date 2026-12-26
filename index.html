@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 4.1 — صلاحيات مخصصة لكل مستخدم', 'Version 4.1 — custom user permissions'],
+    'app.ver': ['الإصدار 4.2 — قالب المبيعات', 'Version 4.2 — sales template'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1644,6 +1644,37 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'sal.status.cancelled': ['ملغي', 'Cancelled'],
     'sal.status.returned': ['مرتجع', 'Returned'],
     'sal.status.refunded': ['مسترد', 'Refunded'],
+    'si.btnTpl': ['قالب المبيعات (Excel)', 'Sales template (Excel)'],
+    'si.btnImp': ['رفع قالب المبيعات', 'Upload sales template'],
+    'si.title': ['مراجعة إدخال المبيعات', 'Review sales entry'],
+    'si.previewHint': ['راجع الصفوف قبل الحفظ: المؤشرات ثم الجدول. لا يُحفظ أي شيء قبل «حفظ المبيعات».', 'Review rows before saving: KPIs then the table. Nothing is saved until you press save.'],
+    'si.kRows': ['صفوف في الملف', 'Rows in file'],
+    'si.kOrders': ['طلبات ستُنشأ', 'Orders to create'],
+    'si.kOk': ['صفوف صالحة', 'Valid rows'],
+    'si.kBad': ['مستبعدة/مكررة', 'Skipped/duplicate'],
+    'si.kValue': ['قيمة البنود', 'Lines value'],
+    'si.unit': ['سعر الوحدة', 'Unit price'],
+    'si.status': ['حالة الطلبات', 'Order status'],
+    'si.statusHint': ['حالة تُطبَّق على كل الطلبات في هذا الملف', 'Applied to every order in this file'],
+    'si.deduct': ['خصم المخزون', 'Deduct stock'],
+    'si.deductHint': ['يُخصم من المخزون لكل بند (حركة بيع بتاريخ الصف)', 'Deduct from inventory per line (sale movement on the row date)'],
+    'si.fAll': ['كل الصفوف', 'All rows'],
+    'si.fOk': ['الصالحة فقط', 'Valid only'],
+    'si.fBad': ['المستبعدة والمكررة', 'Skipped & duplicates'],
+    'si.sOk': ['صالح', 'Valid'],
+    'si.sDupe': ['مكرر', 'Duplicate'],
+    'si.sErr': ['مستبعد', 'Skipped'],
+    'si.apply': ['حفظ المبيعات', 'Save sales'],
+    'si.done': ['تم إنشاء {o} طلب وإضافة {r} بند', '{o} orders created, {r} lines added'],
+    'si.none': ['لا يوجد صف صالح للحفظ', 'No valid row to save'],
+    'si.eOrder': ['رقم الطلب مفقود', 'Missing order number'],
+    'si.eQty': ['كمية غير صالحة (أكبر من صفر)', 'Invalid quantity (greater than zero)'],
+    'si.ePrice': ['سعر وحدة غير صالح (أكبر من صفر)', 'Invalid unit price (greater than zero)'],
+    'si.eDate': ['تاريخ غير مفهوم (استخدم 2026-05-01 أو 01/05/2026)', 'Unreadable date (use 2026-05-01 or 01/05/2026)'],
+    'si.ePlatform': ['منصة غير معروفة', 'Unknown platform'],
+    'si.eProduct': ['المنتج غير موجود في النظام', 'Product not found'],
+    'si.eDupFile': ['مكرر داخل الملف (نفس الطلب والمنتج والكمية)', 'Duplicate inside the file'],
+    'si.eDupDb': ['مسجّل مسبقاً في النظام', 'Already recorded in the app'],
     'sal.importReport': ['استيراد تقرير مبيعات', 'Import sales report'],
     'sal.importHint': ['الأعمدة: orderNo, date, platform, model, barcode, sku, qty, unitPrice, status', 'Columns: orderNo, date, platform, model, barcode, sku, qty, unitPrice, status'],
     'sal.importResult': ['تم استيراد {rows} بند · تجاهل {dupes} مكرر · غير مرتبط {missing}', 'Imported {rows} lines · skipped {dupes} duplicates · unlinked {missing}'],
@@ -2932,7 +2963,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.1';
+NX.APP_VERSION = '4.2';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -8409,7 +8440,9 @@ NX.page('sales', {
     }).sort((a, b) => (a.saleDate || '') < (b.saleDate || '') ? 1 : -1);
 
     view.innerHTML = NX.header(NX.t('sal.title'), NX.t('sal.sub'),
-      (NX.canManage('sales') ? '<button class="btn" id="btnImpSales">' + NX.icon('upload') + NX.t('sal.importReport') + '</button>' +
+      (NX.canManage('sales') ? '<button class="btn" id="btnSalTpl">' + NX.icon('download') + NX.t('si.btnTpl') + '</button>' +
+        '<button class="btn" id="btnSalImp">' + NX.icon('upload') + NX.t('si.btnImp') + '</button>' +
+        '<button class="btn" id="btnImpSales">' + NX.icon('excel') + NX.t('sal.importReport') + '</button>' +
         '<button class="btn primary" id="btnNewOrder">' + NX.icon('plus') + NX.t('sal.addOrder') + '</button>' : '')) +
       '<div class="grid g-kpi mb16">' +
       NX.kpi({ label: NX.t('w.orders'), value: NX.num(tot.orders, 0), icon: 'money', sub: NX.num(cancelled.orders, 0) + ' ' + NX.t('sal.status.cancelled') + ' / ' + NX.t('sal.status.returned') }) +
@@ -8426,6 +8459,8 @@ NX.page('sales', {
       if (t) { NX.ref.sal.tab = t.getAttribute('data-tab'); NX.render(); return; }
       if (e.target.closest('#btnNewOrder')) { if (NX.requireManage('sales')) orderForm(null); return; }
       if (e.target.closest('#btnImpSales')) { if (NX.requireManage('sales')) importSales(); return; }
+      if (e.target.closest('#btnSalTpl')) { NX.salesImport.download(); return; }
+      if (e.target.closest('#btnSalImp')) { if (NX.requireManage('sales')) NX.salesImport.run(); return; }
     });
 
     const body = view.querySelector('#salBody');
@@ -13662,6 +13697,402 @@ NX.marketing = (function () {
     totals, perPlatform, saveCampaign, addSpend, delSpend, delCampaign, setClosed,
     alerts, notify, campaignForm, spendForm, details
   };
+})();
+
+
+/* ==== 39_sales_import.js ==== */
+/* ============================================================
+   39. SALES TEMPLATE (قالب المبيعات: تنزيل → تعبئة → رفع)
+   ------------------------------------------------------------
+   الأعمدة: التاريخ · رقم الطلب · اسكيو المتجر · اسكيو خاص
+            · الكمية · سعر الوحدة · المنصة
+   • قالب فارغ + قوائم منسدلة للمنصة + ورقة مرجعية بمنتجاتك
+   • كل صف = بند في طلب؛ الصفوف التي تحمل نفس رقم الطلب تُجمع في طلب واحد
+   • مطابقة المنتج: اسكيو خاص ← اسكيو المتجر ← الباركود ← الموديل
+   • معاينة كاملة قبل الحفظ + كشف المكرر + لا تخمين
+   ============================================================ */
+NX.salesImport = (function () {
+
+  const COLS = [
+    { key: 'date', label: 'التاريخ', w: 14 },
+    { key: 'orderNo', label: 'رقم الطلب', w: 20 },
+    { key: 'marketSku', label: 'اسكيو المتجر', w: 20 },
+    { key: 'sku', label: 'اسكيو خاص', w: 20 },
+    { key: 'qty', label: 'الكمية', w: 10, num: true },
+    { key: 'price', label: 'سعر الوحدة', w: 14, num: true },
+    { key: 'platform', label: 'المنصة', w: 18, list: true }
+  ];
+  const MAIN = 'المبيعات', REF = 'منتجاتي (مرجع)', LISTS = 'القوائم', GUIDE = 'تعليمات';
+  const LOCKED_HDR = 1, UNLOCKED = 5, UNLOCKED_NUM = 6;
+  const EMPTY_ROWS = 300;
+
+  const norm = s => String(s === undefined || s === null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[\s_\-\.\/\\]+/g, ' ').trim();
+
+  const today = () => NX.today();
+
+  /* تاريخ مرن: 2026-05-01 · 01/05/2026 · 1-5-26 · رقم Excel */
+  function parseDate(v) {
+    if (v === undefined || v === null || String(v).trim() === '') return today();
+    const s = String(v).trim();
+    if (/^\d{4}-\d{1,2}-\d{1,2}/.test(s)) {
+      const d = new Date(s.slice(0, 10) + 'T00:00:00');
+      return isNaN(d) ? null : d.toISOString().slice(0, 10);
+    }
+    let m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+    if (m) {
+      let [_, d1, m1, y1] = m;
+      let y = Number(y1) < 100 ? 2000 + Number(y1) : Number(y1);
+      const dt = new Date(y, Number(m1) - 1, Number(d1));
+      if (isNaN(dt)) return null;
+      return dt.toISOString().slice(0, 10);
+    }
+    const n = Number(s);
+    if (isFinite(n) && n > 20000 && n < 90000) {   /* رقم تاريخ Excel */
+      const dt = new Date(Math.round((n - 25569) * 86400 * 1000));
+      return isNaN(dt) ? null : dt.toISOString().slice(0, 10);
+    }
+    return null;
+  }
+
+  function numOf(v) {
+    const s = String(v === undefined || v === null ? '' : v).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,\s]/g, '').replace(/[^\d.\-]/g, '');
+    if (s === '' || s === '-' || s === '.') return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  /* ---------- بناء القالب ---------- */
+  function sheets() {
+    const plats = (NX.state.platforms || []).map(p => p.name).filter(Boolean);
+    const ps = (NX.state.products || []).slice().sort((a, b) => String(a.sku || '').localeCompare(String(b.sku || '')));
+
+    const rows = [COLS.map(c => ({ v: c.label, s: LOCKED_HDR }))];
+    for (let r = 0; r < EMPTY_ROWS; r++) rows.push(COLS.map(c => ({ v: '', s: c.num ? UNLOCKED_NUM : UNLOCKED })));
+
+    const ref = [[
+      { v: 'اسكيو خاص (SKU)', s: LOCKED_HDR }, { v: 'اسكيو المتجر (Alt SKU)', s: LOCKED_HDR },
+      { v: 'الموديل', s: LOCKED_HDR }, { v: 'البراند', s: LOCKED_HDR },
+      { v: 'اسم المنتج', s: LOCKED_HDR }, { v: 'سعر البيع', s: LOCKED_HDR }, { v: 'المخزون', s: LOCKED_HDR }
+    ]];
+    ps.forEach(p => {
+      let stock = 0;
+      try { stock = NX.A.stock(p.id); } catch (e) { stock = 0; }
+      ref.push([
+        { v: String(p.sku || ''), s: UNLOCKED },
+        { v: String(p.sku || p.barcode || ''), s: UNLOCKED },
+        { v: String(p.model || ''), s: UNLOCKED },
+        { v: String(p.brand || ''), s: UNLOCKED },
+        { v: String(p.name || ''), s: UNLOCKED },
+        { v: NX.numOr(p.sellPrice, 0), s: UNLOCKED_NUM },
+        { v: NX.numOr(stock, 0), s: UNLOCKED_NUM }
+      ]);
+    });
+
+    const lists = [[{ v: 'المنصات', s: LOCKED_HDR }]].concat(plats.map(n => [{ v: n, s: UNLOCKED }]));
+
+    const pCol = COLS.findIndex(c => c.key === 'platform');
+    const validations = plats.length ? [{
+      sqref: String.fromCharCode(65 + pCol) + '2:' + String.fromCharCode(65 + pCol) + '20000',
+      range: "'" + LISTS + "'!$A$2:$A$" + (plats.length + 1),
+      warn: false,
+      errorTitle: 'منصة غير مسجّلة',
+      error: 'اختر المنصة من القائمة — أو أضفها أولاً من صفحة المنصات'
+    }] : [];
+
+    const guide = [
+      ['قالب المبيعات — تنزيل ← تعبئة ← رفع'],
+      [''],
+      ['القالب فارغ: اكتب فيه الطلبات التي حدثت فعلاً، ثم ارفعه من صفحة «الطلبات والمبيعات».'],
+      ['الملف محمي: لا يمكن تغيير الأعمدة ولا إضافة أوراق؛ الكتابة في صفوف البيانات فقط وبلا حد للصفوف.'],
+      [''],
+      ['الأعمدة'],
+      ['١', 'التاريخ: تاريخ البيع. لو تركته فارغاً يُستخدم تاريخ اليوم. يقبل 2026-05-01 أو 01/05/2026.'],
+      ['٢', 'رقم الطلب: إلزامي. كل الصفوف التي تحمل نفس رقم الطلب تُجمع في طلب واحد.'],
+      ['٣', 'اسكيو المتجر: رقم المنتج في المتجر (اختياري إذا كتبت اسكيو خاص).'],
+      ['٤', 'اسكيو خاص: رقمك الداخلي للمنتج — الأدق للمطابقة. تنسخه من ورقة «' + REF + '».'],
+      ['٥', 'الكمية: عدد القطع في هذا البند (رقم أكبر من صفر).'],
+      ['٦', 'سعر الوحدة: سعر البيع للقطعة الواحدة قبل الخصم (رقم أكبر من صفر).'],
+      ['٧', 'المنصة: اخترها من القائمة المنسدلة — عمولة وشحن المنصة تُحسب تلقائياً.'],
+      [''],
+      ['كيف يطابق النظام المنتج'],
+      ['• أولاً: اسكيو خاص ← ثم اسكيو المتجر ← ثم الباركود ← ثم الموديل.'],
+      ['• إن لم يوجد المنتج يُستبعد الصف ويُذكر السبب في شاشة المعاينة — لا تخمين ولا إنشاء منتجات جديدة.'],
+      [''],
+      ['ملاحظات'],
+      ['• الصف المكرر (نفس الطلب + نفس المنتج + نفس الكمية) يُتجاهل تلقائياً.'],
+      ['• المخزون يُخصم آلياً لكل بند مقدَّم (حالة «تم التسليم» تختارها في شاشة المعاينة).'],
+      ['• ورقة «' + REF + '» للاطلاع والنسخ فقط — لا تُقرأ عند الرفع.'],
+      ['• لا ينحفظ أي شيء قبل ضغط «حفظ المبيعات» في شاشة المعاينة.']
+    ];
+
+    return [
+      {
+        name: MAIN, freeze: 1, protect: 'nexora',
+        cols: COLS.map(c => ({ w: c.w, style: c.num ? UNLOCKED_NUM : UNLOCKED })),
+        rows: rows, validations
+      },
+      { name: REF, protect: 'nexora', freeze: 1, cols: [20, 20, 24, 16, 40, 12, 10], rows: ref },
+      { name: LISTS, hidden: true, protect: 'nexora', cols: [24], rows: lists },
+      { name: GUIDE, protect: 'nexora', cols: [6, 96], rows: guide }
+    ];
+  }
+
+  async function download() {
+    await NX.file.saveXlsx('قالب-المبيعات', sheets(), { protectStructure: 'nexora' });
+    NX.DB.log('export', 'orders', '', 'sales template');
+  }
+
+  /* ---------- التحليل ---------- */
+  async function parse(file) {
+    const parsed = await NX.readSheetFile(file);
+    const sheet = parsed.sheets.find(s => s.name === MAIN) ||
+      parsed.sheets.find(s => s.state !== 'hidden' && [GUIDE, LISTS, REF].indexOf(s.name) < 0) || parsed.sheets[0];
+    const rows = sheet.rows || [];
+    const hIdx = NX.pickHeaderRow(rows);
+    const header = rows[hIdx] || [];
+    const alias = {
+      date: ['التاريخ', 'تاريخ البيع', 'date'],
+      orderNo: ['رقم الطلب', 'الطلب', 'order no', 'order number', 'order'],
+      marketSku: ['اسكيو المتجر', 'sku المتجر', 'اس كيو المتجر', 'متجر sku', 'marketplace sku', 'store sku'],
+      sku: ['اسكيو خاص', 'الsku', 'sku', 'كود المنتج'],
+      qty: ['الكمية', 'كمية', 'qty', 'quantity'],
+      price: ['سعر الوحدة', 'السعر', 'سعر البيع', 'unit price', 'price'],
+      platform: ['المنصة', 'القناة', 'platform', 'channel']
+    };
+    const map = {};
+    COLS.forEach((c, ci) => {
+      const syn = alias[c.key] || [c.label];
+      let idx = -1;
+      for (const s of syn) { idx = header.findIndex(h => norm(h) === norm(s)); if (idx >= 0) break; }
+      if (idx < 0 && header.length >= COLS.length) idx = ci;
+      map[c.key] = idx;
+    });
+
+    const plats = NX.state.platforms || [];
+    const findPlatform = v => {
+      const n = norm(v);
+      if (!n) return null;
+      return plats.find(p => norm(p.name) === n) || plats.find(p => norm(p.nameAr) === n) ||
+        plats.find(p => norm(p.name).indexOf(n) >= 0 || n.indexOf(norm(p.name)) >= 0) || null;
+    };
+    const products = NX.state.products || [];
+    const bySku = {}, byBarcode = {}, byModel = {};
+    products.forEach(p => {
+      if (norm(p.sku)) bySku[norm(p.sku)] = p;
+      if (norm(p.barcode)) byBarcode[norm(p.barcode)] = p;
+      if (norm(p.model)) (byModel[norm(p.model)] = byModel[norm(p.model)] || []).push(p);
+    });
+
+    const items = [];
+    for (let i = hIdx + 1; i < rows.length; i++) {
+      const row = rows[i] || [];
+      const g = k => (map[k] >= 0 ? row[map[k]] : '');
+      const orderNo = String(g('orderNo') || '').trim();
+      const sku = String(g('sku') || '').trim();
+      const mSku = String(g('marketSku') || '').trim();
+      const qtyRaw = g('qty');
+      const allEmpty = !orderNo && !sku && !mSku && (qtyRaw === '' || qtyRaw === undefined || qtyRaw === null);
+      if (allEmpty) continue;
+
+      const it = { rowNo: i + 1, orderNo, sku, marketSku: mSku, platformName: String(g('platform') || '').trim(),
+        qty: 0, price: 0, date: '', status: '', reason: '', productId: '', platformId: '', line: null, orderKey: '' };
+
+      /* الطلب */
+      if (!orderNo) { it.status = 'error'; it.reason = NX.t('si.eOrder'); items.push(it); continue; }
+      /* الكمية والسعر */
+      const qty = numOf(qtyRaw);
+      if (qty === null || qty <= 0) { it.status = 'error'; it.reason = NX.t('si.eQty'); items.push(it); continue; }
+      const price = numOf(g('price'));
+      if (price === null || price <= 0) { it.status = 'error'; it.reason = NX.t('si.ePrice'); items.push(it); continue; }
+      it.qty = NX.round(qty, 3); it.price = NX.round(price, 2);
+      /* التاريخ */
+      const dstr = parseDate(g('date'));
+      if (!dstr) { it.status = 'error'; it.reason = NX.t('si.eDate'); items.push(it); continue; }
+      it.date = dstr;
+      /* المنصة */
+      const pf = findPlatform(it.platformName);
+      if (!pf) { it.status = 'error'; it.reason = NX.t('si.ePlatform') + (it.platformName ? ' (' + it.platformName + ')' : ''); items.push(it); continue; }
+      it.platformId = pf.id;
+      /* المنتج */
+      let p = null;
+      if (sku && bySku[norm(sku)]) p = bySku[norm(sku)];
+      if (!p && mSku) p = bySku[norm(mSku)] || byBarcode[norm(mSku)] || null;
+      if (!p && mSku) { const arr = byModel[norm(mSku)]; if (arr && arr.length === 1) p = arr[0]; }
+      if (!p && sku) {
+        p = byBarcode[norm(sku)] || null;
+        if (!p) { const arr = byModel[norm(sku)]; if (arr && arr.length === 1) p = arr[0]; }
+      }
+      if (!p) { it.status = 'error'; it.reason = NX.t('si.eProduct') + (sku || mSku ? ' (' + (sku || mSku) + ')' : ''); items.push(it); continue; }
+      it.productId = p.id;
+      it.orderKey = pf.id + '|' + orderNo;
+      it.status = 'ok';
+      items.push(it);
+    }
+
+    /* تكرار داخل الملف + تكرار مع المسجّل مسبقاً */
+    const seen = {};
+    items.forEach(x => {
+      if (x.status !== 'ok') return;
+      const k = x.orderKey + '|' + x.productId + '|' + x.qty;
+      if (!seen[k]) { seen[k] = x; return; }
+      x.status = 'dupe'; x.reason = NX.t('si.eDupFile');
+    });
+    const st = NX.state;
+    const orderExists = {};
+    (st.orders || []).forEach(o => { orderExists[o.platformId + '|' + o.orderNo] = o; });
+    items.forEach(x => {
+      if (x.status !== 'ok') return;
+      const o = orderExists[x.orderKey];
+      if (!o) return;
+      const dup = (st.orderItems || []).some(li => li.orderId === o.id && li.productId === x.productId && NX.numOr(li.qty, 0) === x.qty);
+      if (dup) { x.status = 'dupe'; x.reason = NX.t('si.eDupDb'); }
+    });
+
+    const ok = items.filter(x => x.status === 'ok');
+    const orders = {};
+    ok.forEach(x => { orders[x.orderKey] = 1; });
+
+    return {
+      header, map, items, fileName: parsed.fileName || (file && file.name) || '',
+      counts: {
+        rows: items.length, ok: ok.length,
+        dupe: items.filter(x => x.status === 'dupe').length,
+        error: items.filter(x => x.status === 'error').length,
+        orders: Object.keys(orders).length,
+        qty: NX.round(NX.sum(ok, x => x.qty), 3),
+        gross: NX.round(NX.sum(ok, x => x.price * x.qty), 2)
+      }
+    };
+  }
+
+  /* ---------- المعاينة ---------- */
+  function openPreview(parsed, fileName) {
+    const it = parsed.items;
+    const c = parsed.counts;
+    const label = { ok: ['si.sOk', 'b-pos'], dupe: ['si.sDupe', 'b-warn'], error: ['si.sErr', 'b-neg'] };
+    const show = it.filter(x => x.status !== 'ok').concat(it.filter(x => x.status === 'ok'));
+
+    const body = '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('si.previewHint') + '</div></div>' +
+      '<div class="grid g-kpi mt12">' +
+      NX.kpi({ label: NX.t('si.kRows'), value: NX.num(c.rows, 0), icon: 'layers' }) +
+      NX.kpi({ label: NX.t('si.kOrders'), value: NX.num(c.orders, 0), icon: 'money', k: 'k-info' }) +
+      NX.kpi({ label: NX.t('si.kOk'), value: NX.num(c.ok, 0), icon: 'check', k: 'k-pos' }) +
+      NX.kpi({ label: NX.t('si.kBad'), value: NX.num(c.dupe + c.error, 0), icon: 'alert', k: 'k-neg' }) +
+      '</div>' +
+      '<div class="form-grid mt12">' +
+      NX.fieldHtml({ key: 'siStatus', label: NX.t('si.status'), type: 'select', placeholder: false,
+        options: [{ value: 'delivered', label: NX.t('sal.status.delivered') }, { value: 'shipped', label: NX.t('sal.status.shipped') }, { value: 'processing', label: NX.t('sal.status.processing') }, { value: 'new', label: NX.t('sal.status.new') }],
+        hint: NX.t('si.statusHint') }, 'delivered') +
+      NX.fieldHtml({ key: 'siStock', label: NX.t('si.deduct'), type: 'checkbox', hint: NX.t('si.deductHint') }, true) +
+      '</div>' +
+      '<div class="row gap8 mt12" style="align-items:center"><select class="inp" id="siFilter" style="max-width:220px">' +
+      [['all', NX.t('si.fAll')], ['ok', NX.t('si.fOk')], ['bad', NX.t('si.fBad')]].map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') +
+      '</select><span class="mini">' + NX.t('si.kValue') + ': <b>' + NX.money(c.gross) + '</b> · ' + NX.num(c.qty, 0) + ' ' + NX.t('w.units') + '</span></div>' +
+      '<div class="tw mt12" style="max-height:44vh;overflow:auto"><table class="dt"><thead><tr>' +
+      '<th style="width:56px">#</th><th>' + NX.t('w.date') + '</th><th>' + NX.t('w.orderNo') + '</th>' +
+      '<th>' + NX.t('w.product') + '</th><th class="num">' + NX.t('w.qty') + '</th><th class="num">' + NX.t('si.unit') + '</th>' +
+      '<th>' + NX.t('w.platform') + '</th><th>' + NX.t('w.status') + '</th></tr></thead><tbody>' +
+      show.map(x => {
+        const p = NX.state.products.find(pp => pp.id === x.productId);
+        return '<tr data-st="' + x.status + '">' +
+          '<td class="mono">' + x.rowNo + '</td><td>' + (x.date ? NX.date(x.date) : '—') + '</td>' +
+          '<td class="mono">' + NX.esc(x.orderNo || '—') + '</td>' +
+          '<td>' + NX.esc(p ? (p.name + ' · ' + (p.sku || p.model)) : (x.sku || x.marketSku || '—')) + '</td>' +
+          '<td class="num">' + NX.num(x.qty, 0) + '</td><td class="num">' + NX.money(x.price) + '</td>' +
+          '<td>' + NX.esc(x.platformName || '—') + '</td>' +
+          '<td>' + NX.badge(NX.t(label[x.status][0]), label[x.status][1]) + (x.reason ? '<div class="mini">' + NX.esc(x.reason) + '</div>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    const m = NX.modal({
+      title: NX.t('si.title') + (parsed.fileName ? ' — «' + parsed.fileName + '»' : ''), size: 'wide', body,
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        {
+          label: NX.t('si.apply') + (c.ok ? ' (' + c.ok + ')' : ''), cls: 'primary', onClick: a => {
+            if (!c.ok) { NX.toast(NX.t('si.none'), 'warn'); return; }
+            const opts = NX.readForm(a.body, [{ key: 'siStatus' }, { key: 'siStock', type: 'checkbox' }]);
+            const res = apply(it, opts);
+            a.close();
+            NX.render();
+            NX.toast(NX.t('si.done', { o: res.orders, r: res.rows }), 'ok');
+          }
+        }
+      ]
+    });
+    const f = m.body.querySelector('#siFilter');
+    const tbody = m.body.querySelector('tbody');
+    if (f) f.onchange = () => {
+      const v = f.value;
+      Array.prototype.forEach.call(tbody.querySelectorAll('tr'), tr => {
+        const s2 = tr.getAttribute('data-st');
+        tr.style.display = (v === 'all' || (v === 'ok' ? s2 === 'ok' : s2 !== 'ok')) ? '' : 'none';
+      });
+    };
+    return m;
+  }
+
+  /* ---------- التطبيق ---------- */
+  function apply(items, opts) {
+    const o = opts || {};
+    const st = NX.state;
+    const status = o.siStatus || 'delivered';
+    const deduct = o.siStock !== false;
+    const valid = items.filter(x => x.status === 'ok');
+    const importId = NX.uid('simp');
+    const groups = {};
+    valid.forEach(x => { (groups[x.orderKey] = groups[x.orderKey] || []).push(x); });
+
+    let ordersCreated = 0, rows = 0;
+    Object.keys(groups).forEach(key => {
+      const list = groups[key].slice().sort((a, b) => a.date < b.date ? -1 : 1);
+      const first = list[0];
+      const orderNo = first.orderNo;
+      const platformId = first.platformId;
+      let order = st.orders.find(x => x.orderNo === orderNo && x.platformId === platformId);
+      if (!order) {
+        order = NX.DB.add('orders', {
+          orderNo, platformId, orderDate: first.date, saleDate: first.date, status,
+          deliveryStatus: status === 'delivered' ? 'delivered' : (status === 'shipped' ? 'shipped' : 'pending'),
+          returnStatus: 'none', customer: '', notes: 'Excel import', importId, demo: false
+        }, { silent: true });
+        ordersCreated++;
+      }
+      const pf = st.platforms.find(p => p.id === platformId);
+      list.forEach(x => {
+        const p = st.products.find(pp => pp.id === x.productId);
+        if (!p) return;
+        const calc = NX.buildOrderLine(p, pf, x.qty, x.price);
+        NX.DB.add('orderItems', Object.assign({ orderId: order.id, status, demo: false, importId }, calc), { silent: true });
+        rows++;
+        if (deduct && (status === 'delivered' || status === 'shipped')) {
+          NX.DB.add('movements', { productId: p.id, type: 'out', qty: -x.qty, date: x.date, ref: orderNo, note: 'بيع', demo: false }, { silent: true });
+        }
+      });
+    });
+
+    NX.DB.add('importLogs', { ts: new Date().toISOString(), fileName: '', rows, dupes: items.filter(x => x.status === 'dupe').length, missing: items.filter(x => x.status === 'error').length, target: 'sales-template', demo: false });
+    NX.DB.save();
+    NX.DB.log('import', 'orders', importId, 'sales template → ' + ordersCreated + ' orders, ' + rows + ' lines');
+    return { orders: ordersCreated, rows };
+  }
+
+  async function run() {
+    const file = await NX.pickFile('.xlsx,.xlsm,.csv');
+    if (!file) return;
+    let parsed;
+    try { parsed = await parse(file); }
+    catch (e) {
+      console.error(e);
+      NX.toast(e && e.message === 'XLS_FORMAT' ? NX.t('tpl.xlsUnsupported') : NX.t('tpl.readError'), 'err');
+      return;
+    }
+    if (!parsed.items.length) { NX.toast(NX.t('tpl.noRows'), 'warn'); return; }
+    openPreview(parsed);
+  }
+
+  return { COLS, MAIN, REF, sheets, download, parse, openPreview, apply, run, parseDate };
 })();
 
 
