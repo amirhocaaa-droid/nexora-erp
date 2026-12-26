@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 4.3 — منصات جاهزة وخفض المخزون بالمبيعات', 'Version 4.3 — ready platforms & stock deduction'],
+    'app.ver': ['الإصدار 4.4 — عقود الشحن PDF', 'Version 4.4 — shipping contract PDFs'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1644,6 +1644,27 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'sal.status.cancelled': ['ملغي', 'Cancelled'],
     'sal.status.returned': ['مرتجع', 'Returned'],
     'sal.status.refunded': ['مسترد', 'Refunded'],
+    'doc.title': ['عقد الشركة (PDF)', 'Company contract (PDF)'],
+    'doc.btn': ['عقد PDF', 'Contract PDF'],
+    'doc.col': ['ملف العقد', 'Contract file'],
+    'doc.attach': ['إرفاق', 'Attach'],
+    'doc.companyTitle': ['ملفات عقد الشركة', 'Company contract files'],
+    'doc.contractTitle': ['ملفات عقد الشحن', 'Shipping contract files'],
+    'doc.hint': ['ارفع عقد الشركة بصيغة PDF — يُحفظ داخل النظام ويُفتح من هنا في أي وقت، وكل شركة ملفها الخاص.', 'Upload the company contract as PDF — stored inside the app, open it any time. Each company keeps its own files.'],
+    'doc.name': ['الملف', 'File'],
+    'doc.size': ['الحجم', 'Size'],
+    'doc.when': ['تاريخ الرفع', 'Uploaded'],
+    'doc.by': ['رفعه', 'By'],
+    'doc.open': ['فتح', 'Open'],
+    'doc.total': ['إجمالي حجم الملفات', 'Total size'],
+    'doc.empty': ['لا ملفات مرفوعة بعد', 'No files uploaded yet'],
+    'doc.limit': ['الحد الأقصى للملف {n} · PDF فقط', 'Max file size {n} · PDF only'],
+    'doc.upload': ['رفع ملف PDF', 'Upload PDF'],
+    'doc.added': ['تم رفع العقد', 'Contract uploaded'],
+    'doc.syncWarn': ['الملف كبير — قد لا يُزامن سحابياً', 'Large file — may not sync to cloud'],
+    'doc.onlyPdf': ['الملف يجب أن يكون PDF', 'The file must be a PDF'],
+    'doc.tooBig': ['الملف أكبر من الحد ({n})', 'File exceeds the limit ({n})'],
+    'doc.confirmDel': ['حذف الملف؟', 'Delete the file?'],
     'si.btnTpl': ['قالب المبيعات (Excel)', 'Sales template (Excel)'],
     'si.btnImp': ['رفع قالب المبيعات', 'Upload sales template'],
     'si.title': ['مراجعة إدخال المبيعات', 'Review sales entry'],
@@ -2963,7 +2984,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.3';
+NX.APP_VERSION = '4.4';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -10137,6 +10158,13 @@ NX.page('carriers', {
         return NX.render();
       }
 
+      const cdocCar = e.target.closest('[data-car-doc]');
+      if (cdocCar) {
+        const carId = cdocCar.getAttribute('data-car-doc');
+        const car = st.carriers.find(c => c.id === carId) || {};
+        return NX.docs.modal('carriers', carId, NX.t('doc.companyTitle') + ' — ' + (NX.lang === 'ar' ? (car.nameAr || car.name || '') : (car.name || '')));
+      }
+
       const ed = e.target.closest('[data-car-edit]');
       if (ed) { if (!NX.requireManage('carriers')) return; return carForm(st.carriers.find(c => c.id === ed.getAttribute('data-car-edit'))); }
 
@@ -10148,11 +10176,15 @@ NX.page('carriers', {
         return contractForm(c ? c.carrierId : null, c);
       }
 
+      /* ملف عقد PDF — لكل شركة على حدة */
+      const cdoc = e.target.closest('[data-ct-doc]');
+      if (cdoc) return NX.docs.modal('carrierContracts', cdoc.getAttribute('data-ct-doc'), NX.t('doc.contractTitle'));
+
       const ce = e.target.closest('[data-ct-edit]');
       if (ce) {
         const c = st.carrierContracts.find(x => x.id === ce.getAttribute('data-ct-edit'));
         if (!NX.requireManage('carriers')) return;
-        return contractForm(c.carrierId, c);
+        return contractForm(c ? c.carrierId : null, c);
       }
 
       const cd = e.target.closest('[data-ct-del]');
@@ -10240,6 +10272,8 @@ NX.page('carriers', {
           '</div>' +
           '<div class="card-h pf-foot" style="border-top:1px solid var(--line);border-bottom:none">' +
           (manage ? '<button class="btn xs" data-car-edit="' + c.id + '">' + NX.icon('settings') + NX.t('a.edit') + '</button>' : '') +
+          '<button class="btn xs" data-car-doc="' + c.id + '" title="' + NX.t('doc.title') + '">' + NX.icon('file') + NX.t('doc.btn') +
+            ((c.docs || []).length ? ' <span class="badge b-pos">' + (c.docs || []).length + '</span>' : '') + '</button>' +
           '<button class="btn xs" data-car-contract="' + (contract ? contract.id : '') + '">' + NX.icon('calendar') + NX.t('car.contract') + '</button>' +
           '<button class="btn xs" data-car-calc="' + c.id + '">' + NX.icon('calc') + NX.t('a.calc') + '</button>' +
           '<div class="spacer"></div>' +
@@ -10281,6 +10315,13 @@ NX.page('carriers', {
             }, sortVal: r => r.daysLeft
           },
           { key: 'value', label: NX.t('car.value'), num: true, dec: 0, render: r => NX.money(r.value) },
+          {
+            key: 'docs', label: NX.t('doc.col'), render: r => {
+              const n = (r.docs || []).length;
+              return '<button class="btn xs" data-ct-doc="' + r.id + '">' + NX.icon('file') +
+                (n ? ' <b>' + NX.esc((r.docs[0] || {}).name || '') + '</b> <span class="badge b-pos">' + n + '</span>' : ' ' + NX.t('doc.attach')) + '</button>';
+            }, nosort: true
+          },
           {
             key: 'paymentDueDate', label: NX.t('car.paymentDue'), render: r => {
               if (!r.paymentDueDate) return '—';
@@ -14161,6 +14202,177 @@ NX.salesImport = (function () {
   }
 
   return { COLS, MAIN, REF, sheets, download, parse, openPreview, apply, run, parseDate };
+})();
+
+
+/* ==== 40_docs.js ==== */
+/* ============================================================
+   40. DOCUMENTS (عقود PDF — ملف لكل شركة على حدة)
+   ------------------------------------------------------------
+   • يرفق ملف PDF على أي سجل (شركة شحن / عقد شحن) في حقل docs[]
+   • يُحفظ داخل قاعدة البيانات نفسها → ينتقل مع النسخة الاحتياطية والمزامنة
+   • فتح / تنزيل / حذف لكل ملف، مع الاسم والحجم وتاريخ الرفع ومن رفعه
+   • حد أقصى 10 ميجابايت للملف، وتنبيه إن كان كبيراً على المزامنة السحابية
+   ============================================================ */
+NX.docs = (function () {
+  const MAX = 10 * 1024 * 1024;          /* 10 MB */
+  const SYNC_SOFT = 3 * 1024 * 1024;     /* تنبيه: قد لا تُزامن سحابياً */
+
+  function humanSize(b) {
+    const n = NX.numOr(b, 0);
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return NX.round(n / 1024, 1) + ' KB';
+    return NX.round(n / (1024 * 1024), 2) + ' MB';
+  }
+
+  function record(entity, id) {
+    const arr = NX.state[entity] || [];
+    return arr.find(x => x.id === id) || null;
+  }
+  function list(entity, id) {
+    const r = record(entity, id);
+    return (r && Array.isArray(r.docs)) ? r.docs.slice() : [];
+  }
+  function totalSize(entity, id) {
+    return list(entity, id).reduce((n, d) => n + NX.numOr(d.size, 0), 0);
+  }
+
+  function readAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => reject(new Error('READ_ERROR'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function add(entity, id, file) {
+    const rec = record(entity, id);
+    if (!rec) return { ok: false, reason: 'missing' };
+    if (!file) return { ok: false, reason: 'nofile' };
+    const name = String(file.name || 'document.pdf');
+    const isPdf = /\.pdf$/i.test(name) || file.type === 'application/pdf';
+    if (!isPdf) return { ok: false, reason: 'type' };
+    if (NX.numOr(file.size, 0) > MAX) return { ok: false, reason: 'size' };
+    const data = await readAsDataURL(file);
+    const doc = {
+      id: NX.uid('doc'),
+      name,
+      size: NX.numOr(file.size, 0),
+      type: 'application/pdf',
+      data,
+      at: new Date().toISOString(),
+      by: NX.session ? (NX.session.name || NX.session.username) : 'system'
+    };
+    const docs = (rec.docs || []).concat([doc]);
+    NX.DB.update(entity, id, { docs });
+    NX.DB.save();
+    NX.DB.log('docs', entity, id, name + ' · ' + humanSize(doc.size));
+    return { ok: true, doc, warnSync: doc.size >= SYNC_SOFT };
+  }
+
+  function remove(entity, id, docId) {
+    const rec = record(entity, id);
+    if (!rec) return false;
+    const docs = (rec.docs || []).filter(d => d.id !== docId);
+    NX.DB.update(entity, id, { docs });
+    NX.DB.save();
+    NX.DB.log('docs-delete', entity, id, docId);
+    return true;
+  }
+
+  /* فتح الملف: تبويب جديد (وإن مُنع → تنزيل) */
+  function openDoc(doc) {
+    if (!doc || !doc.data) return;
+    try {
+      const parts = String(doc.data).split(',');
+      const bin = atob(parts[1] || '');
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const w = window.open(url, '_blank');
+      if (!w) download(doc);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 60000);
+    } catch (e) {
+      download(doc);
+    }
+  }
+  function download(doc) {
+    if (!doc || !doc.data) return;
+    const a = document.createElement('a');
+    a.href = doc.data;
+    a.download = doc.name || 'contract.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  /* ---------- شاشة الملفات ---------- */
+  function modal(entity, id, title) {
+    const rec = record(entity, id);
+    if (!rec) return;
+    const manage = NX.canManage('carriers');
+
+    const body = () => {
+      const docs = (rec.docs || []);
+      const tot = docs.reduce((n, d) => n + NX.numOr(d.size, 0), 0);
+      return '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('doc.hint') + '</div></div>' +
+        (docs.length
+          ? '<div class="tw mt12"><table class="dt"><thead><tr><th>' + NX.t('doc.name') + '</th><th class="num">' + NX.t('doc.size') + '</th>' +
+            '<th>' + NX.t('doc.when') + '</th><th>' + NX.t('doc.by') + '</th><th></th></tr></thead><tbody>' +
+            docs.map(d => '<tr><td>' + NX.icon('file') + ' <b>' + NX.esc(d.name) + '</b></td>' +
+              '<td class="num">' + humanSize(d.size) + '</td>' +
+              '<td>' + NX.date(d.at) + '</td><td>' + NX.esc(d.by || '—') + '</td>' +
+              '<td class="num nowrap">' +
+              '<button class="btn xs" data-doc-open="' + d.id + '">' + NX.icon('eye') + ' ' + NX.t('doc.open') + '</button> ' +
+              '<button class="btn xs" data-doc-dl="' + d.id + '">' + NX.icon('download') + '</button>' +
+              (manage ? ' <button class="btn xs danger" data-doc-del="' + d.id + '">' + NX.icon('trash') + '</button>' : '') +
+              '</td></tr>').join('') + '</tbody></table></div>' +
+            '<div class="mini text-muted mt8">' + NX.t('doc.total') + ': <b>' + humanSize(tot) + '</b></div>'
+          : '<div class="mt12">' + NX.empty(NX.t('doc.empty'), 'file') + '</div>') +
+        '<div class="mini text-muted mt8">' + NX.t('doc.limit', { n: humanSize(MAX) }) + '</div>';
+    };
+
+    const m = NX.modal({
+      title: title || NX.t('doc.title'), size: 'wide', body: body(),
+      actions: [
+        { label: NX.t('a.close'), onClick: a => a.close() },
+        manage ? {
+          label: NX.t('doc.upload'), cls: 'primary', onClick: async a => {
+            const file = await NX.pickFile('.pdf,application/pdf');
+            if (!file) return;
+            const r = await add(entity, id, file);
+            if (!r.ok) {
+              NX.toast(r.reason === 'type' ? NX.t('doc.onlyPdf') : (r.reason === 'size' ? NX.t('doc.tooBig', { n: humanSize(MAX) }) : NX.t('msg.error')), 'err');
+              return;
+            }
+            m.setBody(body());
+            NX.toast(NX.t('doc.added') + (r.warnSync ? ' · ' + NX.t('doc.syncWarn') : ''), r.warnSync ? 'warn' : 'ok');
+          }
+        } : null
+      ].filter(Boolean)
+    });
+
+    m.body.addEventListener('click', async e => {
+      const docs = rec.docs || [];
+      const op = e.target.closest('[data-doc-open]');
+      if (op) { const d = docs.find(x => x.id === op.getAttribute('data-doc-open')); openDoc(d); return; }
+      const dl = e.target.closest('[data-doc-dl]');
+      if (dl) { const d = docs.find(x => x.id === dl.getAttribute('data-doc-dl')); download(d); return; }
+      const rm = e.target.closest('[data-doc-del]');
+      if (rm) {
+        if (!manage) return NX.toast(NX.t('msg.permissionDenied'), 'err');
+        const d = docs.find(x => x.id === rm.getAttribute('data-doc-del'));
+        if (!await NX.confirm({ message: NX.t('doc.confirmDel'), body: NX.esc(d ? d.name : '') })) return;
+        remove(entity, id, rm.getAttribute('data-doc-del'));
+        m.setBody(body());
+        NX.toast(NX.t('msg.deleted'), 'ok');
+      }
+    });
+    return m;
+  }
+
+  return { MAX, humanSize, list, totalSize, add, remove, openDoc, download, modal };
 })();
 
 
