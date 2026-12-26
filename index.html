@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 4.4 — عقود الشحن PDF', 'Version 4.4 — shipping contract PDFs'],
+    'app.ver': ['الإصدار 4.5 — عقود PDF كبيرة الحجم', 'Version 4.5 — large contract PDFs'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1659,6 +1659,8 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'doc.total': ['إجمالي حجم الملفات', 'Total size'],
     'doc.empty': ['لا ملفات مرفوعة بعد', 'No files uploaded yet'],
     'doc.limit': ['الحد الأقصى للملف {n} · PDF فقط', 'Max file size {n} · PDF only'],
+    'doc.storedWhere': ['الملفات محفوظة على هذا الجهاز بمساحة واسعة (لا تُزامن سحابياً)', 'Files are stored on this device in wide storage (not cloud-synced)'],
+    'doc.loadFail': ['تعذّر قراءة الملف من هذا الجهاز — أعد رفعه', 'Could not read the file on this device — re-upload it'],
     'doc.upload': ['رفع ملف PDF', 'Upload PDF'],
     'doc.added': ['تم رفع العقد', 'Contract uploaded'],
     'doc.syncWarn': ['الملف كبير — قد لا يُزامن سحابياً', 'Large file — may not sync to cloud'],
@@ -2984,7 +2986,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.4';
+NX.APP_VERSION = '4.5';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -14210,13 +14212,17 @@ NX.salesImport = (function () {
    40. DOCUMENTS (عقود PDF — ملف لكل شركة على حدة)
    ------------------------------------------------------------
    • يرفق ملف PDF على أي سجل (شركة شحن / عقد شحن) في حقل docs[]
-   • يُحفظ داخل قاعدة البيانات نفسها → ينتقل مع النسخة الاحتياطية والمزامنة
-   • فتح / تنزيل / حذف لكل ملف، مع الاسم والحجم وتاريخ الرفع ومن رفعه
-   • حد أقصى 10 ميجابايت للملف، وتنبيه إن كان كبيراً على المزامنة السحابية
+   • ملفات العقود كبيرة → تُحفظ بايتاتها في التخزين الواسع (IndexedDB) بلا حد عملي
+     وتبقى بياناتها الوصفية فقط داخل قاعدة البيانات (الاسم/الحجم/التاريخ/مَن رفع)
+     فالحفظ والمزامنة تبقى سريعة ولا تتضخم
+   • فتح / تنزيل / حذف لكل ملف على حدة
+   • حد أقصى 50 ميجابايت للملف (وسقوط آمن إلى داخل القاعدة إن كان الـ IDB غير متاح)
    ============================================================ */
 NX.docs = (function () {
-  const MAX = 10 * 1024 * 1024;          /* 10 MB */
-  const SYNC_SOFT = 3 * 1024 * 1024;     /* تنبيه: قد لا تُزامن سحابياً */
+  const MAX = 50 * 1024 * 1024;          /* 50 MB للملف الواحد */
+  const MAX_INLINE = 4 * 1024 * 1024;    /* إن لم يتوفر التخزين الواسع */
+  const SYNC_SOFT = 3 * 1024 * 1024;     /* تنبيه عند الحفظ داخل القاعدة */
+  const key = id => 'nxdoc:' + id;
 
   function humanSize(b) {
     const n = NX.numOr(b, 0);
@@ -14246,6 +14252,15 @@ NX.docs = (function () {
     });
   }
 
+  function readAsBytes(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(new Uint8Array(r.result));
+      r.onerror = () => reject(new Error('READ_ERROR'));
+      r.readAsArrayBuffer(file);
+    });
+  }
+
   async function add(entity, id, file) {
     const rec = record(entity, id);
     if (!rec) return { ok: false, reason: 'missing' };
@@ -14253,27 +14268,40 @@ NX.docs = (function () {
     const name = String(file.name || 'document.pdf');
     const isPdf = /\.pdf$/i.test(name) || file.type === 'application/pdf';
     if (!isPdf) return { ok: false, reason: 'type' };
-    if (NX.numOr(file.size, 0) > MAX) return { ok: false, reason: 'size' };
-    const data = await readAsDataURL(file);
+    const size = NX.numOr(file.size, 0);
+    const wide = !!(NX.IDB && NX.IDB.supported && NX.IDB.supported());
+    if (size > MAX) return { ok: false, reason: 'size' };
+    if (!wide && size > MAX_INLINE) return { ok: false, reason: 'size' };
+
+    const bytes = await readAsBytes(file);
     const doc = {
       id: NX.uid('doc'),
-      name,
-      size: NX.numOr(file.size, 0),
-      type: 'application/pdf',
-      data,
+      name, size, type: 'application/pdf',
       at: new Date().toISOString(),
-      by: NX.session ? (NX.session.name || NX.session.username) : 'system'
+      by: NX.session ? (NX.session.name || NX.session.username) : 'system',
+      stored: 'inline'
     };
+
+    if (wide) {
+      const okPut = await NX.IDB.put(key(doc.id), bytes);
+      if (okPut) doc.stored = 'idb';
+    }
+    if (doc.stored !== 'idb') {
+      /* سقوط آمن: تُحفظ البايتات داخل القاعدة (ملفات صغيرة فقط) */
+      doc.data = await readAsDataURL(file);
+    }
+
     const docs = (rec.docs || []).concat([doc]);
     NX.DB.update(entity, id, { docs });
     NX.DB.save();
-    NX.DB.log('docs', entity, id, name + ' · ' + humanSize(doc.size));
-    return { ok: true, doc, warnSync: doc.size >= SYNC_SOFT };
+    NX.DB.log('docs', entity, id, name + ' · ' + humanSize(size) + ' · ' + doc.stored);
+    return { ok: true, doc, warnSync: doc.stored !== 'idb' && size >= SYNC_SOFT, local: doc.stored === 'idb' };
   }
 
   function remove(entity, id, docId) {
     const rec = record(entity, id);
     if (!rec) return false;
+    if (NX.IDB && NX.IDB.supported && NX.IDB.supported()) { try { NX.IDB.del(key(docId)); } catch (e) { } }
     const docs = (rec.docs || []).filter(d => d.id !== docId);
     NX.DB.update(entity, id, { docs });
     NX.DB.save();
@@ -14281,30 +14309,49 @@ NX.docs = (function () {
     return true;
   }
 
+  function base64ToBytes(dataUrl) {
+    const bin = atob(String(dataUrl).split(',')[1] || '');
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  async function bytesOf(doc) {
+    if (!doc) return null;
+    if (doc.stored === 'idb') {
+      const b = await NX.IDB.get(key(doc.id));
+      if (!b) return null;
+      return b instanceof Uint8Array ? b : new Uint8Array(b);
+    }
+    if (doc.data) return base64ToBytes(doc.data);
+    return null;
+  }
+
   /* فتح الملف: تبويب جديد (وإن مُنع → تنزيل) */
-  function openDoc(doc) {
-    if (!doc || !doc.data) return;
+  async function openDoc(doc) {
+    const bytes = await bytesOf(doc);
+    if (!bytes) { NX.toast(NX.t('doc.loadFail'), 'err'); return; }
     try {
-      const parts = String(doc.data).split(',');
-      const bin = atob(parts[1] || '');
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      const w = window.open(url, '_blank');
-      if (!w) download(doc);
+      const win = window.open(url, '_blank');
+      if (!win) saveBytes(bytes, doc.name);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 60000);
     } catch (e) {
-      download(doc);
+      saveBytes(bytes, doc.name);
     }
   }
-  function download(doc) {
-    if (!doc || !doc.data) return;
-    const a = document.createElement('a');
-    a.href = doc.data;
-    a.download = doc.name || 'contract.pdf';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  function saveBytes(bytes, name) {
+    try {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = name || 'contract.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 10000);
+    } catch (e) { NX.toast(NX.t('doc.loadFail'), 'err'); }
+  }
+  async function download(doc) {
+    const bytes = await bytesOf(doc);
+    if (!bytes) { NX.toast(NX.t('doc.loadFail'), 'err'); return; }
+    saveBytes(bytes, doc.name);
   }
 
   /* ---------- شاشة الملفات ---------- */
@@ -14330,7 +14377,7 @@ NX.docs = (function () {
               '</td></tr>').join('') + '</tbody></table></div>' +
             '<div class="mini text-muted mt8">' + NX.t('doc.total') + ': <b>' + humanSize(tot) + '</b></div>'
           : '<div class="mt12">' + NX.empty(NX.t('doc.empty'), 'file') + '</div>') +
-        '<div class="mini text-muted mt8">' + NX.t('doc.limit', { n: humanSize(MAX) }) + '</div>';
+        '<div class="mini text-muted mt8">' + NX.t('doc.limit', { n: humanSize(MAX) }) + ' · ' + NX.t('doc.storedWhere') + '</div>';
     };
 
     const m = NX.modal({
