@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 3.9.1 — قالب أسعار فارغ', 'Version 3.9.1 — empty price template'],
+    'app.ver': ['الإصدار 4.0 — تسويق المنصات', 'Version 4.0 — platform marketing'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1112,6 +1112,66 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'prT.wZero': ['سعر صفر — سيمسح سعر البيع الحالي', 'Zero price — current selling price will be cleared'],
     'prT.wBig': ['تغيّر كبير في السعر', 'Large price change'],
     'prT.wBelowCost': ['أقل من سعر التكلفة', 'Below cost'],
+    'acc.genExpenses': ['قيود المصروفات (وتسويق المنصات)', 'Expense entries (incl. marketing)'],
+    'nav.marketing': ['تسويق المنصات', 'Platform marketing'],
+    'rep.marketing': ['تسويق المنصات (ميزانيات ومصروف)', 'Platform marketing (budgets & spend)'],
+    'mk.title': ['تسويق المنصات', 'Platform marketing'],
+    'mk.sub': ['ميزانية افتتاحية لكل منصة على فترة محددة، وتحسب الميزانية النهائية والمصروف تلقائياً', 'Opening budget per platform over a period; closing budget and spend are calculated automatically'],
+    'mk.add': ['حملة تسويق جديدة', 'New marketing campaign'],
+    'mk.edit': ['تعديل الحملة', 'Edit campaign'],
+    'mk.campaign': ['الحملة', 'Campaign'],
+    'mk.name': ['اسم الحملة (اختياري)', 'Campaign name (optional)'],
+    'mk.nameHint': ['مثال: إعلانات نوفمبر — سناب', 'e.g. November ads — Snap'],
+    'mk.platform': ['المنصة', 'Platform'],
+    'mk.period': ['الفترة', 'Period'],
+    'mk.startDate': ['بداية الفترة', 'Start date'],
+    'mk.endDate': ['نهاية الفترة', 'End date'],
+    'mk.openBudget': ['ميزانية افتتاحية', 'Opening budget'],
+    'mk.openBudgetHint': ['المبلغ المخصص للتسويق في بداية الفترة', 'Amount allocated at the start of the period'],
+    'mk.spentCol': ['المصروف', 'Spent'],
+    'mk.closing': ['الميزانية النهائية خلال الفترة', 'Closing budget for the period'],
+    'mk.used': ['الاستهلاك', 'Used'],
+    'mk.kActive': ['حملات نشطة', 'Active campaigns'],
+    'mk.kActiveSub': ['حملات جارية الآن', 'Running now'],
+    'mk.kBudget': ['إجمالي الميزانيات', 'Total budgets'],
+    'mk.kSpent': ['إجمالي المصروف', 'Total spent'],
+    'mk.kLeft': ['المتبقي', 'Remaining'],
+    'mk.kCampaigns': ['عدد الحملات', 'Campaigns'],
+    'mk.campaignsN': ['عدد الحملات', 'Campaigns'],
+    'mk.campaignsList': ['تفصيل الحملات', 'Campaign breakdown'],
+    'mk.stActive': ['جارية', 'Active'],
+    'mk.stUpcoming': ['لم تبدأ', 'Upcoming'],
+    'mk.stEnded': ['انتهت', 'Ended'],
+    'mk.closed': ['مقفلة', 'Closed'],
+    'mk.daysLeft': ['باقي {n} يوم', '{n} days left'],
+    'mk.days': ['{n} يوم', '{n} days'],
+    'mk.today': ['اليوم', 'today'],
+    'mk.details': ['تفاصيل الحملة والمصروفات', 'Campaign details & spend'],
+    'mk.addSpend': ['تسجيل مصروف', 'Record spend'],
+    'mk.noSpends': ['لا مصروفات مسجّلة على هذه الحملة بعد', 'No spend recorded on this campaign yet'],
+    'mk.leftNow': ['المتبقي من الميزانية: {n} ر.س', 'Budget remaining: {n} SAR'],
+    'mk.spendAdded': ['تم تسجيل المصروف وقيْده في الحسابات', 'Spend recorded and posted to accounts'],
+    'mk.spendSaved': ['تم حفظ المصروف', 'Spend saved'],
+    'mk.byPlatform': ['تسويق حسب المنصة', 'Marketing by platform'],
+    'mk.pfTitle': ['تسويق المنصات (حملات)', 'Platform marketing (campaigns)'],
+    'mk.alertsBox': ['تنبيهات التسويق', 'Marketing alerts'],
+    'mk.alertEnded': ['انتهت فترة تسويق {p} — الميزانية النهائية {n} ر.س', 'Marketing period ended for {p} — closing budget {n} SAR'],
+    'mk.alertSoon': ['تنتهي فترة تسويق {p} خلال {n}', 'Marketing period for {p} ends in {n}'],
+    'mk.alertOver': ['تجاوزت ميزانية تسويق {p} بـ {n} ر.س', 'Marketing budget of {p} exceeded by {n} SAR'],
+    'mk.toastEnded': ['انتهت فترة تسويق {p} · الميزانية النهائية {n} ر.س', 'Marketing period ended for {p} · closing budget {n} SAR'],
+    'mk.toastMore': ['+{n} حملات تسويق منتهية أخرى — راجع الصفحة', '+{n} more ended campaigns — open the page'],
+    'mk.empty': ['لا حملات تسويق بعد', 'No marketing campaigns yet'],
+    'mk.emptyHint': ['أضف حملة لكل منصة: ميزانية افتتاحية + فترة، ثم سجّل المصروفات لتُحسب الميزانية النهائية تلقائياً.', 'Add a campaign per platform: opening budget + period, then record spend — the closing budget is calculated automatically.'],
+    'mk.needPlatform': ['اختر المنصة', 'Choose a platform'],
+    'mk.needBudget': ['الميزانية الافتتاحية يجب أن تكون أكبر من صفر', 'Opening budget must be greater than zero'],
+    'mk.needDates': ['تاريخ النهاية يجب أن يكون بعد البداية', 'End date must be after the start date'],
+    'mk.needAmount': ['أدخل مبلغاً أكبر من صفر', 'Enter an amount greater than zero'],
+    'mk.confirmClose': ['إقفال الحملة؟', 'Close the campaign?'],
+    'mk.confirmCloseBody': ['ستُقفل الحملة وتُثبَّت الميزانية النهائية بمقدار المتبقي الحالي.', 'The campaign will be closed and the current remaining amount becomes final.'],
+    'mk.confirmDel': ['حذف الحملة؟', 'Delete the campaign?'],
+    'mk.confirmDelBody': ['ستُحذف الحملة ومصروفاتها المرتبطة، وتُزال قيود المصروفات من الحسابات.', 'The campaign and its spends are deleted, and their expenses are removed from accounting.'],
+    'mk.close': ['إقفال الحملة', 'Close campaign'],
+    'mk.confirmCloseBtn': ['إقفال', 'Close'],
     'prT.filterAll': ['كل الصفوف', 'All rows'],
     'prT.filterChanged': ['المتغيّرة فقط', 'Changed only'],
     'prT.filterWarn': ['التنبيهات فقط', 'Warnings only'],
@@ -2849,14 +2909,14 @@ NX.XLSX = (function () {
    Tables: users, supplierGroups, suppliers, products, purchaseInvoices,
    purchaseItems, priceHistory, movements, platforms, pricingRules,
    templates, orders, orderItems, returns, agentSupports, expenses,
-   importLogs, templateRuns, auditLogs, meta
+   importLogs, templateRuns, auditLogs, marketingCampaigns, marketingSpends, meta
    ============================================================ */
 /* ⚠️ لا تغيّر هذا الاسم أبداً — هو مفتاح بيانات المستخدمين في المتصفح.
    تغييره = فقدان كل ما أدخله المستخدم بعد أي تحديث. */
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '3.9.1';
+NX.APP_VERSION = '4.0';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -2930,7 +2990,8 @@ NX.DB = (function () {
     'returns', 'agentSupports', 'expenses', 'importLogs', 'templateRuns', 'auditLogs',
     'carriers', 'carrierContracts',
     'accounts', 'journals', 'entries', 'entryLines',
-    'purchaseOrders', 'purchaseOrderItems'];
+    'purchaseOrders', 'purchaseOrderItems',
+    'marketingCampaigns', 'marketingSpends'];
 
   function emptyState() {
     const s = { meta: defaultMeta() };
@@ -3246,7 +3307,8 @@ NX.Seed = (function () {
     ['5020', 'عمولات ورسوم المنصات', 'Marketplace fees', 'expense'],
     ['5030', 'مصاريف الشحن', 'Shipping expense', 'expense'],
     ['5040', 'دعم الوكيل', 'Agent support', 'expense'],
-    ['5050', 'مصاريف تشغيلية', 'Operating expenses', 'expense']
+    ['5050', 'مصاريف تشغيلية', 'Operating expenses', 'expense'],
+    ['5060', 'مصاريف تسويق المنصات', 'Marketing expense', 'expense']
   ];
   const JOURNALS = [
     ['GEN', 'يومية عامة', 'Miscellaneous', 'general', '1010'],
@@ -3979,13 +4041,15 @@ NX.A = (function () {
     const t = totals(ls);
     const pur = purchases(f).totals;
     const exps = S().expenses.filter(e => (!f || !f.from || e.date >= f.from) && (!f || !f.to || e.date <= f.to));
-    const otherExpenses = NX.round(NX.sum(exps, e => e.amount), 2);
-    const operating = NX.round(t.netProfit - otherExpenses, 2);
+    const mkExp = exps.filter(e => e.source === 'marketing' || String(e.category || '').indexOf('تسويق') >= 0);
+    const marketingCampaigns = NX.round(NX.sum(mkExp, e => e.amount), 2);
+    const otherExpenses = NX.round(NX.sum(exps.filter(e => mkExp.indexOf(e) < 0), e => e.amount), 2);
+    const operating = NX.round(t.netProfit - otherExpenses - marketingCampaigns, 2);
     return {
       revenue: t.revenue, cogs: t.cogs, grossProfit: NX.round(t.revenue - t.cogs, 2),
       commission: t.commissionNet, shipping: t.shipping, service: t.serviceNet, payment: t.paymentNet,
       marketing: t.marketing, coupon: t.coupon, agent: t.agent, fees: t.feesNet,
-      tradingProfit: t.netProfit, otherExpenses, expenses: exps,
+      tradingProfit: t.netProfit, otherExpenses, marketingCampaigns, marketingList: mkExp, expenses: exps,
       operatingProfit: operating, margin: t.margin, operatingMargin: t.revenue ? NX.round(operating / t.revenue * 100, 2) : 0,
       grossSales: t.gross, outputVat: t.outputVat, purchases: pur, totals: t,
       operatingMarginPct: t.revenue ? NX.round(operating / t.revenue * 100, 2) : 0
@@ -4548,6 +4612,22 @@ NX.acc = (function () {
     };
   }
 
+  /* قيد مصروف آلي (يشمل مصروفات تسويق المنصات) */
+  function expenseEntry(exp) {
+    const amount = money(exp.amount);
+    if (!amount) return null;
+    const marketing = exp.source === 'marketing' || String(exp.category || '').indexOf('تسويق') >= 0;
+    const lines = [
+      { accountId: accOf(marketing ? '5060' : '5050'), label: exp.name || 'مصروف', debit: amount, credit: 0 },
+      { accountId: accOf('1010'), label: 'صرف نقدي', debit: 0, credit: amount }
+    ];
+    return {
+      journalId: 'jrn_GEN', date: exp.date || NX.today(), ref: exp.name || '', partner: '',
+      narration: 'قيد مصروف آلي — ' + (exp.name || ''),
+      source: 'expense', sourceId: exp.id, lines
+    };
+  }
+
   function generate(kind) {
     const out = { created: 0, skipped: 0, errors: [] };
     const has = (src, id) => st().entries.some(e => e.source === src && e.sourceId === id);
@@ -4557,11 +4637,15 @@ NX.acc = (function () {
       const r = create(Object.assign({}, cfg, { post: true }));
       if (r.ok) out.created++; else { out.errors.push(r.reason); }
     };
-    if (kind !== 'purchase') {
+    const want = k => !kind || kind === 'all' || kind === k;
+    if (want('sale')) {
       st().orders.filter(o => o.status !== 'cancelled').forEach(o => run(saleEntry(o), 'sale', o.id));
     }
-    if (kind !== 'sale') {
+    if (want('purchase')) {
       st().purchaseInvoices.filter(i => i.status !== 'cancelled').forEach(i => run(purchaseEntry(i), 'purchase', i.id));
+    }
+    if (want('expense')) {
+      (st().expenses || []).forEach(x => run(expenseEntry(x), 'expense', x.id));
     }
     if (out.created) NX.DB.save();
     NX.DB.log('generate', 'entries', '', kind || 'all') ;
@@ -4596,7 +4680,7 @@ NX.acc = (function () {
     accounts, account, accountByCode, journals, journal,
     linesOf, totals, nextNo, validate, create, update, post, unpost, removeEntry,
     postedEntries, trialBalance, accountBalance, ledger,
-    saleEntry, purchaseEntry, generate, summary
+    saleEntry, purchaseEntry, expenseEntry, generate, summary
   };
 })();
 
@@ -4894,10 +4978,10 @@ NX.page = function (name, cfg) { NX.pages[name] = cfg; };
 NX.PERMS = {
   admin: { all: true, routes: [], manage: [], export: true, settings: true },
   purchasing: { routes: ['dashboard', 'suppliers', 'purchases', 'po', 'products', 'inventory', 'carriers', 'templates', 'accounting', 'reports', 'analytics'], manage: ['suppliers', 'purchases', 'po', 'products', 'inventory', 'carriers'], export: true },
-  pricing: { routes: ['dashboard', 'products', 'purchases', 'pricing', 'platforms', 'templates', 'reports'], manage: ['pricing', 'platforms', 'templates'], export: true },
-  sales: { routes: ['dashboard', 'sales', 'analytics', 'products', 'carriers', 'templates', 'reports'], manage: ['sales', 'templates'], export: true },
-  accountant: { routes: ['dashboard', 'purchases', 'po', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers'], manage: ['sales', 'accounting', 'reports', 'carriers'], export: true, settings: true },
-  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'po', 'pricing', 'platforms', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
+  pricing: { routes: ['dashboard', 'products', 'purchases', 'pricing', 'platforms', 'marketing', 'templates', 'reports'], manage: ['pricing', 'platforms', 'marketing', 'templates'], export: true },
+  sales: { routes: ['dashboard', 'sales', 'analytics', 'products', 'carriers', 'templates', 'reports', 'marketing'], manage: ['sales', 'templates'], export: true },
+  accountant: { routes: ['dashboard', 'purchases', 'po', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers', 'marketing'], manage: ['sales', 'accounting', 'reports', 'carriers', 'marketing'], export: true, settings: true },
+  viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'po', 'pricing', 'platforms', 'marketing', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
 };
 NX.perm = function () { return NX.PERMS[NX.session ? NX.session.role : 'viewer'] || NX.PERMS.viewer; };
 NX.canRoute = function (route) { const p = NX.perm(); return !!(p.all || p.routes.indexOf(route) >= 0); };
@@ -5355,6 +5439,7 @@ NX.NAV = [
     group: 'nav.channels', items: [
       { route: 'pricing', icon: 'calc', label: 'nav.pricing' },
       { route: 'platforms', icon: 'store', label: 'nav.platforms' },
+      { route: 'marketing', icon: 'money', label: 'nav.marketing' },
       { route: 'templates', icon: 'excel', label: 'nav.templates' }
     ]
   },
@@ -5602,6 +5687,7 @@ NX.startApp = function () {
   }
   if (NX.markSaved) NX.markSaved();
   NX.render();
+  if (NX.marketing && NX.marketing.notify) setTimeout(() => NX.marketing.notify(), 400);
 };
 
 /* ---------- hash router ---------- */
@@ -8776,6 +8862,7 @@ NX.REPORTS = [
   { key: 'agent', label: 'rep.agent' },
   { key: 'suppliers', label: 'rep.supplierPerf' },
   { key: 'platforms', label: 'rep.platformPerf' },
+  { key: 'marketing', label: 'rep.marketing' },
   { key: 'top', label: 'rep.topProducts' },
   { key: 'least', label: 'rep.leastProfitable' },
   { key: 'loss', label: 'rep.lossProducts' },
@@ -8873,6 +8960,7 @@ NX.page('reports', {
         (pl.agent ? '<div class="calc-line"><span>' + NX.t('pr.agentProfit') + '</span><b class="text-pos">+ ' + NX.money(pl.agent) + '</b></div>' : '') +
         '<div class="calc-line total"><span>' + NX.t('w.netProfit') + ' (' + NX.t('w.sales') + ')</span><b>' + NX.money(pl.tradingProfit) + '</b></div>' +
         '<div class="calc-line"><span>' + NX.t('rep.expenses') + '</span><b>− ' + NX.money(pl.otherExpenses) + '</b></div>' +
+        (pl.marketingCampaigns ? '<div class="calc-line"><span>' + NX.t('mk.pfTitle') + '</span><b>− ' + NX.money(pl.marketingCampaigns) + '</b></div>' : '') +
         '<div class="calc-line total"><span>' + NX.t('rep.net') + '</span><b class="' + (pl.operatingProfit < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(pl.operatingProfit) + '</b></div>' +
         '<div class="calc-line"><span>' + NX.t('dash.netMargin') + '</span><b>' + NX.pct(pl.operatingMargin) + '</b></div>' +
         '</div><div>' +
@@ -9082,6 +9170,57 @@ NX.page('reports', {
         rows, exportName: 'report-' + R.key, sheetName: R.key, pageSize: 15,
         searchKeys: ['name', 'model', 'brand'],
         footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', NX.num(NX.sum(rs, r => r.qty), 0), NX.money(NX.sum(rs, r => r.revenue)), NX.money(NX.sum(rs, r => r.cogs)), NX.money(NX.sum(rs, r => r.fees)), NX.money(NX.sum(rs, r => r.profit)), '']
+      }));
+    }
+
+    if (R.key === 'marketing') {
+      const mk = NX.marketing;
+      const t = mk.totals();
+      body.innerHTML = '<div class="grid g-kpi mb16">' +
+        NX.kpi({ label: NX.t('mk.kBudget'), value: NX.money(t.budget), icon: 'money' }) +
+        NX.kpi({ label: NX.t('mk.kSpent'), value: NX.money(t.spent), icon: 'tag', k: 'k-warn', sub: NX.pct(t.used) }) +
+        NX.kpi({ label: NX.t('mk.kLeft'), value: NX.money(t.closing), icon: 'check', k: t.closing < 0 ? 'k-neg' : 'k-pos' }) +
+        '</div>';
+      const pf = mk.perPlatform().map(p => ({
+        platform: p.name, campaigns: p.campaigns, active: p.active,
+        budget: p.budget, spent: p.spent, closing: p.closing, used: p.used
+      }));
+      wrapTable({
+        columns: [
+          { key: 'platform', label: NX.t('w.platform') },
+          { key: 'campaigns', label: NX.t('mk.campaignsN'), num: true, dec: 0 },
+          { key: 'active', label: NX.t('mk.stActive'), num: true, dec: 0 },
+          { key: 'budget', label: NX.t('mk.openBudget'), money: true },
+          { key: 'spent', label: NX.t('mk.spentCol'), money: true },
+          { key: 'closing', label: NX.t('mk.closing'), money: true },
+          { key: 'used', label: NX.t('mk.used'), render: rr => '<span class="badge ' + (rr.used > 100 ? 'b-neg' : (rr.used >= 80 ? 'b-warn' : 'b-pos')) + '">' + NX.pct(rr.used) + '</span>' }
+        ],
+        rows: pf, exportName: 'report-marketing', sheetName: 'Marketing', searchable: false,
+        footer: rs => ['<b>' + NX.t('w.total') + '</b>', NX.num(NX.sum(rs, x => x.campaigns), 0), NX.num(NX.sum(rs, x => x.active), 0),
+          NX.money(NX.sum(rs, x => x.budget)), NX.money(NX.sum(rs, x => x.spent)), NX.money(NX.sum(rs, x => x.closing)), '']
+      });
+      /* تفصيل الحملات داخل الفترة */
+      const cs = mk.all().filter(c => (!F.from || (c.endDate || '') >= F.from) && (!F.to || (c.startDate || '') <= F.to)).map(c => ({
+        platform: NX.opt.platformName(c.platformId), name: c.name || '—',
+        period: NX.date(c.startDate) + ' → ' + NX.date(c.endDate),
+        budget: mk.budget(c), spent: mk.spent(c.id), closing: mk.closing(c), used: mk.usedPct(c)
+      }));
+      body.appendChild(document.createTextNode(''));
+      const ttl = document.createElement('div');
+      ttl.className = 'card mb16';
+      ttl.innerHTML = '<div class="card-h"><h3>' + NX.t('mk.campaignsList') + '</h3></div><div class="card-b tight" id="mkRepList"></div>';
+      body.appendChild(ttl);
+      ttl.querySelector('#mkRepList').appendChild(NX.table({
+        columns: [
+          { key: 'platform', label: NX.t('w.platform') },
+          { key: 'name', label: NX.t('mk.campaign') },
+          { key: 'period', label: NX.t('mk.period') },
+          { key: 'budget', label: NX.t('mk.openBudget'), money: true },
+          { key: 'spent', label: NX.t('mk.spentCol'), money: true },
+          { key: 'closing', label: NX.t('mk.closing'), money: true },
+          { key: 'used', label: NX.t('mk.used'), render: rr => NX.pct(rr.used) }
+        ],
+        rows: cs, plain: true, pageSize: 10, exportName: 'report-marketing-campaigns', sheetName: 'Campaigns'
       }));
     }
 
@@ -10148,7 +10287,8 @@ NX.page('accounting', {
       return '<div class="toolbar">' +
         (manage ? '<button class="btn primary" data-acc-new="1">' + NX.icon('plus') + NX.t('acc.newEntry') + '</button>' +
           '<button class="btn" data-acc-gen="sale">' + NX.icon('download') + NX.t('acc.genSales') + '</button>' +
-          '<button class="btn" data-acc-gen="purchase">' + NX.icon('upload') + NX.t('acc.genPurchases') + '</button>' : '') +
+          '<button class="btn" data-acc-gen="purchase">' + NX.icon('upload') + NX.t('acc.genPurchases') + '</button>' +
+          '<button class="btn" data-acc-gen="expense">' + NX.icon('money') + NX.t('acc.genExpenses') + '</button>' : '') +
         '</div>' +
         '<div id="accEntriesHost"></div>';
     }
@@ -10704,6 +10844,12 @@ NX.page('accounting', {
     const days = lb ? Math.floor((Date.now() - new Date(lb).getTime()) / 86400000) : -1;
     if (days < 0) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupNever'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
     else if (days > 7) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupOld', { n: days }), run: () => NX.go('settings', { tab: 'backup' }) });
+
+    if (NX.marketing) {
+      try {
+        NX.marketing.alerts().forEach(it => a.push({ icon: it.icon || 'money', tone: it.tone, text: it.text, run: it.run }));
+      } catch (e) { }
+    }
 
     const supCount = st.carrierContracts.filter(c => c.active === false).length;
     if (supCount) a.push({ icon: 'truck', tone: 'info', text: NX.t('al.inactiveContracts', { n: supCount }), run: () => NX.go('carriers') });
@@ -12988,6 +13134,394 @@ NX.priceImport = (function () {
   }
 
   return { COLS, MAIN, REF, sheets, download, parse, openPreview, apply, run, parsePrice };
+})();
+
+
+/* ==== 38_marketing.js ==== */
+/* ============================================================
+   38. MARKETING (تسويق المنصات — ميزانية افتتاحية وفترة وميزانية نهائية)
+   ------------------------------------------------------------
+   • حملة لكل منصة: ميزانية افتتاحية + تاريخ بداية ونهاية + مصروفات
+   • الميزانية النهائية خلال الفترة = الافتتاحية − المصروف (تُحسب لحظياً)
+   • كل مصروف يُنشئ قيد مصروفات في الحسابات (5050/5060) ويظهر في التقارير
+   • تنبيهات: قبل انتهاء الفترة، وعند انتهائها، وعند تجاوز الميزانية
+   ============================================================ */
+NX.marketing = (function () {
+  const C = 'marketingCampaigns', S = 'marketingSpends';
+
+  const all = () => (NX.state[C] || []);
+  const allSpends = () => (NX.state[S] || []);
+  function campaign(id) { return all().find(c => c.id === id) || null; }
+  function spendsOf(id) {
+    return allSpends().filter(s => s.campaignId === id).sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+  function spent(id) {
+    return NX.round(allSpends().filter(s => s.campaignId === id).reduce((n, s) => n + NX.numOr(s.amount, 0), 0), 2);
+  }
+  function budget(c) { return NX.round(NX.numOr(c.budget, 0), 2); }
+  /* الميزانية النهائية خلال الفترة */
+  function closing(c) { return NX.round(budget(c) - spent(c.id), 2); }
+  function usedPct(c) { const b = budget(c); return b > 0 ? NX.round(spent(c.id) / b * 100, 1) : 0; }
+  const today = () => NX.today();
+  const plusDays = (d, n) => { const x = new Date(String(d) + 'T00:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+
+  function statusOf(c) {
+    const t = today();
+    if (c.closed) return 'closed';
+    if (c.startDate && t < c.startDate) return 'upcoming';
+    if (c.endDate && t > c.endDate) return 'ended';
+    return 'active';
+  }
+  function daysLeft(c) { return c.endDate ? dayDiff(today(), c.endDate) : 0; }
+
+  /* ---------- إجماليات ---------- */
+  function totals() {
+    const cs = all();
+    const b = NX.round(cs.reduce((n, c) => n + budget(c), 0), 2);
+    const s = NX.round(cs.reduce((n, c) => n + spent(c.id), 0), 2);
+    return {
+      campaigns: cs.length,
+      active: cs.filter(c => statusOf(c) === 'active').length,
+      budget: b, spent: s, closing: NX.round(b - s, 2),
+      used: b > 0 ? NX.round(s / b * 100, 1) : 0
+    };
+  }
+
+  function perPlatform() {
+    const out = [];
+    const seen = {};
+    all().forEach(c => {
+      const k = c.platformId || '';
+      if (!seen[k]) { seen[k] = { platformId: k, name: NX.opt.platformName(k), campaigns: 0, active: 0, budget: 0, spent: 0, closing: 0, used: 0 }; out.push(seen[k]); }
+      const row = seen[k];
+      row.campaigns++;
+      if (statusOf(c) === 'active') row.active++;
+      row.budget = NX.round(row.budget + budget(c), 2);
+      row.spent = NX.round(row.spent + spent(c.id), 2);
+    });
+    out.forEach(r => { r.closing = NX.round(r.budget - r.spent, 2); r.used = r.budget > 0 ? NX.round(r.spent / r.budget * 100, 1) : 0; });
+    return out.sort((a, b) => b.spent - a.spent);
+  }
+
+  /* ---------- CRUD ---------- */
+  function saveCampaign(data, id) {
+    const payload = {
+      platformId: data.platformId || '',
+      name: String(data.name || '').trim(),
+      budget: NX.round(NX.numOr(data.budget, 0), 2),
+      startDate: data.startDate || today(),
+      endDate: data.endDate || data.startDate || today(),
+      notes: String(data.notes || ''),
+      demo: false
+    };
+    if (id) {
+      NX.DB.update(C, id, payload);
+      NX.DB.log('update', C, id, payload.platformId + ' · ' + payload.budget);
+      return campaign(id);
+    }
+    const rec = NX.DB.add(C, Object.assign({ closed: false, closedAt: null, endNotified: '' }, payload));
+    NX.DB.log('create', C, rec.id, NX.opt.platformName(rec.platformId) + ' · ' + rec.budget);
+    return rec;
+  }
+
+  function addSpend(c, data) {
+    const amount = NX.round(NX.numOr(data.amount, 0), 2);
+    if (!c || amount <= 0) return null;
+    const date = data.date || today();
+    const label = 'تسويق — ' + NX.opt.platformName(c.platformId) + (c.name ? ' · ' + c.name : '');
+    /* قيد المصروف في جدول المصروفات = يظهر في الحسابات والتقارير تلقائياً */
+    const exp = NX.DB.add('expenses', {
+      name: label, amount, date, category: 'تسويق', notes: String(data.note || ''),
+      platformId: c.platformId, campaignId: c.id, source: 'marketing', demo: false
+    }, { silent: true });
+    const rec = NX.DB.add(S, {
+      campaignId: c.id, amount, date, note: String(data.note || ''), expenseId: exp.id, demo: false
+    }, { silent: true });
+    NX.DB.save();
+    NX.DB.log('marketing-spend', C, c.id, label + ' · ' + amount);
+    return rec;
+  }
+
+  function delSpend(id) {
+    const s = allSpends().find(x => x.id === id);
+    if (!s) return false;
+    if (s.expenseId) NX.DB.remove('expenses', s.expenseId);
+    NX.DB.remove(S, id);
+    NX.DB.log('delete', S, id, s.campaignId + ' · ' + s.amount);
+    return true;
+  }
+
+  function delCampaign(id) {
+    const c = campaign(id);
+    if (!c) return false;
+    spendsOf(id).forEach(s => delSpend(s.id));
+    NX.DB.remove(C, id);
+    NX.DB.log('delete', C, id, NX.opt.platformName(c.platformId));
+    return true;
+  }
+
+  function setClosed(id, closed) {
+    const c = campaign(id);
+    if (!c) return false;
+    NX.DB.update(C, id, { closed: !!closed, closedAt: closed ? new Date().toISOString() : null });
+    NX.DB.log(closed ? 'marketing-close' : 'marketing-reopen', C, id, NX.opt.platformName(c.platformId));
+    return true;
+  }
+
+  /* ---------- التنبيهات ---------- */
+  function alerts() {
+    const out = [];
+    all().forEach(c => {
+      const st = statusOf(c);
+      const pf = NX.opt.platformName(c.platformId);
+      const over = budget(c) > 0 && spent(c.id) > budget(c) + 0.005;
+      if (st === 'ended') {
+        out.push({
+          icon: 'money', tone: over ? 'err' : 'warn', kind: 'ended', campaign: c,
+          text: NX.t('mk.alertEnded', { p: pf, n: NX.num(closing(c), 2) }),
+          run: () => NX.go('marketing')
+        });
+      } else if (st === 'active') {
+        const d = daysLeft(c);
+        if (d >= 0 && d <= 3) {
+          out.push({
+            icon: 'money', tone: 'info', kind: 'soon', campaign: c,
+            text: NX.t('mk.alertSoon', { p: pf, n: d === 0 ? NX.t('mk.today') : NX.t('mk.days', { n: d }) }),
+            run: () => NX.go('marketing')
+          });
+        }
+      }
+      if (over) {
+        out.push({
+          icon: 'alert', tone: 'err', kind: 'over', campaign: c,
+          text: NX.t('mk.alertOver', { p: pf, n: NX.num(spent(c.id) - budget(c), 2) }),
+          run: () => NX.go('marketing')
+        });
+      }
+    });
+    return out;
+  }
+
+  /* إشعار الدخول: فترات تسويق انتهت ولم يُنبَّه عنها بعد */
+  function notify() {
+    const ended = all().filter(c => statusOf(c) === 'ended' && c.endNotified !== today());
+    if (!ended.length) return 0;
+    ended.slice(0, 3).forEach((c, i) => {
+      setTimeout(() => NX.toast(NX.t('mk.toastEnded', {
+        p: NX.opt.platformName(c.platformId),
+        n: NX.num(closing(c), 2)
+      }), 'err'), 1400 + i * 700);
+    });
+    if (ended.length > 3) {
+      setTimeout(() => NX.toast(NX.t('mk.toastMore', { n: ended.length - 3 }), 'warn'), 1400 + 3 * 700);
+    }
+    ended.forEach(c => NX.DB.update(C, c.id, { endNotified: today() }, { silent: true }));
+    NX.DB.save();
+    return ended.length;
+  }
+
+  /* ---------- النماذج ---------- */
+  function campaignForm(c) {
+    const isNew = !c;
+    NX.openForm({
+      title: isNew ? NX.t('mk.add') : NX.t('mk.edit'),
+      size: 'wide',
+      fields: [
+        { key: 'platformId', label: NX.t('w.platform'), type: 'select', options: NX.opt.platforms(), required: true, placeholder: false },
+        { key: 'name', label: NX.t('mk.name'), hint: NX.t('mk.nameHint') },
+        { key: 'budget', label: NX.t('mk.openBudget'), type: 'number', step: '0.01', required: true, hint: NX.t('mk.openBudgetHint') },
+        { key: 'startDate', label: NX.t('mk.startDate'), type: 'date', required: true },
+        { key: 'endDate', label: NX.t('mk.endDate'), type: 'date', required: true },
+        { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
+      ],
+      values: isNew
+        ? { platformId: (NX.state.platforms[0] || {}).id || '', startDate: today(), endDate: plusDays(today(), 30), budget: 1000 }
+        : { platformId: c.platformId, name: c.name || '', budget: budget(c), startDate: c.startDate, endDate: c.endDate, notes: c.notes || '' },
+      onSubmit(v) {
+        if (!v.platformId) { NX.toast(NX.t('mk.needPlatform'), 'err'); return false; }
+        if (NX.numOr(v.budget, 0) <= 0) { NX.toast(NX.t('mk.needBudget'), 'err'); return false; }
+        if (NX.numOr(v.endDate) && v.endDate < v.startDate) { NX.toast(NX.t('mk.needDates'), 'err'); return false; }
+        saveCampaign(v, isNew ? null : c.id);
+        NX.toast(NX.t('msg.saved'), 'ok');
+        NX.render();
+      }
+    });
+  }
+
+  function spendForm(c) {
+    NX.openForm({
+      title: NX.t('mk.addSpend') + ' — ' + NX.opt.platformName(c.platformId),
+      fields: [
+        { key: 'amount', label: NX.t('w.amount'), type: 'number', step: '0.01', required: true, hint: NX.t('mk.leftNow', { n: NX.num(closing(c), 2) }) },
+        { key: 'date', label: NX.t('w.date'), type: 'date', required: true },
+        { key: 'note', label: NX.t('w.notes'), full: true }
+      ],
+      values: { amount: '', date: today(), note: '' },
+      onSubmit(v) {
+        if (NX.numOr(v.amount, 0) <= 0) { NX.toast(NX.t('mk.needAmount'), 'err'); return false; }
+        addSpend(c, v);
+        NX.toast(NX.t('mk.spendAdded') + ' · ' + NX.t('mk.leftNow', { n: NX.num(closing(campaign(c.id)), 2) }), 'ok');
+        NX.render();
+      }
+    });
+  }
+
+  function details(c) {
+    const list = spendsOf(c.id);
+    const body = '<div class="grid g-3 mb16">' +
+      NX.kpi({ label: NX.t('mk.openBudget'), value: NX.money(budget(c)), icon: 'money' }) +
+      NX.kpi({ label: NX.t('mk.spentCol'), value: NX.money(spent(c.id)), icon: 'tag', k: 'k-warn' }) +
+      NX.kpi({ label: NX.t('mk.closing'), value: NX.money(closing(c)), icon: 'check', k: closing(c) < 0 ? 'k-neg' : 'k-pos' }) +
+      '</div>' +
+      '<div class="mini mb8">' + NX.t('w.platform') + ': <b>' + NX.esc(NX.opt.platformName(c.platformId)) + '</b> · ' +
+      NX.t('mk.period') + ': <b>' + NX.date(c.startDate) + ' → ' + NX.date(c.endDate) + '</b> · ' +
+      NX.t('mk.used') + ': <b>' + NX.pct(usedPct(c)) + '</b></div>' +
+      (list.length
+        ? '<div class="tw" style="max-height:40vh;overflow:auto"><table class="dt"><thead><tr><th>' + NX.t('w.date') + '</th><th class="num">' + NX.t('w.amount') + '</th><th>' + NX.t('w.notes') + '</th><th></th></tr></thead><tbody>' +
+          list.map(s => '<tr><td>' + NX.date(s.date) + '</td><td class="num">' + NX.money(s.amount) + '</td><td>' + NX.esc(s.note || '—') + '</td>' +
+            '<td class="num">' + (NX.canManage('marketing') ? '<button class="btn xs danger" data-mk-dsp="' + s.id + '">' + NX.icon('trash') + '</button>' : '') + '</td></tr>').join('') +
+          '</tbody></table></div>'
+        : '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('mk.noSpends') + '</div></div>');
+
+    const m = NX.modal({
+      title: NX.t('mk.details') + ' — ' + NX.opt.platformName(c.platformId), size: 'wide', body,
+      actions: [
+        { label: NX.t('a.close'), onClick: a => a.close() },
+        NX.canManage('marketing') ? { label: NX.t('mk.addSpend'), cls: 'primary', onClick: a => { a.close(); spendForm(campaign(c.id)); } } : null
+      ].filter(Boolean)
+    });
+    m.body.addEventListener('click', async e => {
+      const d = e.target.closest('[data-mk-dsp]');
+      if (!d) return;
+      if (!NX.requireManage('marketing')) return;
+      if (!await NX.confirm(NX.t('msg.confirmDelete'))) return;
+      delSpend(d.getAttribute('data-mk-dsp'));
+      NX.toast(NX.t('msg.deleted'), 'ok');
+      m.close(); NX.render();
+    });
+    return m;
+  }
+
+  /* ---------- الصفحة ---------- */
+  NX.page('marketing', {
+    perm: 'marketing',
+    sub: () => NX.t('mk.sub'),
+    render(view) {
+      const cs = all().slice().sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+      const t = totals();
+      const stCls = { active: 'b-pos', upcoming: 'b-info', ended: 'b-warn', closed: 'b-mute' };
+      const stKey = { active: 'mk.stActive', upcoming: 'mk.stUpcoming', ended: 'mk.stEnded', closed: 'mk.closed' };
+      const manage = NX.canManage('marketing');
+
+      const rows = cs.map(c => ({
+        id: c.id,
+        platform: NX.opt.platformName(c.platformId),
+        name: c.name || '—',
+        period: NX.date(c.startDate) + ' → ' + NX.date(c.endDate),
+        startDate: c.startDate, endDate: c.endDate,
+        budget: budget(c),
+        spent: spent(c.id),
+        closing: closing(c),
+        used: usedPct(c),
+        left: daysLeft(c),
+        status: statusOf(c)
+      }));
+
+      view.innerHTML = NX.header(NX.t('mk.title'), NX.t('mk.sub'),
+        (manage ? '<button class="btn primary" id="btnAddMk">' + NX.icon('plus') + NX.t('mk.add') + '</button>' : '')) +
+        '<div class="grid g-kpi mb16">' +
+        NX.kpi({ label: NX.t('mk.kActive'), value: NX.num(t.active, 0) + ' / ' + NX.num(t.campaigns, 0), icon: 'money', sub: NX.t('mk.kActiveSub') }) +
+        NX.kpi({ label: NX.t('mk.kBudget'), value: NX.money(t.budget), icon: 'layers' }) +
+        NX.kpi({ label: NX.t('mk.kSpent'), value: NX.money(t.spent), icon: 'tag', k: 'k-warn', sub: NX.pct(t.used) }) +
+        NX.kpi({ label: NX.t('mk.kLeft'), value: NX.money(t.closing), icon: 'check', k: t.closing < 0 ? 'k-neg' : 'k-pos' }) +
+        '</div>' +
+        (alerts().length
+          ? '<div class="alert a-warn mb16">' + NX.icon('alert') + '<div><b>' + NX.t('mk.alertsBox') + '</b><ul style="margin:6px 0 0;padding-inline-start:18px">' +
+            alerts().map(a => '<li>' + NX.esc(a.text) + '</li>').join('') + '</ul></div></div>'
+          : '') +
+        '<div id="mkTable"></div>' +
+        (cs.length ? '' : '<div class="card card-b mt16">' + NX.empty(NX.t('mk.empty'), 'money') +
+          '<div class="mini text-muted mt8">' + NX.t('mk.emptyHint') + '</div></div>') +
+        '<div class="card mt16"><div class="card-h"><h3>' + NX.t('mk.byPlatform') + '</h3></div><div class="card-b tight" id="mkPf"></div></div>';
+
+      const tbl = NX.table({
+        columns: [
+          { key: 'platform', label: NX.t('w.platform') },
+          { key: 'name', label: NX.t('mk.campaign'), wrap: true },
+          { key: 'period', label: NX.t('mk.period'), sortVal: r => r.endDate },
+          { key: 'budget', label: NX.t('mk.openBudget'), money: true },
+          { key: 'spent', label: NX.t('mk.spentCol'), money: true },
+          { key: 'closing', label: NX.t('mk.closing'), render: r => '<b class="' + (r.closing < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(r.closing) + '</b>' },
+          { key: 'used', label: NX.t('mk.used'), render: r => '<div style="min-width:92px"><div class="badge ' + (r.used > 100 ? 'b-neg' : (r.used >= 80 ? 'b-warn' : 'b-pos')) + '">' + NX.pct(r.used) + '</div></div>' },
+          { key: 'status', label: NX.t('w.status'), render: r => NX.badge(NX.t(stKey[r.status]), stCls[r.status]) +
+            (r.status === 'active' && r.left >= 0 ? '<div class="mini text-muted">' + NX.t('mk.daysLeft', { n: r.left }) + '</div>' : '') }
+        ],
+        rows,
+        exportName: 'marketing-campaigns', sheetName: 'Marketing',
+        searchKeys: ['platform', 'name', 'period'],
+        empty: NX.t('mk.empty'),
+        actions: manage ? (r => '<button class="btn xs" data-mk-spend="' + r.id + '" title="' + NX.t('mk.addSpend') + '">' + NX.icon('plus') + '</button>' +
+          '<button class="btn xs" data-mk-view="' + r.id + '" title="' + NX.t('mk.details') + '">' + NX.icon('eye') + '</button>' +
+          '<button class="btn xs" data-mk-edit="' + r.id + '" title="' + NX.t('a.edit') + '">' + NX.icon('edit') + '</button>' +
+          '<button class="btn xs" data-mk-close="' + r.id + '" title="' + NX.t('mk.close') + '">' + NX.icon('check') + '</button>' +
+          '<button class="btn xs danger" data-mk-del="' + r.id + '" title="' + NX.t('a.delete') + '">' + NX.icon('trash') + '</button>') : null,
+        footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', NX.money(NX.sum(rs, r => r.budget)), NX.money(NX.sum(rs, r => r.spent)), NX.money(NX.sum(rs, r => r.closing)), '', '']
+      });
+      view.querySelector('#mkTable').appendChild(tbl);
+
+      /* تسويق حسب المنصة */
+      const pf = perPlatform();
+      view.querySelector('#mkPf').innerHTML = pf.length
+        ? '<div class="tw"><table class="dt"><thead><tr><th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('mk.campaignsN') + '</th>' +
+          '<th class="num">' + NX.t('mk.openBudget') + '</th><th class="num">' + NX.t('mk.spentCol') + '</th><th class="num">' + NX.t('mk.closing') + '</th><th class="num">' + NX.t('mk.used') + '</th></tr></thead><tbody>' +
+          pf.map(p => '<tr><td><b>' + NX.esc(p.name) + '</b>' + (p.active ? ' <span class="mini text-pos">(' + p.active + ' ' + NX.t('mk.stActive') + ')</span>' : '') + '</td>' +
+            '<td class="num">' + NX.num(p.campaigns, 0) + '</td><td class="num">' + NX.money(p.budget) + '</td>' +
+            '<td class="num">' + NX.money(p.spent) + '</td><td class="num ' + (p.closing < 0 ? 'text-neg' : '') + '">' + NX.money(p.closing) + '</td>' +
+            '<td class="num">' + NX.pct(p.used) + '</td></tr>').join('') +
+          '</tbody><tfoot><tr><td><b>' + NX.t('w.total') + '</b></td><td class="num">' + NX.num(NX.sum(pf, p => p.campaigns), 0) + '</td>' +
+          '<td class="num">' + NX.money(NX.sum(pf, p => p.budget)) + '</td><td class="num">' + NX.money(NX.sum(pf, p => p.spent)) + '</td>' +
+          '<td class="num">' + NX.money(NX.sum(pf, p => p.closing)) + '</td><td></td></tr></tfoot></table></div>'
+        : '<div class="card-b mini text-muted">' + NX.t('mk.empty') + '</div>';
+
+      view.addEventListener('click', async e => {
+        if (e.target.closest('#btnAddMk')) { if (NX.requireManage('marketing')) campaignForm(null); return; }
+        const sp = e.target.closest('[data-mk-spend]');
+        if (sp) { if (NX.requireManage('marketing')) spendForm(campaign(sp.getAttribute('data-mk-spend'))); return; }
+        const vw = e.target.closest('[data-mk-view]');
+        if (vw) { details(campaign(vw.getAttribute('data-mk-view'))); return; }
+        const ed = e.target.closest('[data-mk-edit]');
+        if (ed) { if (NX.requireManage('marketing')) campaignForm(campaign(ed.getAttribute('data-mk-edit'))); return; }
+        const cl = e.target.closest('[data-mk-close]');
+        if (cl) {
+          if (!NX.requireManage('marketing')) return;
+          const c = campaign(cl.getAttribute('data-mk-close'));
+          if (!c) return;
+          const isClosed = statusOf(c) === 'closed';
+          if (!isClosed && !await NX.confirm({ message: NX.t('mk.confirmClose'), body: NX.t('mk.confirmCloseBody', { n: NX.num(closing(c), 2) }) })) return;
+          setClosed(c.id, !isClosed);
+          NX.toast(NX.t('msg.saved'), 'ok');
+          NX.render(); return;
+        }
+        const dl = e.target.closest('[data-mk-del]');
+        if (dl) {
+          if (!NX.requireManage('marketing')) return;
+          const c = campaign(dl.getAttribute('data-mk-del'));
+          if (!c) return;
+          if (!await NX.confirm({ message: NX.t('mk.confirmDel'), body: NX.t('mk.confirmDelBody') })) return;
+          delCampaign(c.id);
+          NX.toast(NX.t('msg.deleted'), 'ok');
+          NX.render(); return;
+        }
+      });
+    }
+  });
+
+  return {
+    C, S, all, campaign, spendsOf, spent, budget, closing, usedPct, statusOf, daysLeft,
+    totals, perPlatform, saveCampaign, addSpend, delSpend, delCampaign, setClosed,
+    alerts, notify, campaignForm, spendForm, details
+  };
 })();
 
 
