@@ -1079,7 +1079,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 4.8 — عقود مشتركة بين الفريق', 'Version 4.8 — shared team contracts'],
+    'app.ver': ['الإصدار 4.9 — كل عقود الفريق في مكان واحد', 'Version 4.9 — all team contracts in one place'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1763,6 +1763,29 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'doc.limit': ['الحد الأقصى للملف {n} · PDF فقط', 'Max file size {n} · PDF only'],
     'doc.storedWhere': ['الملفات محفوظة على هذا الجهاز بمساحة واسعة (لا تُزامن سحابياً)', 'Files are stored on this device in wide storage (not cloud-synced)'],
     'doc.loadFail': ['تعذّر قراءة الملف من هذا الجهاز — أعد رفعه', 'Could not read the file on this device — re-upload it'],
+    'doc.tabFiles': ['ملفات العقود', 'Contract files'],
+    'doc.allHint': ['كل عقود شركات الشحن التي رفعها الفريق — تفتحها وتنزّلها من أي جهاز.', 'Every shipping contract uploaded by the team — open or download from any device.'],
+    'doc.search': ['ابحث باسم الملف أو الشركة…', 'Search file or company…'],
+    'doc.company': ['الشركة', 'Company'],
+    'doc.contractNo': ['رقم العقد', 'Contract no.'],
+    'doc.kpiFiles': ['عدد ملفات العقود', 'Contract files'],
+    'doc.kpiReady': ['جاهزة للفتح', 'Ready to open'],
+    'doc.kpiReadySub': ['محفوظة في النظام ومساحة الفريق', 'Stored in the app and team space'],
+    'doc.kpiPending': ['بانتظار الرفع', 'Pending upload'],
+    'doc.kpiPendingSub': ['تُكمل تلقائياً عند تشغيل المزامنة على جهاز مَن رفعها', 'Completes automatically when the uploader’s device syncs'],
+    'doc.noMatch': ['لا نتائج مطابقة', 'No matches'],
+    'doc.pickCompany': ['رفع عقد: اختر الشركة', 'Upload contract: pick company'],
+    'doc.needCompany': ['أضف شركة شحن أولاً', 'Add a shipping company first'],
+    'doc.retry': ['إعادة محاولة الرفع (من الجهاز الذي فيه الملف)', 'Retry upload (on the device holding the file)'],
+    'doc.ask': ['طلب الملف من الفريق', 'Ask the team for the file'],
+    'doc.asked': ['أرسلنا الطلب في محادثة الفريق', 'Request posted in team chat'],
+    'doc.askMsg': ['مطلوب: «{f}» لعقد {c} — رفعه {u}. لو ما زال غير متاح للفريق، افتح «شركات الشحن ← ملفات العقود» واضغط إعادة الرفع.', 'Requested: “{f}” for {c} — uploaded by {u}. If it is still unavailable to the team, open Shipping → Contract files and press retry.'],
+    'doc.noLocal': ['الملف غير موجود على جهازك — اطلب من رافعه إعادة الرفع', 'The file is not on your device — ask the uploader to retry'],
+    'doc.uploading': ['جارٍ رفع العقد إلى مساحة الفريق…', 'Uploading the contract to team space…'],
+    'doc.st.pending': ['جارٍ الرفع…', 'Uploading…'],
+    'doc.st.fail': ['لم يكتمل الرفع', 'Upload incomplete'],
+    'doc.st.wait': ['بانتظار الرفع', 'Waiting to upload'],
+    'doc.st.local': ['محفوظ في النظام', 'Stored in app'],
     'doc.where': ['مكان الملف', 'File location'],
     'doc.cloud': ['في مساحة الفريق', 'In team space'],
     'doc.device': ['على جهاز الرافع', 'Uploader’s device'],
@@ -3099,7 +3122,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.8';
+NX.APP_VERSION = '4.9';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5902,6 +5925,8 @@ NX.startApp = function () {
   if (NX.marketing && NX.marketing.notify) setTimeout(() => NX.marketing.notify(), 400);
   /* محادثة الفريق: تحديث الشارة واللوحة لكل مستخدم يدخل */
   if (NX.chat) setTimeout(() => { NX.chat.init(); NX.chat.badge(); NX.chat.paint(true); }, 30);
+  /* عقود الشحن: إكمال رفع الملفات الناقصة تلقائياً */
+  if (NX.docs && NX.docs.retryPending) setTimeout(() => { try { NX.docs.retryPending(2); } catch (e) { } }, 2500);
 };
 
 /* ---------- hash router ---------- */
@@ -10254,12 +10279,16 @@ NX.page('carriers', {
       '<div class="card mb16"><div class="tabs">' +
       tabBtn('companies', NX.t('car.tab.companies'), st.carriers.length) +
       tabBtn('contracts', NX.t('car.tab.contracts'), st.carrierContracts.length) +
+      tabBtn('files', NX.t('doc.tabFiles'), NX.docs.allFiles().length) +
       tabBtn('calc', NX.t('car.tab.calc')) +
       tabBtn('alerts', NX.t('car.tab.alerts'), alerts.length) +
       '</div><div class="p-0" id="carBody"></div></div>';
 
     const body = view.querySelector('#carBody');
-    const painter = { companies: paintCompanies, contracts: paintContracts, calc: paintCalc, alerts: paintAlerts };
+    const painter = {
+      companies: paintCompanies, contracts: paintContracts, calc: paintCalc, alerts: paintAlerts,
+      files: box => NX.docs.renderAll(box)
+    };
     (painter[F.tab] || paintCompanies)(body);
 
     /* ---------- أحداث ---------- */
@@ -12988,7 +13017,7 @@ NX.sync = (function () {
      الأجزاء لا تُحمّل إلا عند طلب الفتح/التنزيل (لا تثقل المزامنة). */
   const DOC_PREFIX = 'nxdoc-';
   const DOC_CHUNK = 1200000;             /* ~1.2MB نص base64 لكل جزء */
-  const DOC_MAX_PARTS = 60;              /* سقف ~45 ميجابايت للملف */
+  const DOC_MAX_PARTS = 70;              /* سقف ~50 ميجابايت للملف */
 
   function docKey(id, i) { return DOC_PREFIX + id + '-' + i + '.b64'; }
   function chunks(str, n) {
@@ -13002,18 +13031,22 @@ NX.sync = (function () {
     if (!cfg.token || !cfg.gistId) return Promise.reject(new Error('NOT_CONFIGURED'));
     if (!NX.docs) return Promise.reject(new Error('NO_DOCS'));
     const id = doc && doc.id ? doc.id : doc;
-    let b64 = '';
+    let parts = [];
     return NX.docs.bytesLocal(id).then(bytes => {
       if (!bytes) throw new Error('NO_LOCAL_BYTES');
-      b64 = NX.docs.toB64(bytes);
-      const parts = chunks(b64, DOC_CHUNK);
+      const b64 = NX.docs.toB64(bytes);
+      parts = chunks(b64, DOC_CHUNK);
       if (parts.length > DOC_MAX_PARTS) throw new Error('DOC_TOO_BIG');
-      const files = {};
-      parts.forEach((p, i) => { files[docKey(id, i)] = { content: p }; });
-      return req('PATCH', '/gists/' + cfg.gistId, { files }).then(() => parts.length);
-    }).then(n => {
-      NX.docs.markRemote(id, n, b64.length);
-      return { parts: n };
+      /* جزء واحد في كل طلب: ينجح مع الملفات الكبيرة (١٠–٥٠ ميجا) بلا انقطاع */
+      let chain = Promise.resolve();
+      parts.forEach((p, i) => {
+        chain = chain.then(() => req('PATCH', '/gists/' + cfg.gistId, { files: { [docKey(id, i)]: { content: p } } }));
+      });
+      return chain;
+    }).then(() => {
+      const size = parts.reduce((n, p) => n + p.length, 0);
+      NX.docs.markRemote(id, parts.length, size);
+      return { parts: parts.length };
     });
   }
 
@@ -13049,21 +13082,10 @@ NX.sync = (function () {
     return req('PATCH', '/gists/' + cfg.gistId, { files }).then(() => true).catch(() => false);
   }
 
-  /* رفع الملفات التي لم تُرفع بعد (ملف واحد في كل دورة حتى لا تبطؤ المزامنة) */
-  let docBusy = false;
+  /* رفع الملفات غير المكتملة تلقائياً (٢ في كل دورة حتى لا تبطؤ المزامنة) */
   function flushDocs() {
-    if (docBusy || !cfg.token || !cfg.gistId || !NX.docs) return Promise.resolve(0);
-    const pending = [];
-    ['carriers', 'carrierContracts'].forEach(t => {
-      (NX.state[t] || []).forEach(rec => {
-        (rec.docs || []).forEach(d => {
-          if (d.stored === 'idb' && !d.remote && !d.data && pending.length < 1) pending.push(d);
-        });
-      });
-    });
-    if (!pending.length) return Promise.resolve(0);
-    docBusy = true;
-    return uploadDoc(pending[0]).then(() => { docBusy = false; return 1; }).catch(() => { docBusy = false; return 0; });
+    if (!cfg.token || !cfg.gistId || !NX.docs || !NX.docs.retryPending) return Promise.resolve(0);
+    return NX.docs.retryPending(2).catch(() => 0);
   }
 
   /* مزامنة كاملة آمنة: اقرأ ← ادمج ← اكتب (تقلل احتمال فقدان تعديلات الآخرين) */
@@ -14425,6 +14447,9 @@ NX.docs = (function () {
   const SYNC_SOFT = 3 * 1024 * 1024;     /* تنبيه عند الحفظ داخل القاعدة */
   const key = id => 'nxdoc:' + id;
 
+  let openRepaint = null;
+  function paintOpenModal() { if (openRepaint) { try { openRepaint(); } catch (e) { } } }
+
   function humanSize(b) {
     const n = NX.numOr(b, 0);
     if (n < 1024) return n + ' B';
@@ -14497,6 +14522,7 @@ NX.docs = (function () {
     NX.DB.save();
     NX.DB.log('docs', entity, id, name + ' · ' + humanSize(size) + ' · ' + doc.stored);
     if (doc.stored === 'idb') setTimeout(() => { queueUpload(doc); }, 50);
+    else setCloud(doc.id, 'off');                    /* محفوظ داخل القاعدة → يُزامن كبيانات */
     return { ok: true, doc, warnSync: doc.stored !== 'idb' && size >= SYNC_SOFT, local: doc.stored === 'idb' };
   }
 
@@ -14574,7 +14600,7 @@ NX.docs = (function () {
     if (!doc) return null;
     const local = await bytesLocal(doc.id);
     if (local) return local;
-    if (doc.remote && NX.sync && NX.sync.pullDocBytes) {
+    if (doc.remote && syncOn() && NX.sync && NX.sync.pullDocBytes) {
       try {
         const remote = await NX.sync.pullDocBytes(doc);
         if (remote) {
@@ -14586,15 +14612,85 @@ NX.docs = (function () {
     }
     return null;
   }
-  /* رفع نسخة الملف إلى مساحة الفريق (حتى يفتحها المدير من أي جهاز) */
-  function queueUpload(doc) {
-    if (!doc || !NX.sync || !NX.sync.pushDoc) return Promise.resolve(false);
-    const st = NX.sync.status ? NX.sync.status() : {};
-    if (!st.configured) return Promise.resolve(false);
+  /* ---------- حالة الملف: هل هو في مساحة الفريق؟ ---------- */
+  function cloudState(doc) {
+    if (!doc) return 'off';
+    if (doc.remote && doc.remote.n) return 'done';
+    if (doc.stored !== 'idb') return 'off';       /* محفوظ داخل القاعدة ويُزامن كبيانات */
+    if (doc.cloudState === 'pending') return 'pending';
+    if (doc.cloudState === 'fail') return 'fail';
+    return 'wait';
+  }
+  function setCloud(docId, state) {
+    const f = findByDoc(docId);
+    if (!f) return false;
+    f.doc.cloudState = state;
+    NX.DB.update(f.entity, f.rec.id, { docs: f.rec.docs.slice() }, { silent: true });
+    NX.DB.save();
+    return true;
+  }
+  function syncOn() {
+    return !!(NX.sync && NX.sync.status && NX.sync.status().configured);
+  }
+
+  /* رفع الملف إلى مساحة الفريق — تلقائي بعد كل رفع */
+  function queueUpload(doc, opts) {
+    if (!doc || !doc.id) return Promise.resolve(false);
+    if (!syncOn()) { setCloud(doc.id, 'off'); return Promise.resolve(false); }
+    setCloud(doc.id, 'pending');
+    const quiet = opts && opts.quiet;
+    if (!quiet) NX.toast(NX.t('doc.uploading'), 'info');
     return NX.sync.pushDoc(doc).then(r => {
+      setCloud(doc.id, 'done');
       NX.toast(NX.t('doc.cloudOk'), 'ok');
+      try { NX.docs.paintOpenModal(); } catch (e) { }
       return r;
-    }).catch(() => { NX.toast(NX.t('doc.cloudFail'), 'warn'); return false; });
+    }).catch(err => {
+      setCloud(doc.id, 'fail');
+      NX.toast(NX.t('doc.cloudFail'), 'warn');
+      return false;
+    });
+  }
+
+  /* إعادة محاولة رفع كل الملفات غير المكتملة (تعمل على جهاز مَن رفعها) */
+  let retryBusy = false;
+  function retryPending(limit) {
+    if (retryBusy || !syncOn()) return Promise.resolve(0);
+    const pending = allFiles().filter(f => {
+      const st = cloudState(f.doc);
+      return (st === 'wait' || st === 'fail' || st === 'pending') && f.doc.stored === 'idb' && !f.doc.remote;
+    });
+    if (!pending.length) return Promise.resolve(0);
+    retryBusy = true;
+    let done = 0;
+    const max = NX.numOr(limit, 3);
+    let chain = Promise.resolve();
+    pending.slice(0, max).forEach(f => {
+      chain = chain.then(() => bytesLocal(f.doc.id).then(b => {
+        if (!b) return;                       /* البايتات ليست على هذا الجهاز */
+        return queueUpload(f.doc, { quiet: true }).then(ok => { if (ok) done++; });
+      }).catch(() => { }));
+    });
+    return chain.then(() => { retryBusy = false; return done; }).catch(() => { retryBusy = false; return done; });
+  }
+
+  /* كل ملفات العقود في النظام (لكل الشركات والعقود) — للمعاينة والتنزيل من مكان واحد */
+  function allFiles() {
+    const out = [];
+    const carriers = NX.state.carriers || [];
+    const contracts = NX.state.carrierContracts || [];
+    carriers.forEach(c => (c.docs || []).forEach(d => out.push({
+      entity: 'carriers', recId: c.id, doc: d,
+      company: (c.nameAr || c.name || ''), contractNo: ''
+    })));
+    contracts.forEach(k => {
+      const car = carriers.find(x => x.id === k.carrierId) || {};
+      (k.docs || []).forEach(d => out.push({
+        entity: 'carrierContracts', recId: k.id, doc: d,
+        company: (car.nameAr || car.name || ''), contractNo: k.contractNo || ''
+      }));
+    });
+    return out.sort((a, b) => String(b.doc.at || '').localeCompare(String(a.doc.at || '')));
   }
 
   /* فتح الملف: تبويب جديد (وإن مُنع → تنزيل) */
@@ -14627,6 +14723,19 @@ NX.docs = (function () {
     saveBytes(bytes, doc.name);
   }
 
+  function statusChip(d) {
+    const st = cloudState(d);
+    const map = {
+      done: ['t-pos', 'doc.cloud'],
+      pending: ['t-warn', 'doc.st.pending'],
+      fail: ['t-neg', 'doc.st.fail'],
+      wait: ['t-mute', 'doc.st.wait'],
+      off: ['t-mute', 'doc.st.local']
+    };
+    const m = map[st] || map.wait;
+    return '<span class="tag ' + m[0] + '">' + NX.esc(NX.t(m[1])) + '</span>';
+  }
+
   /* ---------- شاشة الملفات ---------- */
   function modal(entity, id, title) {
     const rec = record(entity, id);
@@ -14646,7 +14755,7 @@ NX.docs = (function () {
             docs.map(d => '<tr><td>' + NX.icon('file') + ' <b>' + NX.esc(d.name) + '</b></td>' +
               '<td class="num">' + humanSize(d.size) + '</td>' +
               '<td>' + NX.date(d.at) + '</td><td>' + NX.esc(d.by || '—') + '</td>' +
-              '<td>' + (d.remote ? '<span class="tag t-pos">' + NX.t('doc.cloud') + '</span>' : '<span class="tag t-warn">' + NX.t('doc.device') + '</span>') + '</td>' +
+              '<td>' + statusChip(d) + '</td>' +
               '<td class="num nowrap">' +
               '<button class="btn xs" data-doc-open="' + d.id + '">' + NX.icon('eye') + ' ' + NX.t('doc.open') + '</button> ' +
               '<button class="btn xs" data-doc-dl="' + d.id + '">' + NX.icon('download') + '</button>' +
@@ -14657,6 +14766,7 @@ NX.docs = (function () {
         '<div class="mini text-muted mt8">' + NX.t('doc.limit', { n: humanSize(MAX) }) + ' · ' + NX.t('doc.storedWhere') + '</div>';
     };
 
+    openRepaint = () => m.setBody(body());
     const m = NX.modal({
       title: title || NX.t('doc.title'), size: 'wide', body: body(),
       actions: [
@@ -14696,9 +14806,129 @@ NX.docs = (function () {
     return m;
   }
 
+
+  /* ---------- تبويب «كل الملفات»: كل عقود الفريق في مكان واحد ---------- */
+  function askTeam(f) {
+    if (!NX.chat || !NX.chat.send) return;
+    const who = f.doc.by || '';
+    NX.chat.send(NX.t('doc.askMsg', { f: f.doc.name, c: f.company, u: who }));
+    NX.toast(NX.t('doc.asked'), 'ok');
+  }
+
+  function uploadTo() {
+    const cars = NX.state.carriers || [];
+    if (!cars.length) { NX.toast(NX.t('doc.needCompany'), 'err'); return; }
+    if (!NX.canManage('carriers')) { NX.toast(NX.t('msg.permissionDenied'), 'err'); return; }
+    const m = NX.modal({
+      title: NX.t('doc.pickCompany'), size: 'narrow',
+      body: '<label class="field"><span>' + NX.esc(NX.t('doc.company')) + '</span>' +
+        '<select class="inp" id="afCar">' + cars.map(c => '<option value="' + c.id + '">' + NX.esc(c.nameAr || c.name) + '</option>').join('') + '</select></label>',
+      actions: [
+        { label: NX.t('a.cancel'), onClick: a => a.close() },
+        {
+          label: NX.t('doc.upload'), cls: 'primary', onClick: async a => {
+            const id = (document.getElementById('afCar') || {}).value;
+            if (!id) return;
+            a.close();
+            const file = await NX.pickFile('.pdf,application/pdf');
+            if (!file) return;
+            const r = await add('carriers', id, file);
+            if (!r.ok) { NX.toast(r.reason === 'type' ? NX.t('doc.onlyPdf') : NX.t('doc.tooBig', { n: humanSize(MAX) }), 'err'); return; }
+            NX.render();
+          }
+        }
+      ]
+    });
+    return m;
+  }
+
+  function renderAll(box) {
+    if (!box) return;
+    const files = allFiles();
+    const q = String(NX.ref.docsq || '').trim().toLowerCase();
+    const shown = q ? files.filter(f => ((f.doc.name || '') + ' ' + (f.company || '') + ' ' + (f.contractNo || '') + ' ' + (f.doc.by || '')).toLowerCase().indexOf(q) >= 0) : files;
+    const doneN = files.filter(f => cloudState(f.doc) === 'done' || cloudState(f.doc) === 'off').length;
+    const pendN = files.length - doneN;
+    const totBytes = files.reduce((n, f) => n + NX.numOr(f.doc.size, 0), 0);
+    const manage = NX.canManage('carriers');
+
+    const row = f => {
+      const st = cloudState(f.doc);
+      const canRetry = (st === 'fail' || st === 'wait' || st === 'pending');
+      return '<tr>' +
+        '<td>' + NX.icon('file') + ' <b>' + NX.esc(f.doc.name) + '</b></td>' +
+        '<td>' + NX.esc(f.company || '—') + '</td>' +
+        '<td class="mono mini">' + NX.esc(f.contractNo || '—') + '</td>' +
+        '<td class="num">' + humanSize(f.doc.size) + '</td>' +
+        '<td class="nowrap">' + NX.date(f.doc.at, true) + '</td>' +
+        '<td>' + NX.esc(f.doc.by || '—') + '</td>' +
+        '<td>' + statusChip(f.doc) + '</td>' +
+        '<td class="num nowrap">' +
+        '<button class="btn xs" data-af-open="' + f.doc.id + '">' + NX.icon('eye') + ' ' + NX.t('doc.open') + '</button> ' +
+        '<button class="btn xs" data-af-dl="' + f.doc.id + '">' + NX.icon('download') + '</button>' +
+        (canRetry && manage ? ' <button class="btn xs" data-af-retry="' + f.doc.id + '" title="' + NX.esc(NX.t('doc.retry')) + '">' + NX.icon('backup') + '</button>' : '') +
+        (canRetry ? ' <button class="btn xs" data-af-ask="' + f.doc.id + '" title="' + NX.esc(NX.t('doc.ask')) + '">' + NX.icon('chat') + '</button>' : '') +
+        '</td></tr>';
+    };
+
+    box.innerHTML = '<div class="card-b">' +
+      '<div class="flex jcb aic mb12" style="gap:8px;flex-wrap:wrap">' +
+      '<div class="mini">' + NX.t('doc.allHint') + '</div>' +
+      '<div style="display:flex;gap:6px;align-items:center">' +
+      '<input class="inp" id="afSearch" style="max-width:220px" placeholder="' + NX.esc(NX.t('doc.search')) + '" value="' + NX.esc(NX.ref.docsq || '') + '">' +
+      (manage ? '<button class="btn primary sm" data-af-upload="1">' + NX.icon('upload') + NX.t('doc.upload') + '</button>' : '') +
+      '</div></div>' +
+      '<div class="grid g-3 mb12">' +
+      NX.kpi({ label: NX.t('doc.kpiFiles'), value: NX.num(files.length, 0), icon: 'file', sub: humanSize(totBytes) }) +
+      NX.kpi({ label: NX.t('doc.kpiReady'), value: NX.num(doneN, 0), icon: 'check', k: 'k-pos', sub: NX.t('doc.kpiReadySub') }) +
+      NX.kpi({ label: NX.t('doc.kpiPending'), value: NX.num(pendN, 0), icon: 'alert', k: pendN ? 'k-warn' : 'k-pos', sub: pendN ? NX.t('doc.kpiPendingSub') : '' }) +
+      '</div>' +
+      (files.length
+        ? '<div class="tw"><table class="dt"><thead><tr>' +
+          '<th>' + NX.t('doc.name') + '</th><th>' + NX.t('doc.company') + '</th><th>' + NX.t('doc.contractNo') + '</th>' +
+          '<th class="num">' + NX.t('doc.size') + '</th><th>' + NX.t('doc.when') + '</th><th>' + NX.t('doc.by') + '</th>' +
+          '<th>' + NX.t('doc.where') + '</th><th></th></tr></thead><tbody>' +
+          shown.map(row).join('') + '</tbody></table></div>' +
+          (shown.length ? '' : '<div class="mt12">' + NX.empty(NX.t('doc.noMatch'), 'search') + '</div>')
+        : '<div class="mt12">' + NX.empty(NX.t('doc.empty'), 'file') + '</div>') +
+      '</div>';
+
+    const s2 = box.querySelector('#afSearch');
+    if (s2) {
+      s2.addEventListener('input', e => {
+        NX.ref.docsq = e.target.value;
+        renderAll(box);
+        const nx = box.querySelector('#afSearch');
+        if (nx) { nx.focus(); nx.setSelectionRange(nx.value.length, nx.value.length); }
+      });
+    }
+    box.onclick = async e => {
+      const find = id => files.find(f => f.doc.id === id);
+      if (e.target.closest('[data-af-upload]')) return uploadTo();
+      const op = e.target.closest('[data-af-open]');
+      if (op) { const f = find(op.getAttribute('data-af-open')); if (f) openDoc(f.doc); return; }
+      const dl = e.target.closest('[data-af-dl]');
+      if (dl) { const f = find(dl.getAttribute('data-af-dl')); if (f) download(f.doc); return; }
+      const rt = e.target.closest('[data-af-retry]');
+      if (rt) {
+        if (!manage) return NX.toast(NX.t('msg.permissionDenied'), 'err');
+        const f = find(rt.getAttribute('data-af-retry'));
+        if (!f) return;
+        const local = await bytesLocal(f.doc.id);
+        if (!local) return NX.toast(NX.t('doc.noLocal'), 'err');
+        await queueUpload(f.doc, { quiet: true });
+        renderAll(box);
+        return;
+      }
+      const ask = e.target.closest('[data-af-ask]');
+      if (ask) { const f = find(ask.getAttribute('data-af-ask')); if (f) askTeam(f); return; }
+    };
+  }
+
   return {
     MAX, humanSize, list, totalSize, add, remove, openDoc, download, modal,
-    toB64, fromB64, bytesLocal, cacheBytes, markRemote, bytesOf, findByDoc, queueUpload
+    toB64, fromB64, bytesLocal, cacheBytes, markRemote, bytesOf, findByDoc, queueUpload,
+    allFiles, cloudState, setCloud, retryPending, renderAll, paintOpenModal, statusChip, uploadTo
   };
 })();
 
