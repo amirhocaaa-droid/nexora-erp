@@ -503,6 +503,10 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
   .chat-drawer{width:100%;max-width:100%}
 }
 
+/* معاينة PDF داخل النظام */
+.doc-view{width:100%;height:min(72vh,720px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-2)}
+.doc-view iframe{width:100%;height:100%;border:0;display:block}
+
 </style>
 </head>
 <body>
@@ -1079,7 +1083,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 4.9 — كل عقود الفريق في مكان واحد', 'Version 4.9 — all team contracts in one place'],
+    'app.ver': ['الإصدار 5.0 — معاينة داخل النظام وتنزيل كل العقود ZIP', 'Version 5.0 — in-app preview & download all as ZIP'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1763,6 +1767,14 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'doc.limit': ['الحد الأقصى للملف {n} · PDF فقط', 'Max file size {n} · PDF only'],
     'doc.storedWhere': ['الملفات محفوظة على هذا الجهاز بمساحة واسعة (لا تُزامن سحابياً)', 'Files are stored on this device in wide storage (not cloud-synced)'],
     'doc.loadFail': ['تعذّر قراءة الملف من هذا الجهاز — أعد رفعه', 'Could not read the file on this device — re-upload it'],
+    'doc.multiBlock': ['إذا لم يظهر التنزيل: المتصفح يمنع عدة تنزيلات متتابعة — اسمح بالتنزيلات لهذا الموقع، أو استخدم «تنزيل الكل (ZIP)».', 'If nothing downloaded: the browser blocks multiple consecutive downloads — allow downloads for this site, or use “Download all (ZIP)”.'],
+    'doc.viewHint': ['معاينة داخل النظام — لا يحتاج تبويباً جديداً ولا يمنعها المتصفح.', 'Preview inside the app — no new tab, no browser blocking.'],
+    'doc.openTab': ['فتح في تبويب', 'Open in tab'],
+    'doc.downloadThis': ['تنزيل هذا الملف', 'Download this file'],
+    'doc.zipAll': ['تنزيل الكل (ZIP)', 'Download all (ZIP)'],
+    'doc.zipWorking': ['جارٍ تجهيز {n} عقد في ملف واحد…', 'Preparing {n} contracts in one file…'],
+    'doc.zipDone': ['تم تنزيل {n} عقد في ملف ZIP واحد', 'Downloaded {n} contracts in one ZIP file'],
+    'doc.zipMissing': ['{n} ملف غير متاح على هذا الجهاز', '{n} files unavailable on this device'],
     'doc.tabFiles': ['ملفات العقود', 'Contract files'],
     'doc.allHint': ['كل عقود شركات الشحن التي رفعها الفريق — تفتحها وتنزّلها من أي جهاز.', 'Every shipping contract uploaded by the team — open or download from any device.'],
     'doc.search': ['ابحث باسم الملف أو الشركة…', 'Search file or company…'],
@@ -3122,7 +3134,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.9';
+NX.APP_VERSION = '5.0';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5254,9 +5266,16 @@ NX.modal = function (cfg) {
   const modal = ov.querySelector('.modal');
   const body = ov.querySelector('.modal-b');
   const foot = ov.querySelector('.modal-f');
+  let closed = false;
   const api = {
     root: modal, body,
-    close() { ov.remove(); document.removeEventListener('keydown', esc); },
+    close() {
+      if (closed) return;
+      closed = true;
+      ov.remove(); document.removeEventListener('keydown', esc);
+      if (cfg.onClose) { try { cfg.onClose(api); } catch (e) { } }
+    },
+    onClose(fn) { api._onClose = fn; },
     setBody(html) { body.innerHTML = html; if (cfg.onMount) cfg.onMount(api); },
     setTitle(t) { modal.querySelector('h3').textContent = t; }
   };
@@ -14612,6 +14631,94 @@ NX.docs = (function () {
     }
     return null;
   }
+
+  /* ---------- ZIP: تنزيل كل العقود بضغطة واحدة ---------- */
+  const CRC_T = (function () {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(buf) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function safeName(s) {
+    return String(s || 'file').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'file.pdf';
+  }
+  function buildZip(entries) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    entries.forEach(e => {
+      const nameBytes = enc.encode(e.name);
+      const data = e.data;
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(local.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, data);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const d2 = new DataView(cd.buffer);
+      d2.setUint32(0, 0x02014b50, true);
+      d2.setUint16(4, 20, true); d2.setUint16(6, 20, true);
+      d2.setUint16(8, 0x0800, true); d2.setUint16(10, 0, true);
+      d2.setUint16(12, 0, true); d2.setUint16(14, 0, true);
+      d2.setUint32(16, crc, true);
+      d2.setUint32(20, data.length, true); d2.setUint32(24, data.length, true);
+      d2.setUint16(28, nameBytes.length, true);
+      d2.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+      offset += local.length + data.length;
+    });
+    const cdSize = central.reduce((n, c) => n + c.length, 0);
+    const end = new Uint8Array(22);
+    const d3 = new DataView(end.buffer);
+    d3.setUint32(0, 0x06054b50, true);
+    d3.setUint16(8, entries.length, true); d3.setUint16(10, entries.length, true);
+    d3.setUint32(12, cdSize, true); d3.setUint32(16, offset, true);
+    const all = parts.concat(central, [end]);
+    const total = all.reduce((n, a) => n + a.length, 0);
+    const out = new Uint8Array(total);
+    let at = 0;
+    all.forEach(a => { out.set(a, at); at += a.length; });
+    return out;
+  }
+
+  async function downloadAll(filterText) {
+    let files = allFiles();
+    const q = String(filterText || '').trim().toLowerCase();
+    if (q) files = files.filter(f => ((f.doc.name || '') + ' ' + (f.company || '') + ' ' + (f.contractNo || '')).toLowerCase().indexOf(q) >= 0);
+    if (!files.length) return NX.toast(NX.t('doc.empty'), 'warn');
+    NX.toast(NX.t('doc.zipWorking', { n: files.length }), 'info');
+    const entries = [];
+    let missing = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      let bytes = await bytesOf(f.doc);
+      if (!bytes) { missing++; continue; }
+      const folder = safeName(f.company || NX.t('doc.company'));
+      entries.push({ name: folder + '/' + safeName(f.doc.name), data: bytes });
+    }
+    if (!entries.length) return NX.toast(NX.t('doc.notHere'), 'err');
+    const zip = buildZip(entries);
+    saveBytes(zip, 'عقود-شركات-الشحن-' + NX.today() + '.zip', 'application/zip');
+    NX.toast(NX.t('doc.zipDone', { n: entries.length }) + (missing ? ' · ' + NX.t('doc.zipMissing', { n: missing }) : ''), missing ? 'warn' : 'ok');
+    NX.DB.log('docs', 'carriers', '', 'zip · ' + entries.length + ' files');
+  }
+
   /* ---------- حالة الملف: هل هو في مساحة الفريق؟ ---------- */
   function cloudState(doc) {
     if (!doc) return 'off';
@@ -14707,9 +14814,14 @@ NX.docs = (function () {
       saveBytes(bytes, doc.name);
     }
   }
-  function saveBytes(bytes, name) {
+  let dlAt = [];
+  function saveBytes(bytes, name, mime) {
+    /* المتصفح يمنع عدة تنزيلات تلقائية متتابعة → ننبّه ونقترح «تنزيل الكل» */
+    const now = Date.now();
+    dlAt = dlAt.filter(t => now - t < 6000).concat([now]);
+    if (dlAt.length >= 3) NX.toast(NX.t('doc.multiBlock'), 'warn');
     try {
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/pdf' }));
       const a = document.createElement('a');
       a.href = url; a.download = name || 'contract.pdf';
       document.body.appendChild(a); a.click(); a.remove();
@@ -14734,6 +14846,29 @@ NX.docs = (function () {
     };
     const m = map[st] || map.wait;
     return '<span class="tag ' + m[0] + '">' + NX.esc(NX.t(m[1])) + '</span>';
+  }
+
+
+  /* ---------- معاينة داخل النظام (لا يعتمد على نوافذ/تنزيلات المتصفح) ---------- */
+  async function view(doc) {
+    if (!doc) return;
+    if (doc.remote && !(await bytesLocal(doc.id))) NX.toast(NX.t('doc.fetching'), 'info');
+    const bytes = await bytesOf(doc);
+    if (!bytes) return NX.toast(NX.t('doc.notHere'), 'err');
+    let url = '';
+    try { url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); } catch (e) { return NX.toast(NX.t('doc.notHere'), 'err'); }
+    const kill = () => { try { URL.revokeObjectURL(url); } catch (e) { } };
+    const m = NX.modal({
+      title: doc.name, size: 'xl', onClose: kill,
+      body: '<div class="doc-view"><iframe src="' + url + '" title="' + NX.esc(doc.name) + '"></iframe></div>' +
+        '<div class="mini text-muted mt8">' + NX.esc(NX.t('doc.viewHint')) + '</div>',
+      actions: [
+        { label: NX.t('doc.openTab'), onClick: () => { try { const w2 = window.open(url, '_blank'); if (!w2) saveBytes(bytes, doc.name); } catch (e) { saveBytes(bytes, doc.name); } } },
+        { label: NX.t('doc.downloadThis'), cls: 'primary', onClick: () => saveBytes(bytes, doc.name) }
+      ]
+    });
+    setTimeout(kill, 1800000);
+    return m;
   }
 
   /* ---------- شاشة الملفات ---------- */
@@ -14790,7 +14925,7 @@ NX.docs = (function () {
     m.body.addEventListener('click', async e => {
       const docs = rec.docs || [];
       const op = e.target.closest('[data-doc-open]');
-      if (op) { const d = docs.find(x => x.id === op.getAttribute('data-doc-open')); openDoc(d); return; }
+      if (op) { const d = docs.find(x => x.id === op.getAttribute('data-doc-open')); view(d); return; }
       const dl = e.target.closest('[data-doc-dl]');
       if (dl) { const d = docs.find(x => x.id === dl.getAttribute('data-doc-dl')); download(d); return; }
       const rm = e.target.closest('[data-doc-del]');
@@ -14876,6 +15011,7 @@ NX.docs = (function () {
       '<div class="mini">' + NX.t('doc.allHint') + '</div>' +
       '<div style="display:flex;gap:6px;align-items:center">' +
       '<input class="inp" id="afSearch" style="max-width:220px" placeholder="' + NX.esc(NX.t('doc.search')) + '" value="' + NX.esc(NX.ref.docsq || '') + '">' +
+      (files.length ? '<button class="btn sm" data-af-zip="1">' + NX.icon('download') + NX.t('doc.zipAll') + '</button>' : '') +
       (manage ? '<button class="btn primary sm" data-af-upload="1">' + NX.icon('upload') + NX.t('doc.upload') + '</button>' : '') +
       '</div></div>' +
       '<div class="grid g-3 mb12">' +
@@ -14905,8 +15041,9 @@ NX.docs = (function () {
     box.onclick = async e => {
       const find = id => files.find(f => f.doc.id === id);
       if (e.target.closest('[data-af-upload]')) return uploadTo();
+      if (e.target.closest('[data-af-zip]')) return downloadAll(NX.ref.docsq || '');
       const op = e.target.closest('[data-af-open]');
-      if (op) { const f = find(op.getAttribute('data-af-open')); if (f) openDoc(f.doc); return; }
+      if (op) { const f = find(op.getAttribute('data-af-open')); if (f) view(f.doc); return; }
       const dl = e.target.closest('[data-af-dl]');
       if (dl) { const f = find(dl.getAttribute('data-af-dl')); if (f) download(f.doc); return; }
       const rt = e.target.closest('[data-af-retry]');
@@ -14928,7 +15065,8 @@ NX.docs = (function () {
   return {
     MAX, humanSize, list, totalSize, add, remove, openDoc, download, modal,
     toB64, fromB64, bytesLocal, cacheBytes, markRemote, bytesOf, findByDoc, queueUpload,
-    allFiles, cloudState, setCloud, retryPending, renderAll, paintOpenModal, statusChip, uploadTo
+    allFiles, cloudState, setCloud, retryPending, renderAll, paintOpenModal, statusChip, uploadTo,
+    view, downloadAll, buildZip, crc32
   };
 })();
 
