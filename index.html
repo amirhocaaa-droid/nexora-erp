@@ -440,12 +440,14 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .icon-btn.chat-btn{position:relative}
 .icon-btn .chat-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;
   background:var(--neg);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--panel)}
-.chat-drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:360px;max-width:92vw;z-index:120;
+.chat-drawer{position:fixed;top:0;bottom:0;left:0;right:auto;width:360px;max-width:92vw;z-index:120;
   background:var(--panel);border-inline-end:1px solid var(--line);box-shadow:0 0 0 1px rgba(15,23,42,.04),18px 0 48px -24px rgba(15,23,42,.4);
-  display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .26s cubic-bezier(.22,.8,.3,1)}
-[dir="ltr"] .chat-drawer{transform:translateX(-102%)}
-[dir="rtl"] .chat-drawer{transform:translateX(-102%)}
-.chat-drawer.on{transform:translateX(0)}
+  display:flex;flex-direction:column;transform:translateX(-102%);visibility:hidden;pointer-events:none;
+  transition:transform .26s cubic-bezier(.22,.8,.3,1),visibility .26s}
+.chat-drawer.on{transform:translateX(0);visibility:visible;pointer-events:auto}
+.chat-scrim{position:fixed;inset:0;z-index:119;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.chat-scrim.on{opacity:1;pointer-events:auto}
+@media (min-width:641px){.chat-scrim{display:none}}
 .chat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel-2)}
 .chat-h-t{display:flex;align-items:center;gap:8px;font-size:13.5px}
 .chat-h-t svg{width:17px;height:17px;color:var(--brand)}
@@ -1077,7 +1079,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 4.6 — محادثة الفريق وتنبيهات الأسعار', 'Version 4.6 — team chat & price alerts'],
+    'app.ver': ['الإصدار 4.7 — إصلاح فتح/إغلاق المحادثة', 'Version 4.7 — chat open/close fix'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3088,7 +3090,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.6';
+NX.APP_VERSION = '4.7';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -14906,11 +14908,23 @@ NX.chat = (function () {
   }
 
   /* ---------- فتح/إغلاق ---------- */
+  function scrimEl() {
+    let sc = document.getElementById('nxChatScrim');
+    if (!sc) {
+      sc = document.createElement('div');
+      sc.id = 'nxChatScrim';
+      sc.className = 'chat-scrim';
+      sc.addEventListener('click', () => close());
+      document.body.appendChild(sc);
+    }
+    return sc;
+  }
   function open() {
     build();
     const el = drawerEl();
     if (!el) return;
     el.classList.add('on');
+    scrimEl().classList.add('on');
     isOpen = true;
     document.body.classList.add('chat-open');
     paint(true);
@@ -14920,10 +14934,16 @@ NX.chat = (function () {
   function close() {
     const el = drawerEl();
     if (el) el.classList.remove('on');
+    const sc = document.getElementById('nxChatScrim');
+    if (sc) sc.classList.remove('on');
     isOpen = false;
     document.body.classList.remove('chat-open');
   }
-  function toggle() { isOpen ? close() : open(); }
+  function toggle() {
+    const el = drawerEl();
+    const shown = !!el && el.classList.contains('on');
+    if (shown) close(); else open();
+  }
 
   /* ---------- التهيئة ---------- */
   function init() {
@@ -14938,7 +14958,8 @@ NX.chat = (function () {
     const btn = document.getElementById('btnChat');
     if (btn) btn.addEventListener('click', toggle);
     document.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); toggle(); }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); toggle(); return; }
+      if (e.key === 'Escape') { const el = drawerEl(); if (el && el.classList.contains('on')) close(); }
     });
     try {
       if (!bc && typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel('NXERP_CHAT');
