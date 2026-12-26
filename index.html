@@ -977,7 +977,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'po.analyzedAll': ['تم تحليل', 'Analyzed'],
     'po.coveredAll': ['المخزون الحالي وأوامر الشراء المفتوحة تغطي فترة التغطية — لا حاجة للشراء الآن', 'Current stock and open POs cover the coverage window — no purchase needed'],
     'po.showAllBtn': ['عرض كل المنتجات مع أسباب القرار', 'Show all products with reasons'],
-    'app.ver': ['الإصدار 4.0 — تسويق المنصات', 'Version 4.0 — platform marketing'],
+    'app.ver': ['الإصدار 4.1 — صلاحيات مخصصة لكل مستخدم', 'Version 4.1 — custom user permissions'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1112,6 +1112,22 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'prT.wZero': ['سعر صفر — سيمسح سعر البيع الحالي', 'Zero price — current selling price will be cleared'],
     'prT.wBig': ['تغيّر كبير في السعر', 'Large price change'],
     'prT.wBelowCost': ['أقل من سعر التكلفة', 'Below cost'],
+    'up.ownerFull': ['الحساب الرئيسي (admin) يملك كل الصلاحيات دائماً ولا يمكن تقييده', 'The owner account (admin) always has full access and cannot be restricted'],
+    'up.title': ['صلاحيات المستخدم', 'User permissions'],
+    'up.col': ['الصلاحيات', 'Permissions'],
+    'up.custom': ['مخصصة ({n} قسم)', 'Custom ({n})'],
+    'up.fromRole': ['حسب الدور', 'From role'],
+    'up.main': ['الرئيسية', 'Main'],
+    'up.manage': ['إدارة (إضافة/تعديل/حذف)', 'Manage (add/edit/delete)'],
+    'up.hintTitle': ['اختر ما يراه هذا المستخدم فقط', 'Choose exactly what this user can see'],
+    'up.hint': ['علّم الأقسام التي تريدها له. كل ما لا تعلّمه يصبح مخفياً تماماً: لا يظهر في القائمة ولا يمكن فتحه بالرابط، ولا تظهر له بياناته.', 'Tick the sections you want. Anything unticked is fully hidden: not in the menu, cannot be opened by URL, and its data is not shown.'],
+    'up.forUser': ['المستخدم: {n}', 'User: {n}'],
+    'up.selectAll': ['تحديد الكل', 'Select all'],
+    'up.clearAll': ['إلغاء الكل', 'Clear all'],
+    'up.useRole': ['صلاحيات الدور الافتراضية', 'Default role permissions'],
+    'up.needOne': ['اختر قسماً واحداً على الأقل', 'Pick at least one section'],
+    'up.hasCustom': ['هذا المستخدم لديه صلاحيات مخصصة ({n} قسم) — عدّلها بزر الدرع في الجدول.', 'This user has custom permissions ({n} sections) — edit them with the shield button in the table.'],
+    'up.noCustom': ['صلاحيات هذا المستخدم تأتي من دوره. لتخصيصها اضغط زر الدرع في الجدول.', 'This user inherits permissions from the role. Use the shield button in the table to customize.'],
     'acc.genExpenses': ['قيود المصروفات (وتسويق المنصات)', 'Expense entries (incl. marketing)'],
     'nav.marketing': ['تسويق المنصات', 'Platform marketing'],
     'rep.marketing': ['تسويق المنصات (ميزانيات ومصروف)', 'Platform marketing (budgets & spend)'],
@@ -2916,7 +2932,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '4.0';
+NX.APP_VERSION = '4.1';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4983,7 +4999,30 @@ NX.PERMS = {
   accountant: { routes: ['dashboard', 'purchases', 'po', 'sales', 'accounting', 'reports', 'audit', 'settings', 'analytics', 'carriers', 'marketing'], manage: ['sales', 'accounting', 'reports', 'carriers', 'marketing'], export: true, settings: true },
   viewer: { routes: ['dashboard', 'products', 'suppliers', 'purchases', 'po', 'pricing', 'platforms', 'marketing', 'sales', 'analytics', 'inventory', 'reports', 'carriers', 'accounting'], manage: [], export: false }
 };
-NX.perm = function () { return NX.PERMS[NX.session ? NX.session.role : 'viewer'] || NX.PERMS.viewer; };
+/* صلاحيات مخصصة لكل مستخدم: إن وُجدت تُستخدم بدل صلاحيات الدور.
+   الشكل: { routes: [...], manage: [...], export: bool, settings: bool } */
+NX.perm = function () {
+  const u = NX.session;
+  if (u && u.perms && Array.isArray(u.perms.routes)) {
+    return {
+      all: false, routes: u.perms.routes, manage: u.perms.manage || [],
+      export: !!u.perms.export, settings: !!u.perms.settings, custom: true
+    };
+  }
+  return NX.PERMS[u ? u.role : 'viewer'] || NX.PERMS.viewer;
+};
+/* الأقسام المسموحة للمستخدم الحالي بالترتيب نفسه الذي في القائمة */
+NX.allowedRoutes = function () {
+  const out = [];
+  NX.NAV.forEach(g => (g.items || []).forEach(i => { if (NX.canRoute(i.route) && out.indexOf(i.route) < 0) out.push(i.route); }));
+  return out;
+};
+NX.allRouteList = function () {
+  const out = [];
+  NX.NAV.forEach(g => (g.items || []).forEach(i => { if (out.indexOf(i.route) < 0) out.push(i.route); }));
+  return out;
+};
+NX.hasCustomPerms = function () { return !!(NX.session && NX.session.perms && Array.isArray(NX.session.perms.routes)); };
 NX.canRoute = function (route) { const p = NX.perm(); return !!(p.all || p.routes.indexOf(route) >= 0); };
 NX.canManage = function (entity) { const p = NX.perm(); return !!(p.all || p.manage.indexOf(entity) >= 0); };
 NX.canExport = function () { return !!NX.perm().export; };
@@ -5617,7 +5656,7 @@ NX.login = function (username, password) {
   if (variants.indexOf(stored) < 0) return { ok: false, msg: 'login.err' };
   if (stored !== variants[0]) { u.passHash = variants[0]; NX.DB.save(); }
   if (!u.active) return { ok: false, msg: 'login.inactive' };
-  NX.session = { id: u.id, name: u.name, username: u.username, role: u.role };
+  NX.session = { id: u.id, name: u.name, username: u.username, role: u.role, perms: u.perms || null };
   u.lastLogin = new Date().toISOString();
   NX.DB.log('login', 'users', u.id, u.username);
   NX.DB.save();
@@ -5687,6 +5726,11 @@ NX.startApp = function () {
   }
   if (NX.markSaved) NX.markSaved();
   NX.render();
+  if (!NX.canRoute(NX.route)) {
+    const first = NX.allowedRoutes()[0];
+    if (first) setTimeout(() => NX.go(first), 60);
+    else setTimeout(() => NX.render(), 60);
+  }
   if (NX.marketing && NX.marketing.notify) setTimeout(() => NX.marketing.notify(), 400);
 };
 
@@ -5787,6 +5831,7 @@ NX.chart = {
    10. DASHBOARD PAGE
    ============================================================ */
 NX.page('dashboard', {
+  perm: 'dashboard',
   sub: () => NX.t('dash.sub'),
   render(view) {
     NX.ref.dash = NX.ref.dash || { period: 'monthly' };
@@ -5813,6 +5858,7 @@ NX.page('dashboard', {
     const vat = NX.A.vat({ from: f.from, to: f.to });
     const recent = NX.A.lines({}).sort((a, b) => (a.order.saleDate || '') < (b.order.saleDate || '') ? 1 : -1).slice(0, 6);
 
+    const kpiIf = (route, html) => NX.canRoute(route) ? html : '';
     const periodBtn = (k, label) => '<button data-period="' + k + '" class="' + (per.period === k ? 'active' : '') + '">' + label + '</button>';
 
     view.innerHTML = NX.header(
@@ -5827,18 +5873,18 @@ NX.page('dashboard', {
         '<div class="field"><label>' + NX.t('w.to') + '</label><input class="inp" type="date" id="dTo" value="' + (per.to || '') + '"></div>' +
         '<button class="btn primary" id="dApply" style="align-self:flex-end">' + NX.t('a.apply') + '</button></div></div>' : '') +
       '<div class="grid g-kpi mb16">' +
-      NX.kpi({ label: NX.t('dash.totalProducts'), value: NX.num(st.products.length, 0), icon: 'box', sub: inv.units + ' ' + NX.t('dash.stockUnits') }) +
-      NX.kpi({ label: NX.t('dash.totalSuppliers'), value: NX.num(st.suppliers.filter(x => x.status === 'active').length, 0), icon: 'suppliers', sub: NX.num(st.suppliers.length, 0) + ' ' + NX.t('w.total') }) +
-      NX.kpi({ label: NX.t('dash.totalPurchases'), value: NX.money(pur.exVat), icon: 'cart', k: 'k-info', sub: NX.t('w.vat') + ': ' + NX.money(pur.vat) }) +
-      NX.kpi({ label: NX.t('dash.totalSales'), value: NX.money(tot.revenue), icon: 'money', k: 'k-pos', sub: NX.t('dash.salesLabel') + ' · ' + NX.num(tot.orders, 0) + ' ' + NX.t('w.orders') }) +
-      NX.kpi({ label: NX.t('dash.cogs'), value: NX.money(tot.cogs), icon: 'layers', sub: NX.num(tot.qty, 0) + ' ' + NX.t('w.units') }) +
-      NX.kpi({ label: NX.t('dash.commissions'), value: NX.money(tot.commissionNet), icon: 'store', k: 'k-warn', sub: NX.t('w.vat') + ': ' + NX.money(tot.commissionVat) }) +
-      NX.kpi({ label: NX.t('dash.shipping'), value: NX.money(tot.shipping), icon: 'truck', sub: NX.t('w.fees') + ': ' + NX.money(tot.serviceNet + tot.paymentNet) }) +
-      NX.kpi({ label: NX.t('dash.totalProfit'), value: NX.money(tot.netProfit), icon: 'chart', k: tot.netProfit >= 0 ? 'k-pos' : 'k-neg', color: tot.netProfit >= 0 ? 'var(--pos)' : 'var(--neg)' }) +
-      NX.kpi({ label: NX.t('dash.netMargin'), value: NX.pct(tot.margin), icon: 'calc', k: tot.margin >= 15 ? 'k-pos' : (tot.margin >= 5 ? 'k-warn' : 'k-neg') }) +
-      NX.kpi({ label: NX.t('dash.inventoryValue'), value: NX.money(inv.value), icon: 'layers', sub: inv.units + ' ' + NX.t('w.units') }) +
-      NX.kpi({ label: NX.t('dash.vatDue'), value: NX.money(vat.netVat), icon: 'shield', k: 'k-info', sub: NX.t('w.vatOut') + ' ' + NX.money(vat.outputVat) + ' − ' + NX.t('w.vatIn') + ' ' + NX.money(vat.inputVatTotal) }) +
-      NX.kpi({ label: NX.t('dash.avgOrder'), value: NX.money(tot.orders ? tot.gross / tot.orders : 0), icon: 'money', sub: NX.num(tot.lines, 0) + ' ' + NX.t('sal.items') }) +
+      kpiIf('products', NX.kpi({ label: NX.t('dash.totalProducts'), value: NX.num(st.products.length, 0), icon: 'box', sub: inv.units + ' ' + NX.t('dash.stockUnits') })) +
+      kpiIf('suppliers', NX.kpi({ label: NX.t('dash.totalSuppliers'), value: NX.num(st.suppliers.filter(x => x.status === 'active').length, 0), icon: 'suppliers', sub: NX.num(st.suppliers.length, 0) + ' ' + NX.t('w.total') })) +
+      kpiIf('purchases', NX.kpi({ label: NX.t('dash.totalPurchases'), value: NX.money(pur.exVat), icon: 'cart', k: 'k-info', sub: NX.t('w.vat') + ': ' + NX.money(pur.vat) })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.totalSales'), value: NX.money(tot.revenue), icon: 'money', k: 'k-pos', sub: NX.t('dash.salesLabel') + ' · ' + NX.num(tot.orders, 0) + ' ' + NX.t('w.orders') })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.cogs'), value: NX.money(tot.cogs), icon: 'layers', sub: NX.num(tot.qty, 0) + ' ' + NX.t('w.units') })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.commissions'), value: NX.money(tot.commissionNet), icon: 'store', k: 'k-warn', sub: NX.t('w.vat') + ': ' + NX.money(tot.commissionVat) })) +
+      kpiIf('carriers', NX.kpi({ label: NX.t('dash.shipping'), value: NX.money(tot.shipping), icon: 'truck', sub: NX.t('w.fees') + ': ' + NX.money(tot.serviceNet + tot.paymentNet) })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.totalProfit'), value: NX.money(tot.netProfit), icon: 'chart', k: tot.netProfit >= 0 ? 'k-pos' : 'k-neg', color: tot.netProfit >= 0 ? 'var(--pos)' : 'var(--neg)' })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.netMargin'), value: NX.pct(tot.margin), icon: 'calc', k: tot.margin >= 15 ? 'k-pos' : (tot.margin >= 5 ? 'k-warn' : 'k-neg') })) +
+      kpiIf('inventory', NX.kpi({ label: NX.t('dash.inventoryValue'), value: NX.money(inv.value), icon: 'layers', sub: inv.units + ' ' + NX.t('w.units') })) +
+      kpiIf('accounting', NX.kpi({ label: NX.t('dash.vatDue'), value: NX.money(vat.netVat), icon: 'shield', k: 'k-info', sub: NX.t('w.vatOut') + ' ' + NX.money(vat.outputVat) + ' − ' + NX.t('w.vatIn') + ' ' + NX.money(vat.inputVatTotal) })) +
+      kpiIf('sales', NX.kpi({ label: NX.t('dash.avgOrder'), value: NX.money(tot.orders ? tot.gross / tot.orders : 0), icon: 'money', sub: NX.num(tot.lines, 0) + ' ' + NX.t('sal.items') })) +
       '</div>' +
 
       /* alerts */
@@ -9711,6 +9757,9 @@ NX.page('users', {
     const st = NX.state;
     const rows = st.users.map(u => ({
       id: u.id, username: u.username, name: u.name, role: u.role, roleLabel: NX.t('role.' + u.role),
+      custom: !!(u.perms && Array.isArray(u.perms.routes)),
+      permCount: (u.perms && u.perms.routes) ? u.perms.routes.length : 0,
+      permRoutes: (u.perms && u.perms.routes) ? u.perms.routes.map(r => NX.t('nav.' + r)).join(' · ') : '',
       active: !!u.active, lastLogin: u.lastLogin || '', demo: u.demo
     }));
     const isAdmin = NX.session && NX.session.role === 'admin';
@@ -9738,11 +9787,15 @@ NX.page('users', {
         { key: 'name', label: NX.t('w.name'), render: r => '<b>' + NX.esc(r.name) + '</b>' + (r.demo ? ' <span class="badge b-mute">demo</span>' : '') },
         { key: 'username', label: NX.t('w.username'), render: r => '<span class="mono">' + NX.esc(r.username) + '</span>' },
         { key: 'roleLabel', label: NX.t('w.role'), render: r => '<span class="badge b-info">' + NX.esc(r.roleLabel) + '</span>' },
+        { key: 'custom', label: NX.t('up.col'), render: r => r.custom
+            ? '<span class="badge b-warn">' + NX.t('up.custom', { n: r.permCount }) + '</span><div class="mini">' + NX.esc(r.permRoutes) + '</div>'
+            : '<span class="mini text-muted">' + NX.t('up.fromRole') + '</span>', sortVal: r => r.permCount },
         { key: 'active', label: NX.t('w.status'), render: r => NX.badge(r.active ? NX.t('w.active') : NX.t('w.inactive'), r.active ? 'b-pos' : 'b-mute') },
         { key: 'lastLogin', label: 'Last login', render: r => r.lastLogin ? NX.date(r.lastLogin) : '—' }
       ],
       rows, searchable: false, pageSize: 20,
-      actions: isAdmin ? (r => '<button class="btn xs" data-ue="' + r.id + '">' + NX.icon('edit') + '</button>' +
+      actions: isAdmin ? (r => '<button class="btn xs" data-up="' + r.id + '" title="' + NX.t('up.title') + '">' + NX.icon('shield') + '</button>' +
+        '<button class="btn xs" data-ue="' + r.id + '">' + NX.icon('edit') + '</button>' +
         (r.username !== 'admin' ? '<button class="btn xs danger" data-ud="' + r.id + '">' + NX.icon('trash') + '</button>' : '')) : null
     }));
 
@@ -9757,6 +9810,12 @@ NX.page('users', {
       if (e.target.closest('#addUser')) {
         if (!isAdmin) return NX.toast(NX.t('msg.permissionDenied'), 'err');
         userForm(null);
+      }
+      const up = e.target.closest('[data-up]');
+      if (up) {
+        if (!isAdmin) return NX.toast(NX.t('msg.permissionDenied'), 'err');
+        permsForm(st.users.find(u => u.id === up.getAttribute('data-up')));
+        return;
       }
       const ed = e.target.closest('[data-ue]');
       if (ed) {
@@ -9774,6 +9833,84 @@ NX.page('users', {
       }
     });
 
+    /* ---------- صلاحيات مخصصة (أكثر من صلاحية لشخص واحد) ---------- */
+    function permsForm(u) {
+      if (!u) return;
+      if (u.username === 'admin' || u.role === 'admin') {
+        NX.toast(NX.t('up.ownerFull'), 'warn');
+        return;
+      }
+      const cur = (u.perms && Array.isArray(u.perms.routes))
+        ? { routes: u.perms.routes.slice(), manage: (u.perms.manage || []).slice(), export: !!u.perms.export, settings: !!u.perms.settings }
+        : { routes: (NX.PERMS[u.role] || NX.PERMS.viewer).all ? NX.allRouteList() : (NX.PERMS[u.role] || NX.PERMS.viewer).routes.slice(), manage: ((NX.PERMS[u.role] || {}).manage || []).slice(), export: !!((NX.PERMS[u.role] || {}).export), settings: !!((NX.PERMS[u.role] || {}).settings) };
+
+      const groups = NX.NAV.filter(g => (g.items || []).length).map(g => ({
+        title: g.group ? NX.t(g.group) : NX.t('up.main'),
+        items: g.items
+      }));
+
+      const body = '<div class="alert a-info">' + NX.icon('shield') + '<div><b>' + NX.t('up.hintTitle') + '</b><div class="mini">' + NX.t('up.hint') + '</div></div></div>' +
+        '<div class="mini strong mt12 mb8">' + NX.esc(NX.t('up.forUser', { n: u.name + ' (' + u.username + ')' })) + '</div>' +
+        groups.map(g => '<div class="card mb8" style="border:1px solid var(--line)"><div class="card-h" style="padding:8px 12px"><h3 style="font-size:12.5px">' + NX.esc(g.title) + '</h3></div><div class="card-b" style="padding:8px 12px">' +
+          g.items.map(it => '<div class="up-row" data-route="' + it.route + '" style="display:flex;align-items:center;gap:14px;padding:5px 0;border-bottom:1px dashed var(--line)">' +
+            '<label style="display:flex;align-items:center;gap:6px;min-width:190px"><input type="checkbox" data-up-route="' + it.route + '"' + (cur.routes.indexOf(it.route) >= 0 ? ' checked' : '') + '> <span>' + NX.esc(NX.t(it.label)) + '</span></label>' +
+            '<label style="display:flex;align-items:center;gap:6px" class="mini text-muted"><input type="checkbox" data-up-manage="' + it.route + '"' + (cur.manage.indexOf(it.route) >= 0 ? ' checked' : '') + '> ' + NX.t('up.manage') + '</label>' +
+            '</div>').join('') + '</div></div>').join('') +
+        '<div class="card"><div class="card-b" style="padding:8px 12px;display:flex;gap:18px;flex-wrap:wrap">' +
+        '<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="upExport"' + (cur.export ? ' checked' : '') + '> ' + NX.t('set.perm.export') + '</label>' +
+        '<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="upSettings"' + ((cur.settings || cur.routes.indexOf('settings') >= 0) ? ' checked' : '') + '> ' + NX.t('set.perm.settings') + '</label>' +
+        '</div></div>' +
+        '<div class="btn-row mt12"><button class="btn" id="upAll">' + NX.icon('check') + NX.t('up.selectAll') + '</button>' +
+        '<button class="btn" id="upNone">' + NX.icon('x') + NX.t('up.clearAll') + '</button>' +
+        '<button class="btn" id="upRole">' + NX.icon('users') + NX.t('up.useRole') + '</button></div>';
+
+      const m = NX.modal({
+        title: NX.t('up.title') + ' — ' + NX.esc(u.name), size: 'wide', body,
+        actions: [
+          { label: NX.t('a.cancel'), onClick: a => a.close() },
+          {
+            label: NX.t('a.save'), cls: 'primary', onClick: a => {
+              const routes = [...a.body.querySelectorAll('[data-up-route]')].filter(c => c.checked).map(c => c.getAttribute('data-up-route'));
+              const manage = [...a.body.querySelectorAll('[data-up-manage]')].filter(c => c.checked && routes.indexOf(c.getAttribute('data-up-manage')) >= 0)
+                .map(c => c.getAttribute('data-up-manage'));
+              if (!routes.length) { NX.toast(NX.t('up.needOne'), 'err'); return; }
+              const allowSettings = !!a.body.querySelector('#upSettings').checked;
+              if (allowSettings && routes.indexOf('settings') < 0) routes.push('settings');
+              const payload = { routes, manage, export: !!a.body.querySelector('#upExport').checked, settings: allowSettings || routes.indexOf('settings') >= 0 };
+              NX.DB.update('users', u.id, { perms: payload });
+              NX.DB.log('update', 'users', u.id, 'custom perms: ' + routes.join(','));
+              if (NX.session && NX.session.id === u.id) NX.session.perms = payload;
+              NX.toast(NX.t('msg.saved'), 'ok');
+              a.close();
+              NX.renderNav();
+              NX.render();
+            }
+          }
+        ]
+      });
+
+      m.body.addEventListener('click', e => {
+        if (e.target.closest('#upAll')) {
+          m.body.querySelectorAll('[data-up-route],[data-up-manage]').forEach(c => c.checked = true);
+          m.body.querySelector('#upExport').checked = true;
+          m.body.querySelector('#upSettings').checked = true;
+        }
+        if (e.target.closest('#upNone')) {
+          m.body.querySelectorAll('[data-up-route],[data-up-manage]').forEach(c => c.checked = false);
+          m.body.querySelector('#upExport').checked = false;
+          m.body.querySelector('#upSettings').checked = false;
+        }
+        if (e.target.closest('#upRole')) {
+          const p = NX.PERMS[u.role] || NX.PERMS.viewer;
+          m.body.querySelectorAll('[data-up-route]').forEach(c => c.checked = p.all || p.routes.indexOf(c.getAttribute('data-up-route')) >= 0);
+          m.body.querySelectorAll('[data-up-manage]').forEach(c => c.checked = p.all || (p.manage || []).indexOf(c.getAttribute('data-up-manage')) >= 0);
+          m.body.querySelector('#upExport').checked = !!p.export;
+          m.body.querySelector('#upSettings').checked = !!p.settings;
+        }
+      });
+      return m;
+    }
+
     function userForm(u) {
       const fields = [
         { key: 'name', label: NX.t('w.name'), required: true },
@@ -9782,8 +9919,10 @@ NX.page('users', {
         { key: 'password', label: NX.t('w.password') + (u ? ' (' + NX.t('misc.optional') + ')' : ''), type: 'text', required: !u, hint: u ? (NX.lang === 'ar' ? 'اتركه فارغاً للإبقاء على كلمة المرور' : 'Leave empty to keep current password') : '' },
         { key: 'active', label: NX.t('w.active'), type: 'checkbox' }
       ];
+      const extra = u ? '<div class="alert a-info mt12" style="font-size:11.5px">' + NX.icon('shield') + '<div>' +
+        (u.perms ? NX.t('up.hasCustom', { n: (u.perms.routes || []).length }) : NX.t('up.noCustom')) + '</div></div>' : '';
       NX.openForm({
-        title: u ? NX.t('a.edit') + ' · ' + u.name : NX.t('set.addUser'), fields,
+        title: u ? NX.t('a.edit') + ' · ' + u.name : NX.t('set.addUser'), fields, extraHtml: extra,
         values: u || { active: true, role: 'viewer' },
         onSubmit(vals) {
           const dup = st.users.find(x => x.username === vals.username && (!u || x.id !== u.id));
@@ -10828,33 +10967,34 @@ NX.page('accounting', {
     if (!st) return a;
     let low = [];
     try { low = NX.A.inventory().low || []; } catch (e) { low = []; }
-    if (low.length) a.push({ icon: 'box', tone: 'warn', text: NX.t('al.lowStock', { n: low.length }), run: () => NX.go('products') });
+    if (low.length) a.push({ icon: 'box', tone: 'warn', route: 'products', text: NX.t('al.lowStock', { n: low.length }), run: () => NX.go('products') });
 
     const drafts = st.entries.filter(e => e.state === 'draft');
-    if (drafts.length) a.push({ icon: 'file', tone: 'info', text: NX.t('al.drafts', { n: drafts.length }), run: () => NX.go('accounting', { tab: 'entries' }) });
+    if (drafts.length) a.push({ icon: 'file', tone: 'info', route: 'accounting', text: NX.t('al.drafts', { n: drafts.length }), run: () => NX.go('accounting', { tab: 'entries' }) });
 
     let negStock = [];
     try { negStock = (NX.A.inventory().rows || []).filter(r => r.qty < 0); } catch (e) { negStock = []; }
-    if (negStock.length) a.push({ icon: 'alert', tone: 'err', text: NX.t('al.negStock', { n: negStock.length }), run: () => NX.go('inventory') });
+    if (negStock.length) a.push({ icon: 'alert', tone: 'err', route: 'inventory', text: NX.t('al.negStock', { n: negStock.length }), run: () => NX.go('inventory') });
 
     const noCost = st.products.filter(p => NX.numOr(p.lastCostExVat, 0) <= 0);
-    if (noCost.length) a.push({ icon: 'tag', tone: 'info', text: NX.t('al.noCost', { n: noCost.length }), run: () => NX.go('products') });
+    if (noCost.length) a.push({ icon: 'tag', tone: 'info', route: 'products', text: NX.t('al.noCost', { n: noCost.length }), run: () => NX.go('products') });
 
     const lb = st.meta.lastBackup;
     const days = lb ? Math.floor((Date.now() - new Date(lb).getTime()) / 86400000) : -1;
-    if (days < 0) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupNever'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
-    else if (days > 7) a.push({ icon: 'backup', tone: 'warn', text: NX.t('al.backupOld', { n: days }), run: () => NX.go('settings', { tab: 'backup' }) });
+    if (days < 0) a.push({ icon: 'backup', tone: 'warn', route: 'settings', text: NX.t('al.backupNever'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
+    else if (days > 7) a.push({ icon: 'backup', tone: 'warn', route: 'settings', text: NX.t('al.backupOld', { n: days }), run: () => NX.go('settings', { tab: 'backup' }) });
 
     if (NX.marketing) {
       try {
-        NX.marketing.alerts().forEach(it => a.push({ icon: it.icon || 'money', tone: it.tone, text: it.text, run: it.run }));
+        NX.marketing.alerts().forEach(it => a.push({ icon: it.icon || 'money', tone: it.tone, route: 'marketing', text: it.text, run: it.run }));
       } catch (e) { }
     }
 
     const supCount = st.carrierContracts.filter(c => c.active === false).length;
-    if (supCount) a.push({ icon: 'truck', tone: 'info', text: NX.t('al.inactiveContracts', { n: supCount }), run: () => NX.go('carriers') });
+    if (supCount) a.push({ icon: 'truck', tone: 'info', route: 'carriers', text: NX.t('al.inactiveContracts', { n: supCount }), run: () => NX.go('carriers') });
 
-    return a;
+    /* لا يظهر أي تنبيه يخص قسماً غير مسموح لهذا المستخدم */
+    return a.filter(x => !x.route || NX.canRoute(x.route));
   };
 
   NX.updateBell = function () {
@@ -13886,7 +14026,8 @@ NX.marketing = (function () {
     let session = null;
     try { session = JSON.parse(sessionStorage.getItem('nx_session') || 'null'); } catch (e) { }
     if (session && NX.state.users.some(u => u.id === session.id && u.active)) {
-      NX.session = session;
+      const u = NX.state.users.find(x => x.id === session.id);
+      NX.session = { id: u.id, name: u.name, username: u.username, role: u.role, perms: u.perms || null };
       NX.startApp();
       if (NX.sync) NX.sync.start();
     } else {
