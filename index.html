@@ -507,6 +507,30 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .doc-view{width:100%;height:min(72vh,720px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-2)}
 .doc-view iframe{width:100%;height:100%;border:0;display:block}
 
+/* شجرة التصنيفات في صفحة المنتجات */
+.prod-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.prod-split{grid-template-columns:1fr}}
+.cat-tree{position:sticky;top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden}
+.cat-top{padding:10px 12px;border-bottom:1px solid var(--line-2);background:var(--panel-2)}
+.cat-body{max-height:62vh;overflow:auto;padding:6px 4px}
+.cat-foot{padding:8px 10px;border-top:1px solid var(--line-2);background:var(--panel-2);display:flex;gap:6px}
+.cat-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:12.5px;line-height:1.3}
+.cat-row:hover{background:var(--panel-2)}
+.cat-row.on{background:var(--brand-soft);color:var(--brand);font-weight:800}
+.cat-tw{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;border-radius:5px}
+.cat-tw:hover{background:var(--rise)}
+.cat-tw.ghost{pointer-events:none}
+.cat-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-n{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.cat-row.on .cat-n{background:var(--panel);border-color:transparent;color:var(--brand)}
+.cat-n.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.cat-n.zero{opacity:.5}
+.cat-ops{display:none;gap:2px}
+.cat-row:hover .cat-ops{display:flex}
+.cat-ops button{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:6px;width:18px;height:18px;font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.cat-ops button:hover{background:var(--rise);color:var(--brand)}
+.inp.sm{padding:6px 9px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -1083,7 +1107,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.0 — معاينة داخل النظام وتنزيل كل العقود ZIP', 'Version 5.0 — in-app preview & download all as ZIP'],
+    'app.ver': ['الإصدار 5.1 — شجرة تصنيفات ٤ مستويات', 'Version 5.1 — 4-level category tree'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1775,6 +1799,26 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'doc.zipWorking': ['جارٍ تجهيز {n} عقد في ملف واحد…', 'Preparing {n} contracts in one file…'],
     'doc.zipDone': ['تم تنزيل {n} عقد في ملف ZIP واحد', 'Downloaded {n} contracts in one ZIP file'],
     'doc.zipMissing': ['{n} ملف غير متاح على هذا الجهاز', '{n} files unavailable on this device'],
+    'cat.title': ['التصنيفات', 'Categories'],
+    'cat.col': ['التصنيف', 'Category'],
+    'cat.all': ['كل المنتجات', 'All products'],
+    'cat.none': ['بدون تصنيف', 'Uncategorized'],
+    'cat.unassigned': ['بدون تصنيف', 'Uncategorized'],
+    'cat.search': ['ابحث في التصنيفات…', 'Search categories…'],
+    'cat.newRoot': ['قسم جديد', 'New section'],
+    'cat.addSub': ['إضافة نوع فرعي', 'Add subcategory'],
+    'cat.maxLevel': ['وصلنا الحد الأقصى {n} مستويات', 'Reached the maximum {n} levels'],
+    'cat.noMatch': ['لا تصنيفات مطابقة', 'No matching categories'],
+    'cat.delQ': ['حذف هذا التصنيف وكل فروعه؟ ({n} منتج مرتبط)', 'Delete this category and its branches? ({n} products linked)'],
+    'cat.delBody': ['المنتجات المرتبطة تنتقل للتصنيف الأعلى ولن تُحذف.', 'Linked products move to the parent category and are not deleted.'],
+    'cat.assignShown': ['تعيين هذا التصنيف للمعروض', 'Assign to shown products'],
+    'cat.assignQ': ['تعيين التصنيف لـ {n} منتج معروض؟', 'Assign category to {n} shown products?'],
+    'cat.assigned': ['تم تصنيف {n} منتج', '{n} products categorized'],
+    'cat.noRows': ['لا منتجات معروضة', 'No products shown'],
+    'cat.auto': ['تصنيف تلقائي حسب الأسماء', 'Auto-classify by names'],
+    'cat.autoQ': ['سيتم إعادة تصنيف كل المنتجات تلقائياً حسب الاسم/الموديل/الماركة. متابعة؟', 'All products will be re-classified automatically by name/model/brand. Continue?'],
+    'cat.autoDone': ['تم تصنيف {n} منتج تلقائياً', '{n} products auto-classified'],
+    'cat.formHint': ['اختر التصنيف بالهرم: قسم ← فرعي ← نوع ← نوع أدق', 'Pick by hierarchy: section → sub → type → detail'],
     'doc.tabFiles': ['ملفات العقود', 'Contract files'],
     'doc.allHint': ['كل عقود شركات الشحن التي رفعها الفريق — تفتحها وتنزّلها من أي جهاز.', 'Every shipping contract uploaded by the team — open or download from any device.'],
     'doc.search': ['ابحث باسم الملف أو الشركة…', 'Search file or company…'],
@@ -3134,7 +3178,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.0';
+NX.APP_VERSION = '5.1';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -3210,7 +3254,7 @@ NX.DB = (function () {
     'accounts', 'journals', 'entries', 'entryLines',
     'purchaseOrders', 'purchaseOrderItems',
     'marketingCampaigns', 'marketingSpends',
-    'chat', 'chatReads'];
+    'chat', 'chatReads', 'categories'];
 
   function emptyState() {
     const s = { meta: defaultMeta() };
@@ -5945,6 +5989,7 @@ NX.startApp = function () {
   /* محادثة الفريق: تحديث الشارة واللوحة لكل مستخدم يدخل */
   if (NX.chat) setTimeout(() => { NX.chat.init(); NX.chat.badge(); NX.chat.paint(true); }, 30);
   /* عقود الشحن: إكمال رفع الملفات الناقصة تلقائياً */
+  if (NX.cats) setTimeout(() => { try { NX.cats.init(); } catch (e) { } }, 20);
   if (NX.docs && NX.docs.retryPending) setTimeout(() => { try { NX.docs.retryPending(2); } catch (e) { } }, 2500);
 };
 
@@ -6985,6 +7030,7 @@ NX.productForm = function (product) {
     { key: 'barcode', label: NX.t('w.barcode') },
     { key: 'sku', label: NX.t('w.sku') },
     { key: 'category', label: NX.t('w.category'), type: 'select', options: NX.opt.categories(), placeholder: NX.t('w.category') },
+    { key: 'catId', label: NX.t('cat.col'), type: 'select', options: NX.cats ? NX.cats.options(true) : [], placeholder: false, hint: NX.t('cat.formHint') },
     { key: 'weight', label: NX.t('w.weight'), type: 'number', step: '0.001' },
     { key: 'supplierId', label: NX.t('prod.linkedSupplier'), type: 'select', options: NX.opt.suppliers(), placeholder: false },
     { key: 'lastCostExVat', label: NX.t('w.costExVat'), type: 'number', step: '0.01', required: true, hint: NX.t('cost.purchaseHint') },
@@ -7282,7 +7328,8 @@ NX.page('products', {
   render(view) {
     const st = NX.state;
     const inv = NX.A.inventory();
-    const rows = st.products.map(p => {
+    if (NX.cats) NX.cats.init();
+    let rows = st.products.map(p => {
       const sug = NX.suggestPrice(p);
       const q = NX.A.stock(p.id);
       return {
@@ -7294,9 +7341,21 @@ NX.page('products', {
         group: NX.opt.groupName(st.supplierGroups.find(g => g.id === (p.supplierGroupId || ((st.suppliers.find(s2 => s2.id === p.supplierId) || {}).groupId || '')))),
         targetMargin: NX.numOr(p.targetMargin, 0), suggested: sug ? sug.price : 0, suggestedMargin: sug ? sug.marginRevenue : 0,
         stock: q, status: p.status || 'active', raw: p,
+        catId: (p.catId && NX.cats.byId(p.catId)) ? p.catId : '',
+        catPath: NX.cats ? NX.cats.labelOf(p) : (p.category || ''),
         landed: NX.Pricing.landed(p).total, extra: NX.Pricing.landed(p).linesTotal
       };
     });
+
+    /* فلتر شجرة التصنيفات */
+    const catSel = NX.ref.prodCat || '';
+    if (catSel) {
+      if (catSel === '__none__') rows = rows.filter(r => !r.catId);
+      else if (NX.cats.byId(catSel)) {
+        const ids = NX.cats.descendants(catSel);
+        rows = rows.filter(r => r.catId && ids.indexOf(r.catId) >= 0);
+      } else NX.ref.prodCat = '';
+    }
 
     view.innerHTML = NX.header(NX.t('prod.title'), NX.t('prod.sub'),
       '<button class="btn" id="btnPriceLog">' + NX.icon('history') + NX.t('pl.title') + '</button>' +
@@ -7311,15 +7370,18 @@ NX.page('products', {
       NX.kpi({ label: NX.t('inv.value'), value: NX.money(inv.value), icon: 'layers', k: 'k-info', sub: inv.units + ' ' + NX.t('w.units') }) +
       NX.kpi({ label: NX.t('inv.lowStock'), value: NX.num(inv.low.length, 0), icon: 'alert', k: inv.low.length ? 'k-warn' : 'k-pos', sub: '≤ ' + NX.num(st.meta.lowStock || 5, 0) + ' ' + NX.t('w.units') }) +
       NX.kpi({ label: NX.t('w.category'), value: NX.num(NX.uniq(st.products.map(p => p.category).filter(Boolean)).length, 0), icon: 'tag' }) +
-      '</div><div id="prodTable"></div>';
+      '</div><div class="prod-split"><aside class="cat-tree" id="catTree"></aside><div id="prodTable" style="min-width:0"></div></div>';
 
+    const treeBox = view.querySelector('#catTree');
+    if (treeBox) NX.cats.renderTree(treeBox);
+    NX.ref.prodCatIds = rows.map(r => r.id);
     view.querySelector('#prodTable').appendChild(NX.table({
       columns: [
         { key: 'name', label: NX.t('w.name'), sortVal: r => r.name, render: r => '<b>' + NX.esc(r.name) + '</b><div class="mini mono">' + NX.esc(r.model || '—') + '</div>' },
         { key: 'brand', label: NX.t('w.brand') },
         { key: 'barcode', label: NX.t('w.barcode'), render: r => '<span class="mono">' + NX.esc(r.barcode || '—') + '</span>' },
         { key: 'sku', label: NX.t('w.sku'), render: r => '<span class="mono">' + NX.esc(r.sku || '—') + '</span>' },
-        { key: 'category', label: NX.t('w.category') },
+        { key: 'catPath', label: NX.t('cat.col'), render: r => r.catPath ? '<div class="mini">' + NX.esc(r.catPath.split(' › ').slice(0, 3).join(' › ')) + '</div>' + (r.catPath.split(' › ')[3] ? '<b class="mini">' + NX.esc(r.catPath.split(' › ')[3]) + '</b>' : '') : '<span class="mini text-muted">' + NX.t('cat.none') + '</span>' },
         { key: 'supplier', label: NX.t('w.supplier'), render: r => NX.esc(r.supplier) + (r.group && r.group !== '—' ? '<div class="mini">' + NX.esc(r.group) + '</div>' : '') },
         { key: 'cost', label: NX.t('prod.lastCost'), sortVal: r => r.cost,
           render: r => NX.money(r.cost) + (r.extra > 0 ? '<div class="mini text-pos" title="' + NX.t('prod.landed') + '">' + NX.money(r.landed) + '</div>' : '') },
@@ -7335,7 +7397,6 @@ NX.page('products', {
       filters: [
         { key: 'supplierId', label: NX.t('w.supplier'), options: NX.opt.suppliers() },
         { key: 'groupId', label: NX.t('w.supplySection'), options: NX.opt.groups() },
-        { key: 'category', label: NX.t('w.category'), options: NX.opt.categories() },
         { key: 'status', label: NX.t('w.status'), options: [{ value: 'active', label: NX.t('w.active') }, { value: 'inactive', label: NX.t('w.inactive') }] }
       ],
       searchKeys: ['name', 'nameEn', 'model', 'barcode', 'sku', 'brand', 'supplier', 'category'],
@@ -15526,6 +15587,638 @@ NX.chat = (function () {
     price: (product, field, from, to) => queuePrice({ productId: product && product.id, product: (product && (product.nameAr || product.name)) || '', sku: (product && product.sku) || '', field, from, to }),
     flush: flushPrice,
     _count: () => arr('chat').length
+  };
+})();
+
+
+/* ==== 43_cats.js ==== */
+/* ============================================================
+   44. CATEGORY TREE — شجرة تصنيفات ٤ مستويات (زي منصة اكسترا)
+   ------------------------------------------------------------
+   قسم رئيسي ← قسم فرعي ← نوع ← نوع أدق
+   • شجرة جاهزة قابلة للتعديل بالكامل (إضافة/تعديل/حذف)
+   • تصنيف تلقائي للمنتجات الحالية حسب الاسم/الموديل/الماركة
+   • فلترة صفحة المنتجات بالضغط على أي عقدة
+   • كل منتج يحمل catId (العقدة الأخيرة) ونتعرّف على مساره للأعلى
+   ============================================================ */
+NX.cats = (function () {
+  const L = 4;                        /* عدد المستويات */
+  const T = () => (NX.state.categories = NX.state.categories || []);
+
+  /* ---------- الشجرة الافتراضية (٤ مستويات) ---------- */
+  const DEFAULT_TREE = [
+    ['قطع كبيرة', 'Large appliances', [
+      ['مكيفات', 'Air conditioners', [
+        ['سبليت', 'Split', ['بارد فقط', 'حار وبارد', 'إنفرتر']],
+        ['شباك', 'Window', ['بارد فقط', 'حار وبارد']],
+        ['مركزي', 'Central', ['دكت', 'كاسيت']],
+        ['صحراوي', 'Evaporative', ['متنقل', 'ثابت']]
+      ]],
+      ['ثلاجات', 'Refrigerators', [
+        ['باب واحد', 'Single door', ['صغير', 'متوسط']],
+        ['بابين', 'Two doors', ['عادي', 'نوفروست']],
+        ['أمريكي', 'Side by side', ['جانب لجنب', 'فرنش دور']],
+        ['ميني بار', 'Mini bar', ['مكتبي']]
+      ]],
+      ['فريزرات', 'Freezers', [
+        ['أفقي', 'Chest', ['صغير', 'كبير']],
+        ['عمودي', 'Upright', ['زجاج', 'صندوق']]
+      ]],
+      ['غسالات', 'Washing machines', [
+        ['أوتوماتيك', 'Automatic', ['أمامية', 'علوية']],
+        ['نصف أوتوماتيك', 'Semi automatic', ['حوضين']],
+        ['غسيل وتجفيف', 'Washer dryer', ['أمامية']]
+      ]],
+      ['نشافات', 'Dryers', [
+        ['كهربائية', 'Electric', ['مكثف', 'تهوية']],
+        ['غاز', 'Gas', ['عادي']]
+      ]],
+      ['أفران ومواقد', 'Ovens & cookers', [
+        ['فرن كهربائي', 'Electric oven', ['مدمج', 'قائم']],
+        ['فرن غاز', 'Gas oven', ['قائم', 'مدمج']],
+        ['مسطح طبخ', 'Cooktop', ['كهربائي', 'غاز']]
+      ]]
+    ]],
+    ['قطع صغيرة', 'Small appliances', [
+      ['أدوات مطبخ', 'Kitchen tools', [
+        ['غلايات', 'Kettles', ['كهربائية', 'حرارية']],
+        ['محامص', 'Toasters', ['عادي', 'ساندوتش']],
+        ['ميكروويف', 'Microwave', ['عادي', 'جريل']],
+        ['قلاية هوائية', 'Air fryer', ['عائلية', 'صغيرة']],
+        ['خلاطات', 'Blenders', ['يدوي', 'كأس']],
+        ['ماكينات القهوة', 'Coffee machines', ['فلتر', 'كبسولات', 'إسبريسو']]
+      ]],
+      ['عناية شخصية', 'Personal care', [
+        ['سيشوار', 'Hair dryer', ['عادي', 'احترافي']],
+        ['مكواة شعر', 'Hair straightener', ['عادية', 'سيراميك']],
+        ['ماكينات حلاقة', 'Shavers', ['للرجال', 'للنساء']],
+        ['تنظيف البشرة', 'Skin care', ['أجهزة']]
+      ]],
+      ['مكاوي', 'Irons', [
+        ['بخار', 'Steam', ['يدوي', 'عمودي']],
+        ['عادية', 'Standard', ['جاف']]
+      ]],
+      ['مكانس', 'Vacuum cleaners', [
+        ['عادية', 'Standard', ['بكيس', 'بدون كيس']],
+        ['روبوت', 'Robot', ['ذكي', 'أساسي']],
+        ['عصوية', 'Stick', ['لاسلكية']]
+      ]],
+      ['مراوح وتبريد', 'Fans & cooling', [
+        ['مراوح', 'Fans', ['عمودية', 'سقفية', 'مكتبية']],
+        ['مبردات هواء', 'Air coolers', ['متنقل']]
+      ]]
+    ]],
+    ['جوالات وحواسيب', 'Phones & computers', [
+      ['جوالات', 'Phones', ['أندرويد', 'آيفون']],
+      ['لابتوبات', 'Laptops', ['منزلي', 'ألعاب']],
+      ['تابلت', 'Tablets', ['أندرويد', 'آيفون']],
+      ['سماعات', 'Audio', ['لاسلكية', 'سلكية']]
+    ]],
+    ['شاشات', 'Screens', [
+      ['تلفزيونات', 'TVs', [
+        ['LED', 'LED', ['سمارت', 'عادي']],
+        ['QLED', 'QLED', ['4K', '8K']],
+        ['OLED', 'OLED', ['4K']],
+        ['إطار فني', 'Frame', ['4K']]
+      ]],
+      ['شاشات حاسب', 'Monitors', [
+        ['مكتبية', 'Office', ['FHD', '4K']],
+        ['ألعاب', 'Gaming', ['144Hz', '240Hz']],
+        ['منحنية', 'Curved', ['FHD']]
+      ]],
+      ['بروجكتر', 'Projectors', [
+        ['منزلي', 'Home', ['FHD', '4K']],
+        ['محمول', 'Portable', ['FHD']]
+      ]]
+    ]],
+    ['إكسسوارات', 'Accessories', [
+      ['كوابل ووصلات', 'Cables', [
+        ['HDMI', 'HDMI', ['2.0', '2.1']],
+        ['USB-C', 'USB-C', ['شحن', 'بيانات']],
+        ['كهرباء', 'Power', ['تمديد', 'محول']]
+      ]],
+      ['حوامل وتثبيت', 'Mounts', [
+        ['حوامل تلفزيون', 'TV mounts', ['جدار', 'أرضي']],
+        ['حوامل جوال', 'Phone holders', ['سيارة', 'مكتب']],
+        ['حوامل لابتوب', 'Laptop stands', ['معدني']]
+      ]],
+      ['شواحن وبطاريات', 'Chargers & batteries', [
+        ['شواحن', 'Chargers', ['سريع', 'لاسلكي']],
+        ['بطاريات', 'Batteries', ['قلوية', 'قابلة للشحن']]
+      ]],
+      ['ريموتات وتحكم', 'Remotes & controllers', [
+        ['ريموتات', 'Remotes', ['تلفزيون', 'مكيف']],
+        ['أذرع ألعاب', 'Controllers', ['سلكي', 'لاسلكي']]
+      ]]
+    ]]
+  ];
+
+  /* ---------- أدوات أساسية ---------- */
+  function all() { return T(); }
+  function byId(id) { return T().find(c => c.id === id) || null; }
+  function children(pid) {
+    const p = pid || '';
+    return T().filter(c => (c.parentId || '') === p).sort((a, b) => NX.numOr(a.order, 0) - NX.numOr(b.order, 0) || String(a.nameAr).localeCompare(String(b.nameAr), 'ar'));
+  }
+  function levelOf(c) { return c ? NX.numOr(c.level, 1) : 0; }
+  function path(id) {
+    const out = [];
+    let c = byId(id), guard = 0;
+    while (c && guard++ < 10) { out.unshift(c); c = c.parentId ? byId(c.parentId) : null; }
+    return out;
+  }
+  function pathIds(id) { return path(id).map(c => c.id); }
+  function pathText(id, sep) {
+    const p = path(id);
+    return p.length ? p.map(c => NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr)).join(sep || ' › ') : '';
+  }
+  function descendants(id) {
+    const out = [id];
+    const walk = pid => children(pid).forEach(c => { out.push(c.id); walk(c.id); });
+    walk(id);
+    return out;
+  }
+  function leafChildren(pid) { return children(pid); }
+
+  /* ---------- إنشاء الشجرة الافتراضية ---------- */
+  function addNode(nameAr, nameEn, parentId, order) {
+    const parent = parentId ? byId(parentId) : null;
+    const level = parent ? Math.min(L, levelOf(parent) + 1) : 1;
+    const rec = {
+      id: NX.uid('cat'), nameAr: String(nameAr || '').trim(), nameEn: String(nameEn || nameAr || '').trim(),
+      parentId: parentId || '', level, order: NX.numOr(order, 0), active: true, demo: false,
+      createdAt: new Date().toISOString()
+    };
+    T().push(rec);
+    return rec;
+  }
+  function ensureSeed() {
+    let n = 0;
+    const walk = (nodes, parentId) => {
+      nodes.forEach((node, i) => {
+        let ar, en, kids;
+        if (typeof node === 'string') { ar = node; en = node; kids = []; }
+        else { ar = node[0]; en = node[1] || node[0]; kids = node[2] || []; }
+        if (!ar) return;
+        let rec = children(parentId).find(c => c.nameAr === ar);
+        if (!rec) { rec = addNode(ar, en, parentId, i); n++; }
+        if (kids.length) walk(kids, rec.id);
+      });
+    };
+    walk(DEFAULT_TREE, '');
+    NX.DB.save();
+    return n;
+  }
+
+  /* ---------- إدارة ---------- */
+  function addChild(parentId, nameAr, nameEn) {
+    const parent = parentId ? byId(parentId) : null;
+    if (parent && levelOf(parent) >= L) return { ok: false, reason: 'maxlevel' };
+    const sibs = children(parentId || '');
+    const rec = addNode(nameAr, nameEn, parentId || '', sibs.length);
+    NX.DB.save();
+    NX.DB.log('categories', 'create', rec.id, rec.nameAr);
+    return { ok: true, rec };
+  }
+  function rename(id, nameAr, nameEn) {
+    const c = byId(id);
+    if (!c) return false;
+    c.nameAr = String(nameAr || c.nameAr).trim();
+    if (nameEn) c.nameEn = String(nameEn).trim();
+    c.updatedAt = new Date().toISOString();
+    NX.DB.save();
+    NX.DB.log('categories', 'update', id, c.nameAr);
+    return true;
+  }
+  function remove(id) {
+    const c = byId(id);
+    if (!c) return false;
+    const ids = descendants(id);
+    /* المنتجات المرتبطة تنتقل للأب حتى لا تبقى معلّقة */
+    (NX.state.products || []).forEach(p => { if (ids.indexOf(p.catId) >= 0) p.catId = c.parentId || ''; });
+    NX.state.categories = T().filter(x => ids.indexOf(x.id) < 0);
+    NX.DB.save();
+    NX.DB.log('categories', 'delete', id, c.nameAr);
+    return true;
+  }
+  function move(id, dir) {
+    const c = byId(id);
+    if (!c) return false;
+    const sibs = children(c.parentId || '');
+    const i = sibs.findIndex(x => x.id === id);
+    const j = i + (dir > 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= sibs.length) return false;
+    sibs.forEach((s, k) => { s.order = k; });
+    const a = sibs[i].order, b = sibs[j].order;
+    sibs[i].order = b; sibs[j].order = a;
+    NX.DB.save();
+    return true;
+  }
+
+  /* ---------- من هو التصنيف؟ ---------- */
+  function catOf(p) { return (p && p.catId) ? p.catId : ''; }
+  function labelOf(p) {
+    const id = catOf(p);
+    if (id && byId(id)) return pathText(id);
+    return (p && p.category) || '';
+  }
+  function counts() {
+    const map = {};
+    const inc = (id, n) => { pathIds(id).forEach(pid => { map[pid] = (map[pid] || 0) + n; }); };
+    (NX.state.products || []).forEach(p => { if (p.catId && byId(p.catId)) inc(p.catId, 1); });
+    return map;
+  }
+  function unassigned() { return (NX.state.products || []).filter(p => !p.catId || !byId(p.catId)); }
+
+  /* ---------- التصنيف التلقائي ---------- */
+  function findPath(parts) {
+    /* parts = ['قطع كبيرة','مكيفات','سبليت'] → id آخر عقدة موجودة */
+    let parentId = '', last = '';
+    for (let i = 0; i < parts.length; i++) {
+      const name = parts[i];
+      if (!name) break;
+      const found = children(parentId).find(c => c.nameAr === name || c.nameEn === name ||
+        String(c.nameAr).replace(/\s+/g, '') === String(name).replace(/\s+/g, ''));
+      if (!found) break;
+      last = found.id; parentId = found.id;
+    }
+    return last;
+  }
+  const RULES = [
+    { re: /مكيف|مكيفة|سبليت|air\s*condition|ac\s*\d/i, p: ['قطع كبيرة', 'مكيفات'], sub: [
+        { re: /سبليت|split/i, p: ['سبليت'] }, { re: /شباك/, p: ['شباك'] }, { re: /مركزي|كاسيت|دكت/, p: ['مركزي'] }, { re: /صحراوي|مبخر/, p: ['صحراوي'] }
+      ], type: [
+        { re: /حار\s*و\s*بارد|بارد\s*و\s*حار|hot\s*&?\s*cold/i, p: ['حار وبارد'] },
+        { re: /انفرتر|إنفرتر|inverter/i, p: ['إنفرتر'] }, { re: /بارد\s*فقط/, p: ['بارد فقط'] }
+      ] },
+    { re: /ثلاج|refrigerat/i, p: ['قطع كبيرة', 'ثلاجات'], sub: [
+        { re: /أمريكي|امريكي|فرنش|جانب\s*لجنب|side\s*by/i, p: ['أمريكي'] },
+        { re: /ميني|مينى|mini/i, p: ['ميني بار'] },
+        { re: /بابين|باب\s*مزدوج|two\s*door/i, p: ['بابين'] },
+        { re: /باب\s*واحد|single/i, p: ['باب واحد'] }
+      ], type: [
+        { re: /نوفروست|no\s*frost/i, p: ['نوفروست'] }, { re: /فرنش\s*دور/i, p: ['فرنش دور'] },
+        { re: /جانب\s*لجنب/i, p: ['جانب لجنب'] }
+      ] },
+    { re: /فريزر|freezer/i, p: ['قطع كبيرة', 'فريزرات'], sub: [
+        { re: /عمودي|upright/i, p: ['عمودي'] }, { re: /أفقي|افقي|chest/i, p: ['أفقي'] }
+      ], type: [
+        { re: /زجاج/i, p: ['زجاج'] }, { re: /صندوق/, p: ['صندوق'] }
+      ] },
+    { re: /غسالة|غسالات|washer|washing/i, p: ['قطع كبيرة', 'غسالات'], sub: [
+        { re: /نصف|حوضين|semi/i, p: ['نصف أوتوماتيك'] },
+        { re: /غسيل\s*و\s*تجفيف|وتجفيف|dryer\s*combo/i, p: ['غسيل وتجفيف'] },
+        { re: /أوتوماتيك|اوتوماتيك|automatic/i, p: ['أوتوماتيك'] }
+      ], type: [
+        { re: /أمامية|امامية|front/i, p: ['أمامية'] }, { re: /علوية|علويه|top\s*load/i, p: ['علوية'] }
+      ] },
+    { re: /نشافة|نشاف|dryer/i, p: ['قطع كبيرة', 'نشافات'], sub: [
+        { re: /غاز|gas/i, p: ['غاز'] }, { re: /كهرب|electric/i, p: ['كهربائية'] }
+      ], type: [
+        { re: /مكثف|condens/i, p: ['مكثف'] }, { re: /تهوية|vent/i, p: ['تهوية'] }
+      ] },
+    { re: /فرن|موقد|مسطح|oven|cooktop|stove/i, p: ['قطع كبيرة', 'أفران ومواقد'], sub: [
+        { re: /مسطح|cooktop/i, p: ['مسطح طبخ'] }, { re: /غاز|gas/i, p: ['فرن غاز'] }, { re: /كهرب|electric/i, p: ['فرن كهربائي'] }
+      ], type: [
+        { re: /مدمج|built\s*in/i, p: ['مدمج'] }, { re: /قائم|freestanding/i, p: ['قائم'] }
+      ] },
+    { re: /تلفزيون|تلفاز|tv\b|television/i, p: ['شاشات', 'تلفزيونات'], sub: [
+        { re: /oled/i, p: ['OLED'] }, { re: /qled/i, p: ['QLED'] }, { re: /إطار|اطار|frame/i, p: ['إطار فني'] }, { re: /led/i, p: ['LED'] }
+      ], type: [
+        { re: /8k/i, p: ['8K'] }, { re: /4k|uhd/i, p: ['4K'] }, { re: /سمارت|smart/i, p: ['سمارت'] }
+      ] },
+    { re: /شاشة\s*حاسب|مونيتور|monitor/i, p: ['شاشات', 'شاشات حاسب'], sub: [
+        { re: /العاب|ألعاب|gaming|جيمنج/i, p: ['ألعاب'] }, { re: /منحن|curved/i, p: ['منحنية'] }, { re: /مكتب|office/i, p: ['مكتبية'] }
+      ], type: [
+        { re: /240|360\s*hz/i, p: ['240Hz'] }, { re: /144|165|180/i, p: ['144Hz'] }, { re: /4k|uhd/i, p: ['4K'] }, { re: /fhd|1080/i, p: ['FHD'] }
+      ] },
+    { re: /بروجكتر|بروجكتور|projector|بي\s*جي/i, p: ['شاشات', 'بروجكتر'], sub: [
+        { re: /محمول|portable/i, p: ['محمول'] }, { re: /منزلي|home/i, p: ['منزلي'] }
+      ], type: [
+        { re: /4k/i, p: ['4K'] }, { re: /fhd|1080/i, p: ['FHD'] }
+      ] },
+    { re: /غلاية|غلايات|كاتل|kettle/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'غلايات'], type: [
+        { re: /حرار|thermal|temperat/i, p: ['حرارية'] }, { re: /كهرب|electric/i, p: ['كهربائية'] }
+      ] },
+    { re: /محمصة|محامص|توستر|toaster|ساندوتش|sandwich/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'محامص'], type: [
+        { re: /ساندوتش|sandwich/i, p: ['ساندوتش'] }, { re: /عادي|toast/i, p: ['عادي'] }
+      ] },
+    { re: /ميكروويف|مايكروويف|microwave/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'ميكروويف'], type: [
+        { re: /جريل|grill/i, p: ['جريل'] }, { re: /عادي|solo/i, p: ['عادي'] }
+      ] },
+    { re: /قلاية|air\s*fryer|مقلاة/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'قلاية هوائية'], type: [
+        { re: /عائل|كبير|xl|dual/i, p: ['عائلية'] }, { re: /صغير|mini/i, p: ['صغيرة'] }
+      ] },
+    { re: /خلاط|عصارة|blender|juicer/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'خلاطات'], type: [
+        { re: /كأس|كاس|jar/i, p: ['كأس'] }, { re: /يدوي|hand|immersion/i, p: ['يدوي'] }
+      ] },
+    { re: /سيشوار|استشوار|مجفف\s*شعر|hair\s*dryer/i, p: ['قطع صغيرة', 'عناية شخصية', 'سيشوار'], type: [
+        { re: /احتراف|pro|ionic/i, p: ['احترافي'] }, { re: /عادي/, p: ['عادي'] }
+      ] },
+    { re: /مكواة\s*شعر|بيبي\s*ليس|straighten|hair\s*iron/i, p: ['قطع صغيرة', 'عناية شخصية', 'مكواة شعر'], type: [
+        { re: /سيراميك|ceramic/i, p: ['سيراميك'] }, { re: /عادي/, p: ['عادية'] }
+      ] },
+    { re: /حلاق|trimmer|shaver|ماكينة\s*حلاقة/i, p: ['قطع صغيرة', 'عناية شخصية', 'ماكينات حلاقة'], type: [
+        { re: /نساء|نسائي|women|lady/i, p: ['للنساء'] }, { re: /رجال|رجالي|men|beard/i, p: ['للرجال'] }
+      ] },
+    { re: /مكواة|iron\b|بخار/i, p: ['قطع صغيرة', 'مكاوي'], sub: [
+        { re: /بخار|steam/i, p: ['بخار'] }, { re: /عادي|جاف|dry/i, p: ['عادية'] }
+      ], type: [
+        { re: /عمودي|vertical|garment\s*steamer/i, p: ['عمودي'] }, { re: /يدوي|hand/i, p: ['يدوي'] }
+      ] },
+    { re: /مكنسة|مكنسه|vacuum|robot\s*vac/i, p: ['قطع صغيرة', 'مكانس'], sub: [
+        { re: /روبوت|robot/i, p: ['روبوت'] }, { re: /عصوي|stick/i, p: ['عصوية'] }, { re: /عادي|عادية|canister/i, p: ['عادية'] }
+      ], type: [
+        { re: /ذكي|smart|app|wifi|laser/i, p: ['ذكي'] }, { re: /أساسي|basic/i, p: ['أساسي'] },
+        { re: /بكيس|with\s*bag/i, p: ['بكيس'] }, { re: /بدون\s*كيس|bagless/i, p: ['بدون كيس'] },
+        { re: /لاسلكي|wireless|cordless/i, p: ['لاسلكية'] }
+      ] },
+    { re: /مروحة|مروحه|fan\b|مراوح/i, p: ['قطع صغيرة', 'مراوح وتبريد', 'مراوح'], type: [
+        { re: /سقف|ceiling/i, p: ['سقفية'] }, { re: /مكتب|table|desk/i, p: ['مكتبية'] }, { re: /عمودي|stand/i, p: ['عمودية'] }
+      ] },
+    { re: /مبرد\s*هواء|مبردة\s*هواء|air\s*cooler|كولر/i, p: ['قطع صغيرة', 'مراوح وتبريد', 'مبردات هواء'], type: [
+        { re: /متنقل|portable/i, p: ['متنقل'] }
+      ] },
+    { re: /كابل|كيبل|hdmi|cable|وصلة|وصله/i, p: ['إكسسوارات', 'كوابل ووصلات'], prio: 1, sub: [
+        { re: /hdmi/i, p: ['HDMI'] }, { re: /usb|type\s*c/i, p: ['USB-C'] }, { re: /كهرب|power|تمديد|extension/i, p: ['كهرباء'] }
+      ], type: [
+        { re: /2\.1/i, p: ['2.1'] }, { re: /2\.0/i, p: ['2.0'] }, { re: /شحن|charge/i, p: ['شحن'] },
+        { re: /بيانات|data/i, p: ['بيانات'] }, { re: /تمديد|extension/i, p: ['تمديد'] }, { re: /محول|adapter/i, p: ['محول'] }
+      ] },
+    { re: /حامل|ستاند|stand|mount|برacket/i, p: ['إكسسوارات', 'حوامل وتثبيت'], prio: 1, sub: [
+        { re: /تلفزيون|tv/i, p: ['حوامل تلفزيون'] }, { re: /جوال|موبايل|phone/i, p: ['حوامل جوال'] }, { re: /لابتوب|laptop/i, p: ['حوامل لابتوب'] }
+      ], type: [
+        { re: /جدار|wall/i, p: ['جدار'] }, { re: /أرضي|ارضي|floor/i, p: ['أرضي'] },
+        { re: /سيارة|car/i, p: ['سيارة'] }, { re: /مكتب|desk/i, p: ['مكتب'] }, { re: /معدني|metal|aluminum/i, p: ['معدني'] }
+      ] },
+    { re: /شاحن|charger|adapter\s*charger/i, p: ['إكسسوارات', 'شواحن وبطاريات', 'شواحن'], type: [
+        { re: /لاسلكي|wireless|qi/i, p: ['لاسلكي'] }, { re: /سريع|fast|quick|pd/i, p: ['سريع'] }
+      ] },
+    { re: /بطارية|بطاريات|battery|batteries/i, p: ['إكسسوارات', 'شواحن وبطاريات', 'بطاريات'], type: [
+        { re: /قابل\s*للشحن|recharge|nimh/i, p: ['قابلة للشحن'] }, { re: /قلوي|alkaline|aa|aaa/i, p: ['قلوية'] }
+      ] },
+    { re: /ريموت|remote/i, p: ['إكسسوارات', 'ريموتات وتحكم', 'ريموتات'], type: [
+        { re: /مكيف|ac\b/i, p: ['مكيف'] }, { re: /تلفزيون|tv/i, p: ['تلفزيون'] }
+      ] },
+    { re: /ماكينة\s*قهوة|ماكينه\s*قهوه|قهوة|قهوه|coffee|إسبريسو|اسبريسو|espresso|كبسولات|دولتشي|nespresso/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'ماكينات القهوة'], type: [
+        { re: /كبسول|nespresso|دولتشي|dolce/i, p: ['كبسولات'] }, { re: /إسبريسو|اسبريسو|espresso/i, p: ['إسبريسو'] }, { re: /فلتر|filter|drip/i, p: ['فلتر'] }
+      ] },
+    { re: /جوال|آيفون|ايفون|iphone|galaxy|هاتف|موبايل/i, p: ['جوالات وحواسيب', 'جوالات'], type: [
+        { re: /آيفون|ايفون|iphone/i, p: ['آيفون'] }, { re: /أندرويد|اندرويد|android|galaxy|سامسونج|samsung|شاومي|xiaomi|هواوي|huawei/i, p: ['أندرويد'] }
+      ] },
+    { re: /لابتوب|laptop|macbook|نوت\s*بوك|notebook/i, p: ['جوالات وحواسيب', 'لابتوبات'], type: [
+        { re: /العاب|ألعاب|gaming|rtx|gtx/i, p: ['ألعاب'] }, { re: /منزلي|office|ideapad|macbook/i, p: ['منزلي'] }
+      ] },
+    { re: /تابلت|tablet|ipad/i, p: ['جوالات وحواسيب', 'تابلت'], type: [
+        { re: /ipad|آيباد|ايباد/i, p: ['آيفون'] }, { re: /أندرويد|android|galaxy\s*tab/i, p: ['أندرويد'] }
+      ] },
+    { re: /سماع|headphone|airpods|earbud|سبيكر|speaker|ساوند\s*بار|soundbar/i, p: ['جوالات وحواسيب', 'سماعات'], type: [
+        { re: /لاسلكي|wireless|bluetooth|بلوتوث/i, p: ['لاسلكية'] }, { re: /سلكي|wired|3\.5/i, p: ['سلكية'] }
+      ] },
+    { re: /يد\s*تحكم|ذراع|controller|gamepad|joystick/i, p: ['إكسسوارات', 'ريموتات وتحكم', 'أذرع ألعاب'], type: [
+        { re: /لاسلكي|wireless|bluetooth/i, p: ['لاسلكي'] }, { re: /سلكي|wired|usb/i, p: ['سلكي'] }
+      ] }
+  ];
+
+  function classifyOne(p) {
+    if (!p) return '';
+    const text = [p.name, p.nameEn, p.model, p.brand, p.category, p.notes].filter(Boolean).join(' ');
+    const ordered = RULES.filter(r => r.prio).concat(RULES.filter(r => !r.prio));
+    for (let i = 0; i < ordered.length; i++) {
+      const r = ordered[i];
+      if (!r.re.test(text)) continue;
+      let id = findPath(r.p);
+      if (!id) continue;
+      if (r.sub) {
+        const hit = r.sub.find(s => s.re.test(text));
+        if (hit) { const sid = findPathFrom(hit.p, id); if (sid) id = sid; }
+      }
+      if (r.type && children(id).length) {
+        const hit = r.type.find(s => s.re.test(text));
+        const tid = hit ? findPathFrom(hit.p, id) : '';
+        if (tid) id = tid;
+      }
+      /* أكمل المسار حتى أعمق مستوى متاح (حتى تصير الشجرة ٤ مستويات دائماً) */
+      let guard = 0;
+      while (children(id).length && guard++ < L) id = children(id)[0].id;
+      return id;
+    }
+    /* احتياط: تصنيف نصي قديم (فئة) */
+    if (p.category) {
+      const map = { 'الأجهزة المنزلية الصغيرة': ['قطع صغيرة'], 'الأجهزة المنزلية الكبيرة': ['قطع كبيرة'], 'شاشات': ['شاشات'], 'إكسسوارات': ['إكسسوارات'] };
+      const hit = Object.keys(map).find(k => String(p.category).indexOf(k) >= 0);
+      if (hit) return findPath(map[hit]) || '';
+    }
+    return '';
+  }
+
+  /* findPath مع أب صريح */
+  function findPathFrom(parts, startId) {
+    let parentId = startId || '';
+    for (let i = 0; i < parts.length; i++) {
+      const found = children(parentId).find(c => c.nameAr === parts[i] || (c.nameEn || '') === parts[i]);
+      if (!found) return '';
+      parentId = found.id;
+    }
+    return parentId;
+  }
+
+  function classifyAll(force) {
+    let n = 0;
+    (NX.state.products || []).forEach(p => {
+      if (!force && p.catId && byId(p.catId)) return;
+      const id = classifyOne(p);
+      if (id) { p.catId = id; n++; }
+      else if (force) { p.catId = ''; }
+    });
+    if (n) NX.DB.save();
+    return n;
+  }
+
+  function assign(ids, catId) {
+    let n = 0;
+    const set = {};
+    (ids || []).forEach(i => { set[i] = 1; });
+    (NX.state.products || []).forEach(p => { if (set[p.id]) { p.catId = catId || ''; n++; } });
+    NX.DB.save();
+    if (n) NX.DB.log('categories', 'assign', catId || '', String(n));
+    return n;
+  }
+
+  /* ---------- اختيارات منسدلة مرتّبة بالهرم ---------- */
+  function options(withEmpty) {
+    const out = withEmpty ? [{ value: '', label: NX.t('cat.all') }] : [];
+    const walk = (pid, depth) => {
+      children(pid).forEach(c => {
+        out.push({ value: c.id, label: '— '.repeat(depth) + (NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr)) });
+        walk(c.id, depth + 1);
+      });
+    };
+    walk('', 0);
+    return out;
+  }
+
+
+  /* ---------- رسم الشجرة في صفحة المنتجات ---------- */
+  function openSet() {
+    NX.ref.catOpen = NX.ref.catOpen || {};
+    return NX.ref.catOpen;
+  }
+  function nodeRow(c, cntMap, depth, q) {
+    const kids = children(c.id);
+    const open = openSet();
+    const isOpen = !!open[c.id];
+    const sel = (NX.ref.prodCat === c.id);
+    const n = cntMap[c.id] || 0;
+    const manage = NX.canManage('products');
+    const name = NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr);
+    return '<div class="cat-row' + (sel ? ' on' : '') + '" data-cat="' + c.id + '" style="padding-inline-start:' + (8 + depth * 14) + 'px">' +
+      (kids.length
+        ? '<button class="cat-tw" data-cat-tg="' + c.id + '" aria-label="toggle">' + (isOpen ? '▾' : '▸') + '</button>'
+        : '<span class="cat-tw ghost"></span>') +
+      '<span class="cat-nm" title="' + NX.esc(pathText(c.id)) + '">' + NX.esc(name) + '</span>' +
+      '<span class="cat-n ' + (n ? '' : 'zero') + '">' + NX.num(n, 0) + '</span>' +
+      (manage ? '<span class="cat-ops">' +
+        (levelOf(c) < L ? '<button data-cat-add="' + c.id + '" title="' + NX.esc(NX.t('cat.addSub')) + '">+</button>' : '') +
+        '<button data-cat-ren="' + c.id + '" title="' + NX.esc(NX.t('a.edit')) + '">✎</button>' +
+        '<button data-cat-del="' + c.id + '" title="' + NX.esc(NX.t('a.delete')) + '">×</button>' +
+        '</span>' : '') +
+      '</div>' +
+      (kids.length && (isOpen || q) ? kids.map(k => nodeRow(k, cntMap, depth + 1, q)).join('') : '');
+  }
+
+  function matchesQ(c, q) {
+    if (!q) return false;
+    const t = ((c.nameAr || '') + ' ' + (c.nameEn || '')).toLowerCase();
+    return t.indexOf(q) >= 0;
+  }
+  function subtreeMatches(c, q) {
+    if (matchesQ(c, q)) return true;
+    return children(c.id).some(k => subtreeMatches(k, q));
+  }
+
+  function renderTree(box, opts) {
+    if (!box) return;
+    const cntMap = counts();
+    const total = (NX.state.products || []).length;
+    const none = unassigned().length;
+    const q = String(NX.ref.catQ || '').trim().toLowerCase();
+    const roots = children('').filter(c => !q || subtreeMatches(c, q));
+    const manage = NX.canManage('products');
+
+    box.innerHTML = '<div class="cat-top">' +
+      '<div class="flex jcb aic"><b class="mini">' + NX.esc(NX.t('cat.title')) + '</b>' +
+      (manage ? '<button class="btn xs" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button>' : '') +
+      '</div>' +
+      '<input class="inp sm mt8" id="catQ" placeholder="' + NX.esc(NX.t('cat.search')) + '" value="' + NX.esc(NX.ref.catQ || '') + '">' +
+      '</div>' +
+      '<div class="cat-body">' +
+      '<div class="cat-row ' + (!NX.ref.prodCat ? 'on' : '') + '" data-cat="__all__"><span class="cat-tw ghost"></span>' +
+      '<span class="cat-nm"><b>' + NX.esc(NX.t('cat.all')) + '</b></span><span class="cat-n">' + NX.num(total, 0) + '</span></div>' +
+      (roots.length ? roots.map(c => nodeRow(c, cntMap, 0, q)).join('') : '<div class="mini text-muted p8">' + NX.esc(NX.t('cat.noMatch')) + '</div>') +
+      '<div class="cat-row ' + (NX.ref.prodCat === '__none__' ? 'on' : '') + '" data-cat="__none__"><span class="cat-tw ghost"></span>' +
+      '<span class="cat-nm"><b>' + NX.esc(NX.t('cat.unassigned')) + '</b></span><span class="cat-n ' + (none ? 'warn' : 'zero') + '">' + NX.num(none, 0) + '</span></div>' +
+      '</div>' +
+      (manage && NX.ref.prodCat && NX.ref.prodCat !== '__all__' && NX.ref.prodCat !== '__none__'
+        ? '<div class="cat-foot"><button class="btn xs" data-cat-assign="1">' + NX.icon('check') + NX.esc(NX.t('cat.assignShown')) + '</button></div>'
+        : '') +
+      (manage ? '<div class="cat-foot"><button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button></div>' : '');
+
+    const qi = box.querySelector('#catQ');
+    if (qi) qi.addEventListener('input', e => {
+      NX.ref.catQ = e.target.value;
+      renderTree(box);
+      const nx = box.querySelector('#catQ');
+      if (nx) { nx.focus(); nx.setSelectionRange(nx.value.length, nx.value.length); }
+    });
+
+    box.onclick = async e => {
+      const tg = e.target.closest('[data-cat-tg]');
+      if (tg) {
+        const id = tg.getAttribute('data-cat-tg');
+        const o = openSet(); o[id] = !o[id];
+        renderTree(box); return;
+      }
+      if (e.target.closest('[data-cat-new]')) { if (!manage) return; return catForm('', null); }
+      const add = e.target.closest('[data-cat-add]');
+      if (add) { if (!manage) return; return catForm(add.getAttribute('data-cat-add'), null); }
+      const ren = e.target.closest('[data-cat-ren]');
+      if (ren) { if (!manage) return; return catForm(byId(ren.getAttribute('data-cat-ren')).parentId, byId(ren.getAttribute('data-cat-ren'))); }
+      const del = e.target.closest('[data-cat-del]');
+      if (del) {
+        if (!manage) return;
+        const c = byId(del.getAttribute('data-cat-del'));
+        if (!c) return;
+        const ids = descendants(c.id);
+        const n = (NX.state.products || []).filter(p => ids.indexOf(p.catId) >= 0).length;
+        const ok = await NX.confirm({ message: NX.t('cat.delQ', { n: n }), body: NX.t('cat.delBody') });
+        if (ok) { remove(c.id); NX.toast(NX.t('msg.deleted'), 'ok'); NX.render(); }
+        return;
+      }
+      const asg = e.target.closest('[data-cat-assign]');
+      if (asg) {
+        if (!manage) return;
+        const ids = NX.ref.prodCatIds || [];
+        if (!ids.length) return NX.toast(NX.t('cat.noRows'), 'warn');
+        const ok = await NX.confirm({ message: NX.t('cat.assignQ', { n: ids.length }), body: pathText(NX.ref.prodCat) });
+        if (ok) { assign(ids, NX.ref.prodCat); NX.toast(NX.t('cat.assigned', { n: ids.length }), 'ok'); NX.render(); }
+        return;
+      }
+      const auto = e.target.closest('[data-cat-auto]');
+      if (auto) {
+        if (!manage) return;
+        const ok = await NX.confirm({ message: NX.t('cat.autoQ') });
+        if (ok) { const n = classifyAll(true); NX.toast(NX.t('cat.autoDone', { n: n }), 'ok'); NX.render(); }
+        return;
+      }
+      const row = e.target.closest('[data-cat]');
+      if (row && !e.target.closest('.cat-ops')) {
+        const v = row.getAttribute('data-cat');
+        NX.ref.prodCat = (v === '__all__') ? '' : v;
+        NX.render();
+      }
+    };
+  }
+
+  /* ---------- نموذج إضافة/تعديل تصنيف ---------- */
+  function catForm(parentId, c) {
+    const editing = !!c;
+    const parent = parentId ? byId(parentId) : null;
+    if (!editing && parent && levelOf(parent) >= L) return NX.toast(NX.t('cat.maxLevel', { n: L }), 'err');
+    NX.openForm({
+      title: editing ? NX.t('a.edit') + ' · ' + (c.nameAr || '') : NX.t('cat.addSub') + (parent ? ' · ' + (parent.nameAr || '') : ''),
+      fields: [
+        { key: 'nameAr', label: NX.t('w.name') + ' (عربي)', required: true },
+        { key: 'nameEn', label: NX.t('w.nameEn') }
+      ],
+      values: editing ? c : { nameAr: '', nameEn: '' },
+      onSubmit(vals) {
+        if (editing) rename(c.id, vals.nameAr, vals.nameEn);
+        else addChild(parentId || '', vals.nameAr, vals.nameEn);
+        NX.toast(NX.t('msg.saved'), 'ok');
+        if (parentId) { const o = openSet(); o[parentId] = true; }
+        NX.render();
+      }
+    });
+  }
+
+  function init() {
+    const added = ensureSeed();
+    if (added) {
+      const n = classifyAll();
+      NX.state.meta.catsSeeded = NX.APP_VERSION;
+      NX.DB.save();
+      if (n) NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
+    }
+    return added;
+  }
+
+  return {
+    L, DEFAULT_TREE,
+    all, byId, children, path, pathIds, pathText, descendants, levelOf,
+    ensureSeed, addChild, rename, remove, move, init,
+    catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
+    renderTree, catForm, openSet
   };
 })();
 
