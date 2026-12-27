@@ -1107,7 +1107,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.2 — تصنيف ذكي يفهم عنوان المنتج', 'Version 5.2 — smart title-based categorization'],
+    'app.ver': ['الإصدار 5.3 — إصلاح حذف التصنيفات', 'Version 5.3 — category delete fix'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1821,7 +1821,11 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.maxLevel': ['وصلنا الحد الأقصى {n} مستويات', 'Reached the maximum {n} levels'],
     'cat.noMatch': ['لا تصنيفات مطابقة', 'No matching categories'],
     'cat.delQ': ['حذف هذا التصنيف وكل فروعه؟ ({n} منتج مرتبط)', 'Delete this category and its branches? ({n} products linked)'],
-    'cat.delBody': ['المنتجات المرتبطة تنتقل للتصنيف الأعلى ولن تُحذف.', 'Linked products move to the parent category and are not deleted.'],
+    'cat.delBody': ['المنتجات المرتبطة تنتقل للتصنيف الأعلى ولن تُحذف. الحذف نهائي، ويمكن استرجاع التصنيفات الافتراضية من زر «استرجاع المحذوف».', 'Linked products move to the parent category and are not deleted.'],
+    'cat.restore': ['استرجاع المحذوف ({n})', 'Restore deleted ({n})'],
+    'cat.restoreHint': ['يرجّع التصنيفات الافتراضية التي حذفتها', 'Brings back the default categories you deleted'],
+    'cat.restoreQ': ['استرجاع كل التصنيفات الافتراضية المحذوفة؟', 'Restore all deleted default categories?'],
+    'cat.restored': ['تم استرجاع {n} تصنيف', '{n} categories restored'],
     'cat.assignShown': ['تعيين هذا التصنيف للمعروض', 'Assign to shown products'],
     'cat.assignQ': ['تعيين التصنيف لـ {n} منتج معروض؟', 'Assign category to {n} shown products?'],
     'cat.assigned': ['تم تصنيف {n} منتج', '{n} products categorized'],
@@ -3189,7 +3193,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.2';
+NX.APP_VERSION = '5.3';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -15780,20 +15784,41 @@ NX.cats = (function () {
     T().push(rec);
     return rec;
   }
+  /* ---------- تذكّر ما حذفه المستخدم من الشجرة الافتراضية ---------- */
+  function removedMap() {
+    if (!NX.state.meta.catRemoved || typeof NX.state.meta.catRemoved !== 'object') NX.state.meta.catRemoved = {};
+    return NX.state.meta.catRemoved;
+  }
+  const SEP = '›';
+  function isDefaultPath(names) {
+    let nodes = DEFAULT_TREE;
+    for (let i = 0; i < names.length; i++) {
+      const hit = nodes.find(nd => (typeof nd === 'string' ? nd : nd[0]) === names[i]);
+      if (!hit) return false;
+      if (i === names.length - 1) return true;
+      if (typeof hit === 'string') return false;
+      nodes = hit[2] || [];
+    }
+    return false;
+  }
+
   function ensureSeed() {
     let n = 0;
-    const walk = (nodes, parentId) => {
+    const removed = removedMap();
+    const walk = (nodes, parentId, pathArr) => {
       nodes.forEach((node, i) => {
         let ar, en, kids;
         if (typeof node === 'string') { ar = node; en = node; kids = []; }
         else { ar = node[0]; en = node[1] || node[0]; kids = node[2] || []; }
         if (!ar) return;
+        const fullPath = (pathArr || []).concat([ar]);
+        if (removed[fullPath.join(SEP)]) return;        /* حذفه المستخدم → لا نُعيده */
         let rec = children(parentId).find(c => c.nameAr === ar);
         if (!rec) { rec = addNode(ar, en, parentId, i); n++; }
-        if (kids.length) walk(kids, rec.id);
+        if (kids.length) walk(kids, rec.id, fullPath);
       });
     };
-    walk(DEFAULT_TREE, '');
+    walk(DEFAULT_TREE, '', []);
     NX.DB.save();
     return n;
   }
@@ -15822,6 +15847,8 @@ NX.cats = (function () {
     const c = byId(id);
     if (!c) return false;
     const ids = descendants(id);
+    const names = path(id).map(x => x.nameAr);
+    if (isDefaultPath(names)) removedMap()[names.join(SEP)] = Date.now();
     /* المنتجات المرتبطة تنتقل للأب حتى لا تبقى معلّقة */
     (NX.state.products || []).forEach(p => { if (ids.indexOf(p.catId) >= 0) p.catId = c.parentId || ''; });
     NX.state.categories = T().filter(x => ids.indexOf(x.id) < 0);
@@ -15829,6 +15856,14 @@ NX.cats = (function () {
     NX.DB.log('categories', 'delete', id, c.nameAr);
     return true;
   }
+  function restoreDefaults() {
+    NX.state.meta.catRemoved = {};
+    const n = ensureSeed();
+    NX.DB.save();
+    return n;
+  }
+  function removedCount() { return Object.keys(removedMap()).length; }
+
   function move(id, dir) {
     const c = byId(id);
     if (!c) return false;
@@ -16277,7 +16312,10 @@ NX.cats = (function () {
       (manage && NX.ref.prodCat && NX.ref.prodCat !== '__all__' && NX.ref.prodCat !== '__none__'
         ? '<div class="cat-foot"><button class="btn xs" data-cat-assign="1">' + NX.icon('check') + NX.esc(NX.t('cat.assignShown')) + '</button></div>'
         : '') +
-      (manage ? '<div class="cat-foot"><button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button></div>' : '');
+      (manage ? '<div class="cat-foot">' +
+        '<button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button>' +
+        (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
+        '</div>' : '');
 
     const qi = box.querySelector('#catQ');
     if (qi) qi.addEventListener('input', e => {
@@ -16317,6 +16355,13 @@ NX.cats = (function () {
         if (!ids.length) return NX.toast(NX.t('cat.noRows'), 'warn');
         const ok = await NX.confirm({ message: NX.t('cat.assignQ', { n: ids.length }), body: pathText(NX.ref.prodCat) });
         if (ok) { assign(ids, NX.ref.prodCat); NX.toast(NX.t('cat.assigned', { n: ids.length }), 'ok'); NX.render(); }
+        return;
+      }
+      const rst = e.target.closest('[data-cat-restore]');
+      if (rst) {
+        if (!manage) return;
+        const ok = await NX.confirm({ message: NX.t('cat.restoreQ') });
+        if (ok) { const n2 = restoreDefaults(); NX.toast(NX.t('cat.restored', { n: n2 }), 'ok'); NX.render(); }
         return;
       }
       const auto = e.target.closest('[data-cat-auto]');
@@ -16411,7 +16456,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
