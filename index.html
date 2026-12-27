@@ -1107,7 +1107,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.1 — شجرة تصنيفات ٤ مستويات', 'Version 5.1 — 4-level category tree'],
+    'app.ver': ['الإصدار 5.2 — تصنيف ذكي يفهم عنوان المنتج', 'Version 5.2 — smart title-based categorization'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1190,6 +1190,17 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'pl.fromImport': ['استيراد Excel', 'Excel import'],
     'pl.fromManual': ['تعديل يدوي', 'Manual edit'],
     'pl.showing': ['يُعرض {n} من {t} حركة (الأحدث أولاً)', 'Showing {n} of {t} changes (newest first)'],
+    'cat.analysis': ['تحليل عنوان المنتج', 'Title analysis'],
+    'cat.analysisHint': ['النظام يفهم العنوان بهذا الترتيب: المنتج ← البراند ← النوع ← اللون ← الموديل، ويقترح التصنيف الأدق.', 'The system reads the title as: product ← brand ← type ← color ← model, then suggests the closest category.'],
+    'cat.f.product': ['المنتج', 'Product'],
+    'cat.f.brand': ['البراند', 'Brand'],
+    'cat.f.type': ['النوع', 'Type'],
+    'cat.f.color': ['اللون', 'Color'],
+    'cat.f.model': ['الموديل', 'Model'],
+    'cat.f.specs': ['المواصفات', 'Specs'],
+    'cat.f.current': ['التصنيف الحالي', 'Current category'],
+    'cat.f.suggested': ['التصنيف المقترح', 'Suggested category'],
+    'cat.applySuggestion': ['اعتماد التصنيف المقترح', 'Apply suggested category'],
     'cat.title': ['قالب المنتجات وقوائمه', 'Product template & lists'],
     'cat.intro': ['من هنا تعدّل قالب رفع المنتجات بنفسك: قيم القوائم المنسدلة، وترتيب الأعمدة وإظهارها. كل ما تحفظه هنا يظهر مباشرة في الملف الذي تنزّله من زر «قالب الإدخال».', 'Edit the import template yourself: dropdown values, column order and visibility. Saved changes apply to the downloaded template immediately.'],
     'cat.lineHint': ['سطر واحد لكل قيمة — الترتيب هنا هو ترتيب ظهورها في القائمة', 'One value per line — this order is the dropdown order'],
@@ -3178,7 +3189,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.1';
+NX.APP_VERSION = '5.2';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -7404,11 +7415,14 @@ NX.page('products', {
       footer: rs => ['<b>' + NX.t('w.total') + '</b>', '', '', '', '', '', NX.money(NX.sum(rs, r => r.cost)) + '<div class="mini">' + NX.money(NX.sum(rs, r => r.landed)) + '</div>', '', '', '', '', '', NX.num(NX.sum(rs, r => r.stock), 0), ''],
       actions: r => '<button class="btn xs" data-pv="' + r.id + '" title="' + NX.t('a.view') + '">' + NX.icon('eye') + '</button>' +
         '<button class="btn xs" data-pp="' + r.id + '" title="' + NX.t('nav.pricing') + '">' + NX.icon('calc') + '</button>' +
+        '<button class="btn xs" data-ana="' + r.id + '" title="' + NX.t('cat.analysis') + '">' + NX.icon('search') + '</button>' +
         (NX.canManage('products') ? '<button class="btn xs" data-pe="' + r.id + '" title="' + NX.t('a.edit') + '">' + NX.icon('edit') + '</button>' +
           '<button class="btn xs danger" data-pd="' + r.id + '" title="' + NX.t('a.delete') + '">' + NX.icon('trash') + '</button>' : '')
     }));
 
     view.addEventListener('click', async e => {
+      const ana = e.target.closest('[data-ana]');
+      if (ana) { const p2 = NX.state.products.find(x => x.id === ana.getAttribute('data-ana')); if (p2) NX.cats.analysisModal(p2); return; }
       if (e.target.closest('#btnAddP')) { if (NX.requireManage('products')) NX.productForm(null); return; }
       if (e.target.closest('#btnPriceLog')) { NX.priceLog(); return; }
       if (e.target.closest('#btnTplP')) { NX.prodImport.downloadTemplate(); return; }
@@ -15663,6 +15677,10 @@ NX.cats = (function () {
         ['روبوت', 'Robot', ['ذكي', 'أساسي']],
         ['عصوية', 'Stick', ['لاسلكية']]
       ]],
+      ['تدفئة ومياه', 'Heating & water', [
+        ['دفايات', 'Heaters', ['كهربائية', 'غاز', 'زيتية']],
+        ['سخانات ماء', 'Water heaters', ['كهربائية', 'غاز']]
+      ]],
       ['مراوح وتبريد', 'Fans & cooling', [
         ['مراوح', 'Fans', ['عمودية', 'سقفية', 'مكتبية']],
         ['مبردات هواء', 'Air coolers', ['متنقل']]
@@ -15672,7 +15690,8 @@ NX.cats = (function () {
       ['جوالات', 'Phones', ['أندرويد', 'آيفون']],
       ['لابتوبات', 'Laptops', ['منزلي', 'ألعاب']],
       ['تابلت', 'Tablets', ['أندرويد', 'آيفون']],
-      ['سماعات', 'Audio', ['لاسلكية', 'سلكية']]
+      ['سماعات', 'Audio', ['لاسلكية', 'سلكية']],
+      ['ساعات ذكية', 'Smart watches', ['أندرويد', 'آيفون']]
     ]],
     ['شاشات', 'Screens', [
       ['تلفزيونات', 'TVs', [
@@ -15705,6 +15724,15 @@ NX.cats = (function () {
       ['شواحن وبطاريات', 'Chargers & batteries', [
         ['شواحن', 'Chargers', ['سريع', 'لاسلكي']],
         ['بطاريات', 'Batteries', ['قلوية', 'قابلة للشحن']]
+      ]],
+      ['كفرات وحماية', 'Cases & protection', [
+        ['جوالات', 'Phones', ['شفاف', 'جلدي']],
+        ['شاشات', 'Screens', ['زجاج', 'فيلم']]
+      ]],
+      ['وحدات تخزين', 'Storage', [
+        ['فلاش', 'Flash', ['32GB', '64GB']],
+        ['بطاقات ذاكرة', 'Memory cards', ['32GB', '128GB']],
+        ['SSD', 'SSD', ['داخلي', 'خارجي']]
       ]],
       ['ريموتات وتحكم', 'Remotes & controllers', [
         ['ريموتات', 'Remotes', ['تلفزيون', 'مكيف']],
@@ -15844,172 +15872,293 @@ NX.cats = (function () {
     }
     return last;
   }
-  const RULES = [
-    { re: /مكيف|مكيفة|سبليت|air\s*condition|ac\s*\d/i, p: ['قطع كبيرة', 'مكيفات'], sub: [
-        { re: /سبليت|split/i, p: ['سبليت'] }, { re: /شباك/, p: ['شباك'] }, { re: /مركزي|كاسيت|دكت/, p: ['مركزي'] }, { re: /صحراوي|مبخر/, p: ['صحراوي'] }
-      ], type: [
-        { re: /حار\s*و\s*بارد|بارد\s*و\s*حار|hot\s*&?\s*cold/i, p: ['حار وبارد'] },
-        { re: /انفرتر|إنفرتر|inverter/i, p: ['إنفرتر'] }, { re: /بارد\s*فقط/, p: ['بارد فقط'] }
-      ] },
-    { re: /ثلاج|refrigerat/i, p: ['قطع كبيرة', 'ثلاجات'], sub: [
-        { re: /أمريكي|امريكي|فرنش|جانب\s*لجنب|side\s*by/i, p: ['أمريكي'] },
-        { re: /ميني|مينى|mini/i, p: ['ميني بار'] },
-        { re: /بابين|باب\s*مزدوج|two\s*door/i, p: ['بابين'] },
-        { re: /باب\s*واحد|single/i, p: ['باب واحد'] }
-      ], type: [
-        { re: /نوفروست|no\s*frost/i, p: ['نوفروست'] }, { re: /فرنش\s*دور/i, p: ['فرنش دور'] },
-        { re: /جانب\s*لجنب/i, p: ['جانب لجنب'] }
-      ] },
-    { re: /فريزر|freezer/i, p: ['قطع كبيرة', 'فريزرات'], sub: [
-        { re: /عمودي|upright/i, p: ['عمودي'] }, { re: /أفقي|افقي|chest/i, p: ['أفقي'] }
-      ], type: [
-        { re: /زجاج/i, p: ['زجاج'] }, { re: /صندوق/, p: ['صندوق'] }
-      ] },
-    { re: /غسالة|غسالات|washer|washing/i, p: ['قطع كبيرة', 'غسالات'], sub: [
-        { re: /نصف|حوضين|semi/i, p: ['نصف أوتوماتيك'] },
-        { re: /غسيل\s*و\s*تجفيف|وتجفيف|dryer\s*combo/i, p: ['غسيل وتجفيف'] },
-        { re: /أوتوماتيك|اوتوماتيك|automatic/i, p: ['أوتوماتيك'] }
-      ], type: [
-        { re: /أمامية|امامية|front/i, p: ['أمامية'] }, { re: /علوية|علويه|top\s*load/i, p: ['علوية'] }
-      ] },
-    { re: /نشافة|نشاف|dryer/i, p: ['قطع كبيرة', 'نشافات'], sub: [
-        { re: /غاز|gas/i, p: ['غاز'] }, { re: /كهرب|electric/i, p: ['كهربائية'] }
-      ], type: [
-        { re: /مكثف|condens/i, p: ['مكثف'] }, { re: /تهوية|vent/i, p: ['تهوية'] }
-      ] },
-    { re: /فرن|موقد|مسطح|oven|cooktop|stove/i, p: ['قطع كبيرة', 'أفران ومواقد'], sub: [
-        { re: /مسطح|cooktop/i, p: ['مسطح طبخ'] }, { re: /غاز|gas/i, p: ['فرن غاز'] }, { re: /كهرب|electric/i, p: ['فرن كهربائي'] }
-      ], type: [
-        { re: /مدمج|built\s*in/i, p: ['مدمج'] }, { re: /قائم|freestanding/i, p: ['قائم'] }
-      ] },
-    { re: /تلفزيون|تلفاز|tv\b|television/i, p: ['شاشات', 'تلفزيونات'], sub: [
-        { re: /oled/i, p: ['OLED'] }, { re: /qled/i, p: ['QLED'] }, { re: /إطار|اطار|frame/i, p: ['إطار فني'] }, { re: /led/i, p: ['LED'] }
-      ], type: [
-        { re: /8k/i, p: ['8K'] }, { re: /4k|uhd/i, p: ['4K'] }, { re: /سمارت|smart/i, p: ['سمارت'] }
-      ] },
-    { re: /شاشة\s*حاسب|مونيتور|monitor/i, p: ['شاشات', 'شاشات حاسب'], sub: [
-        { re: /العاب|ألعاب|gaming|جيمنج/i, p: ['ألعاب'] }, { re: /منحن|curved/i, p: ['منحنية'] }, { re: /مكتب|office/i, p: ['مكتبية'] }
-      ], type: [
-        { re: /240|360\s*hz/i, p: ['240Hz'] }, { re: /144|165|180/i, p: ['144Hz'] }, { re: /4k|uhd/i, p: ['4K'] }, { re: /fhd|1080/i, p: ['FHD'] }
-      ] },
-    { re: /بروجكتر|بروجكتور|projector|بي\s*جي/i, p: ['شاشات', 'بروجكتر'], sub: [
-        { re: /محمول|portable/i, p: ['محمول'] }, { re: /منزلي|home/i, p: ['منزلي'] }
-      ], type: [
-        { re: /4k/i, p: ['4K'] }, { re: /fhd|1080/i, p: ['FHD'] }
-      ] },
-    { re: /غلاية|غلايات|كاتل|kettle/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'غلايات'], type: [
-        { re: /حرار|thermal|temperat/i, p: ['حرارية'] }, { re: /كهرب|electric/i, p: ['كهربائية'] }
-      ] },
-    { re: /محمصة|محامص|توستر|toaster|ساندوتش|sandwich/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'محامص'], type: [
-        { re: /ساندوتش|sandwich/i, p: ['ساندوتش'] }, { re: /عادي|toast/i, p: ['عادي'] }
-      ] },
-    { re: /ميكروويف|مايكروويف|microwave/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'ميكروويف'], type: [
-        { re: /جريل|grill/i, p: ['جريل'] }, { re: /عادي|solo/i, p: ['عادي'] }
-      ] },
-    { re: /قلاية|air\s*fryer|مقلاة/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'قلاية هوائية'], type: [
-        { re: /عائل|كبير|xl|dual/i, p: ['عائلية'] }, { re: /صغير|mini/i, p: ['صغيرة'] }
-      ] },
-    { re: /خلاط|عصارة|blender|juicer/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'خلاطات'], type: [
-        { re: /كأس|كاس|jar/i, p: ['كأس'] }, { re: /يدوي|hand|immersion/i, p: ['يدوي'] }
-      ] },
-    { re: /سيشوار|استشوار|مجفف\s*شعر|hair\s*dryer/i, p: ['قطع صغيرة', 'عناية شخصية', 'سيشوار'], type: [
-        { re: /احتراف|pro|ionic/i, p: ['احترافي'] }, { re: /عادي/, p: ['عادي'] }
-      ] },
-    { re: /مكواة\s*شعر|بيبي\s*ليس|straighten|hair\s*iron/i, p: ['قطع صغيرة', 'عناية شخصية', 'مكواة شعر'], type: [
-        { re: /سيراميك|ceramic/i, p: ['سيراميك'] }, { re: /عادي/, p: ['عادية'] }
-      ] },
-    { re: /حلاق|trimmer|shaver|ماكينة\s*حلاقة/i, p: ['قطع صغيرة', 'عناية شخصية', 'ماكينات حلاقة'], type: [
-        { re: /نساء|نسائي|women|lady/i, p: ['للنساء'] }, { re: /رجال|رجالي|men|beard/i, p: ['للرجال'] }
-      ] },
-    { re: /مكواة|iron\b|بخار/i, p: ['قطع صغيرة', 'مكاوي'], sub: [
-        { re: /بخار|steam/i, p: ['بخار'] }, { re: /عادي|جاف|dry/i, p: ['عادية'] }
-      ], type: [
-        { re: /عمودي|vertical|garment\s*steamer/i, p: ['عمودي'] }, { re: /يدوي|hand/i, p: ['يدوي'] }
-      ] },
-    { re: /مكنسة|مكنسه|vacuum|robot\s*vac/i, p: ['قطع صغيرة', 'مكانس'], sub: [
-        { re: /روبوت|robot/i, p: ['روبوت'] }, { re: /عصوي|stick/i, p: ['عصوية'] }, { re: /عادي|عادية|canister/i, p: ['عادية'] }
-      ], type: [
-        { re: /ذكي|smart|app|wifi|laser/i, p: ['ذكي'] }, { re: /أساسي|basic/i, p: ['أساسي'] },
-        { re: /بكيس|with\s*bag/i, p: ['بكيس'] }, { re: /بدون\s*كيس|bagless/i, p: ['بدون كيس'] },
-        { re: /لاسلكي|wireless|cordless/i, p: ['لاسلكية'] }
-      ] },
-    { re: /مروحة|مروحه|fan\b|مراوح/i, p: ['قطع صغيرة', 'مراوح وتبريد', 'مراوح'], type: [
-        { re: /سقف|ceiling/i, p: ['سقفية'] }, { re: /مكتب|table|desk/i, p: ['مكتبية'] }, { re: /عمودي|stand/i, p: ['عمودية'] }
-      ] },
-    { re: /مبرد\s*هواء|مبردة\s*هواء|air\s*cooler|كولر/i, p: ['قطع صغيرة', 'مراوح وتبريد', 'مبردات هواء'], type: [
-        { re: /متنقل|portable/i, p: ['متنقل'] }
-      ] },
-    { re: /كابل|كيبل|hdmi|cable|وصلة|وصله/i, p: ['إكسسوارات', 'كوابل ووصلات'], prio: 1, sub: [
-        { re: /hdmi/i, p: ['HDMI'] }, { re: /usb|type\s*c/i, p: ['USB-C'] }, { re: /كهرب|power|تمديد|extension/i, p: ['كهرباء'] }
-      ], type: [
-        { re: /2\.1/i, p: ['2.1'] }, { re: /2\.0/i, p: ['2.0'] }, { re: /شحن|charge/i, p: ['شحن'] },
-        { re: /بيانات|data/i, p: ['بيانات'] }, { re: /تمديد|extension/i, p: ['تمديد'] }, { re: /محول|adapter/i, p: ['محول'] }
-      ] },
-    { re: /حامل|ستاند|stand|mount|برacket/i, p: ['إكسسوارات', 'حوامل وتثبيت'], prio: 1, sub: [
-        { re: /تلفزيون|tv/i, p: ['حوامل تلفزيون'] }, { re: /جوال|موبايل|phone/i, p: ['حوامل جوال'] }, { re: /لابتوب|laptop/i, p: ['حوامل لابتوب'] }
-      ], type: [
-        { re: /جدار|wall/i, p: ['جدار'] }, { re: /أرضي|ارضي|floor/i, p: ['أرضي'] },
-        { re: /سيارة|car/i, p: ['سيارة'] }, { re: /مكتب|desk/i, p: ['مكتب'] }, { re: /معدني|metal|aluminum/i, p: ['معدني'] }
-      ] },
-    { re: /شاحن|charger|adapter\s*charger/i, p: ['إكسسوارات', 'شواحن وبطاريات', 'شواحن'], type: [
-        { re: /لاسلكي|wireless|qi/i, p: ['لاسلكي'] }, { re: /سريع|fast|quick|pd/i, p: ['سريع'] }
-      ] },
-    { re: /بطارية|بطاريات|battery|batteries/i, p: ['إكسسوارات', 'شواحن وبطاريات', 'بطاريات'], type: [
-        { re: /قابل\s*للشحن|recharge|nimh/i, p: ['قابلة للشحن'] }, { re: /قلوي|alkaline|aa|aaa/i, p: ['قلوية'] }
-      ] },
-    { re: /ريموت|remote/i, p: ['إكسسوارات', 'ريموتات وتحكم', 'ريموتات'], type: [
-        { re: /مكيف|ac\b/i, p: ['مكيف'] }, { re: /تلفزيون|tv/i, p: ['تلفزيون'] }
-      ] },
-    { re: /ماكينة\s*قهوة|ماكينه\s*قهوه|قهوة|قهوه|coffee|إسبريسو|اسبريسو|espresso|كبسولات|دولتشي|nespresso/i, p: ['قطع صغيرة', 'أدوات مطبخ', 'ماكينات القهوة'], type: [
-        { re: /كبسول|nespresso|دولتشي|dolce/i, p: ['كبسولات'] }, { re: /إسبريسو|اسبريسو|espresso/i, p: ['إسبريسو'] }, { re: /فلتر|filter|drip/i, p: ['فلتر'] }
-      ] },
-    { re: /جوال|آيفون|ايفون|iphone|galaxy|هاتف|موبايل/i, p: ['جوالات وحواسيب', 'جوالات'], type: [
-        { re: /آيفون|ايفون|iphone/i, p: ['آيفون'] }, { re: /أندرويد|اندرويد|android|galaxy|سامسونج|samsung|شاومي|xiaomi|هواوي|huawei/i, p: ['أندرويد'] }
-      ] },
-    { re: /لابتوب|laptop|macbook|نوت\s*بوك|notebook/i, p: ['جوالات وحواسيب', 'لابتوبات'], type: [
-        { re: /العاب|ألعاب|gaming|rtx|gtx/i, p: ['ألعاب'] }, { re: /منزلي|office|ideapad|macbook/i, p: ['منزلي'] }
-      ] },
-    { re: /تابلت|tablet|ipad/i, p: ['جوالات وحواسيب', 'تابلت'], type: [
-        { re: /ipad|آيباد|ايباد/i, p: ['آيفون'] }, { re: /أندرويد|android|galaxy\s*tab/i, p: ['أندرويد'] }
-      ] },
-    { re: /سماع|headphone|airpods|earbud|سبيكر|speaker|ساوند\s*بار|soundbar/i, p: ['جوالات وحواسيب', 'سماعات'], type: [
-        { re: /لاسلكي|wireless|bluetooth|بلوتوث/i, p: ['لاسلكية'] }, { re: /سلكي|wired|3\.5/i, p: ['سلكية'] }
-      ] },
-    { re: /يد\s*تحكم|ذراع|controller|gamepad|joystick/i, p: ['إكسسوارات', 'ريموتات وتحكم', 'أذرع ألعاب'], type: [
-        { re: /لاسلكي|wireless|bluetooth/i, p: ['لاسلكي'] }, { re: /سلكي|wired|usb/i, p: ['سلكي'] }
-      ] }
+  /* ============================================================
+     محرّك فهم عنوان المنتج:  المنتج ← البراند ← النوع ← اللون ← الموديل
+     ============================================================ */
+  function normalize(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[«»"“”'’]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim().toLowerCase();
+  }
+
+  const COLORS = ['اسود', 'ابيض', 'رمادي', 'فضي', 'سيلفر', 'ازرق', 'احمر', 'ذهبي', 'وردي', 'زهري', 'بيج', 'بني', 'اخضر', 'نحاسي', 'ستانلس', 'شفاف', 'اصفر', 'برتقالي', 'موف', 'بنفسجي', 'كريمي', 'اسمر', 'عنابي',
+    'black', 'white', 'silver', 'gray', 'grey', 'blue', 'red', 'gold', 'rose', 'green', 'pink', 'beige', 'brown'];
+
+  const BRANDS = ['تكنو بيست', 'ال جي', 'سامسونج', 'سوني', 'شاومي', 'هواوي', 'ابل', 'توشيبا', 'هيتاشي', 'باناسونيك', 'فيليبس', 'براون', 'ديلونجي', 'تيفال', 'مولينكس', 'كينوود', 'بوش', 'ارزوم', 'الزامل', 'جري', 'ميديا', 'هايسنس', 'تي سي ال', 'دانسات', 'كيون', 'نيكاي', 'سوناشي', 'كلاس برو', 'كونل', 'كيونل', 'دوتس', 'جيز', 'كيون', 'انكر', 'جي بي ال', 'لوجيتك', 'لينوفو', 'ديل', 'اتش بي', 'اسوس', 'ايسر', 'ريلمي', 'اوبو', 'فيفو', 'هونر', 'نوكيا', 'موتورولا', 'جوجل', 'امازون', 'كاريير', 'يورك', 'لوكسير', 'هاير', 'فريجيدير', 'وايت وستنجهاوس', 'بيسل', 'كينج', 'السيف', 'جيباس', 'ايموجي', 'سكاي وورث', 'هايسينس',
+    'lg', 'samsung', 'sony', 'xiaomi', 'huawei', 'apple', 'toshiba', 'hitachi', 'panasonic', 'philips', 'braun', 'delonghi', 'tefal', 'moulinex', 'kenwood', 'bosch', 'anker', 'jbl', 'logitech', 'lenovo', 'dell', 'hp', 'asus', 'acer', 'realme', 'oppo', 'vivo', 'honor', 'nokia', 'motorola', 'google', 'amazon', 'carrier', 'york', 'haier', 'frigidaire', 'hisense', 'tcl', 'nikai', 'sonashi', 'geepas', 'kitchenaid', 'nordic', 'dawlance'];
+
+  /* عائلات المنتجات: terms = كلمات تدل على المنتج (بأي صيغة) */
+  const NOUNS = [
+    { terms: ['مكيف', 'تكييف', 'سبليت', 'شباك', 'صحراوي', 'مبخر', 'كونسيل', 'كاسيت', 'air conditioner', 'split ac', 'ac unit'],
+      path: ['قطع كبيرة', 'مكيفات'],
+      sub: [{ re: /شباك/, name: 'شباك' }, { re: /مركزي|كاسيت|دكت/, name: 'مركزي' }, { re: /صحراوي|مبخر/, name: 'صحراوي' }, { re: /سبليت/, name: 'سبليت' }],
+      detail: [{ re: /حار\s*و\s*بارد|بارد\s*و\s*حار|hot\s*&?\s*cold/, name: 'حار وبارد' }, { re: /انفرتر|inverter/, name: 'إنفرتر' }, { re: /بارد\s*فقط/, name: 'بارد فقط' }] },
+
+    { terms: ['ثلاجه', 'ثلاجات', 'فريجيدير', 'refrigerator', 'fridge'],
+      path: ['قطع كبيرة', 'ثلاجات'],
+      sub: [{ re: /امريكي|فرنش|جانب\s*لجنب|side\s*by/, name: 'أمريكي' }, { re: /ميني|mini/, name: 'ميني بار' }, { re: /بابين|باب\s*مزدوج|two\s*door/, name: 'بابين' }, { re: /باب\s*واحد|single/, name: 'باب واحد' }],
+      detail: [{ re: /نوفروست|no\s*frost/, name: 'نوفروست' }, { re: /فرنش\s*دور/, name: 'فرنش دور' }, { re: /جانب\s*لجنب/, name: 'جانب لجنب' }] },
+
+    { terms: ['فريزر', 'مجمد', 'freezer'],
+      path: ['قطع كبيرة', 'فريزرات'],
+      sub: [{ re: /عمودي|upright/, name: 'عمودي' }, { re: /افقي|chest/, name: 'أفقي' }],
+      detail: [{ re: /زجاج/, name: 'زجاج' }, { re: /صندوق/, name: 'صندوق' }] },
+
+    { terms: ['غساله', 'غسالات', 'washer', 'washing machine'],
+      path: ['قطع كبيرة', 'غسالات'],
+      sub: [{ re: /نصف|حوضين|semi/, name: 'نصف أوتوماتيك' }, { re: /غسيل\s*و\s*تجفيف|washero? dryer/, name: 'غسيل وتجفيف' }, { re: /اتوماتيك|اوتوماتيك|automatic/, name: 'أوتوماتيك' }],
+      detail: [{ re: /اماميه|امامي|front/, name: 'أمامية' }, { re: /علويه|top\s*load/, name: 'علوية' }] },
+
+    { terms: ['نشافه', 'نشاف', 'مجفف ملابس', 'dryer'],
+      path: ['قطع كبيرة', 'نشافات'],
+      sub: [{ re: /غاز|gas/, name: 'غاز' }, { re: /كهرب/, name: 'كهربائية' }],
+      detail: [{ re: /مكثف|condens/, name: 'مكثف' }, { re: /تهويه|vent/, name: 'تهوية' }] },
+
+    { terms: ['فرن', 'موقد', 'مسطح', 'بوتاجاز', 'oven', 'cooktop', 'stove'],
+      path: ['قطع كبيرة', 'أفران ومواقد'],
+      sub: [{ re: /مسطح|cooktop/, name: 'مسطح طبخ' }, { re: /غاز|gas/, name: 'فرن غاز' }, { re: /كهرب|electric/, name: 'فرن كهربائي' }],
+      detail: [{ re: /مدمج|built\s*in/, name: 'مدمج' }, { re: /قائم/, name: 'قائم' }] },
+
+    { terms: ['غلايه', 'غلايات', 'كاتل', 'ابريق كهربائي', 'kettle'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'غلايات'],
+      detail: [{ re: /حرار|thermal|temperat/, name: 'حرارية' }, { re: /كهرب/, name: 'كهربائية' }] },
+
+    { terms: ['محمصه', 'محمص', 'توستر', 'toaster'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'محامص'],
+      detail: [{ re: /ساندوتش|sandwich/, name: 'ساندوتش' }, { re: /عادي|toast/, name: 'عادي' }] },
+
+    { terms: ['ميكروويف', 'مايكروويف', 'microwave'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'ميكروويف'],
+      detail: [{ re: /جريل|grill/, name: 'جريل' }, { re: /عادي|solo/, name: 'عادي' }] },
+
+    { terms: ['قلايه', 'قلايات', 'مقلاة هوائيه', 'air fryer', 'fryer'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'قلاية هوائية'],
+      detail: [{ re: /عائل|كبير|xl|dual/, name: 'عائلية' }, { re: /صغير|mini/, name: 'صغيرة' }] },
+
+    { terms: ['خلاط', 'خلاطات', 'عصاره', 'محضر طعام', 'blender', 'juicer', 'food processor'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'خلاطات'],
+      detail: [{ re: /كاس|كأس|jar/, name: 'كأس' }, { re: /يدوي|hand|immersion/, name: 'يدوي' }] },
+
+    { terms: ['ماكينة قهوه', 'ماكينه قهوه', 'قهوه', 'coffee', 'اسبريسو', 'espresso', 'كبسولات قهوه', 'نسكافيه', 'دولتشي', 'nespresso'],
+      path: ['قطع صغيرة', 'أدوات مطبخ', 'ماكينات القهوة'],
+      detail: [{ re: /كبسول|nespresso|دولتشي|dolce/, name: 'كبسولات' }, { re: /اسبريسو|espresso/, name: 'إسبريسو' }, { re: /فلتر|filter|drip/, name: 'فلتر' }] },
+
+    { terms: ['سيشوار', 'استشوار', 'مجفف شعر', 'hair dryer', 'مجفف'],
+      path: ['قطع صغيرة', 'عناية شخصية', 'سيشوار'],
+      detail: [{ re: /احتراف|pro|ionic/, name: 'احترافي' }, { re: /عادي/, name: 'عادي' }] },
+
+    { terms: ['مكواة شعر', 'مكواه شعر', 'straightener', 'hair iron', 'بيبي ليس'],
+      path: ['قطع صغيرة', 'عناية شخصية', 'مكواة شعر'],
+      detail: [{ re: /سيراميك|ceramic/, name: 'سيراميك' }, { re: /عادي/, name: 'عادية' }] },
+
+    { terms: ['ماكينة حلاقه', 'ماكينه حلاقه', 'حلاقه', 'trimmer', 'shaver', 'shaving'],
+      path: ['قطع صغيرة', 'عناية شخصية', 'ماكينات حلاقة'],
+      detail: [{ re: /نساء|نسائي|women|lady/, name: 'للنساء' }, { re: /رجال|رجالي|men|beard/, name: 'للرجال' }] },
+
+    { terms: ['مكواه', 'مكواة', 'مكاوي', 'iron'],
+      path: ['قطع صغيرة', 'مكاوي'],
+      sub: [{ re: /بخار|steam/, name: 'بخار' }, { re: /عادي|جاف|dry/, name: 'عادية' }],
+      detail: [{ re: /عمودي|vertical|garment/, name: 'عمودي' }, { re: /يدوي|hand/, name: 'يدوي' }, { re: /جاف|dry/, name: 'جاف' }] },
+
+    { terms: ['مكنسه', 'مكانس', 'vacuum', 'مكنسة'],
+      path: ['قطع صغيرة', 'مكانس'],
+      sub: [{ re: /روبوت|robot/, name: 'روبوت' }, { re: /عصوي|stick/, name: 'عصوية' }, { re: /عادي|عادية|اسطواني|canister/, name: 'عادية' }],
+      detail: [{ re: /ذكي|smart|wifi|laser|app/, name: 'ذكي' }, { re: /اساسي|basic/, name: 'أساسي' }, { re: /بكيس|with bag/, name: 'بكيس' }, { re: /بدون كيس|bagless/, name: 'بدون كيس' }, { re: /لاسلكي|wireless|cordless/, name: 'لاسلكية' }] },
+
+    { terms: ['مروحه', 'مراوح', 'fan'],
+      path: ['قطع صغيرة', 'مراوح وتبريد', 'مراوح'],
+      detail: [{ re: /سقف|ceiling/, name: 'سقفية' }, { re: /مكتب|table|desk/, name: 'مكتبية' }, { re: /عمودي|stand/, name: 'عمودية' }] },
+
+    { terms: ['مبرد هواء', 'مبرده هواء', 'كولر', 'air cooler'],
+      path: ['قطع صغيرة', 'مراوح وتبريد', 'مبردات هواء'],
+      detail: [{ re: /متنقل|portable/, name: 'متنقل' }] },
+
+    { terms: ['دفايه', 'دفايات', 'شعله', 'heater', 'radiator'],
+      path: ['قطع صغيرة', 'تدفئة ومياه', 'دفايات'],
+      detail: [{ re: /زيتي|oil/, name: 'زيتية' }, { re: /غاز|gas/, name: 'غاز' }, { re: /كهرب|شمع|electric/, name: 'كهربائية' }] },
+
+    { terms: ['سخان ماء', 'سخانات ماء', 'water heater', 'سخان كهربائي', 'سخان غاز', 'سخان'],
+      path: ['قطع صغيرة', 'تدفئة ومياه', 'سخانات ماء'],
+      detail: [{ re: /غاز|gas/, name: 'غاز' }, { re: /كهرب|electric/, name: 'كهربائية' }] },
+
+    { terms: ['شاشة تلفزيون', 'تلفزيون', 'تلفاز', 'television', 'tv', 'شاشه'],
+      path: ['شاشات', 'تلفزيونات'],
+      sub: [{ re: /oled/, name: 'OLED' }, { re: /qled/, name: 'QLED' }, { re: /اطار|frame/, name: 'إطار فني' }, { re: /led/, name: 'LED' }],
+      detail: [{ re: /8k/, name: '8K' }, { re: /4k|uhd/, name: '4K' }, { re: /سمارت|smart/, name: 'سمارت' }] },
+
+    { terms: ['شاشة حاسب', 'شاشه حاسب', 'شاشة كمبيوتر', 'مونيتور', 'monitor'],
+      path: ['شاشات', 'شاشات حاسب'],
+      sub: [{ re: /العاب|gaming|جيمنج/, name: 'ألعاب' }, { re: /منحن|curved/, name: 'منحنية' }, { re: /مكتب|office/, name: 'مكتبية' }],
+      detail: [{ re: /240|360/, name: '240Hz' }, { re: /144|165|180/, name: '144Hz' }, { re: /4k/, name: '4K' }, { re: /fhd|1080/, name: 'FHD' }] },
+
+    { terms: ['بروجكتر', 'بروجكتور', 'projector', 'بي جي'],
+      path: ['شاشات', 'بروجكتر'],
+      sub: [{ re: /محمول|portable/, name: 'محمول' }, { re: /منزلي|home/, name: 'منزلي' }],
+      detail: [{ re: /4k/, name: '4K' }, { re: /fhd|1080/, name: 'FHD' }] },
+
+    { terms: ['جوال', 'جوالات', 'ايفون', 'iphone', 'galaxy', 'هاتف', 'موبايل'],
+      path: ['جوالات وحواسيب', 'جوالات'],
+      detail: [{ re: /ايفون|iphone/, name: 'آيفون' }, { re: /اندرويد|galaxy|سامسونج|شاومي|xiaomi|هواوي|huawei/, name: 'أندرويد' }] },
+
+    { terms: ['لابتوب', 'macbook', 'نوت بوك', 'notebook'],
+      path: ['جوالات وحواسيب', 'لابتوبات'],
+      detail: [{ re: /العاب|gaming|rtx|gtx/, name: 'ألعاب' }, { re: /منزلي|office|ideapad|macbook/, name: 'منزلي' }] },
+
+    { terms: ['تابلت', 'tablet', 'ايباد', 'ipad'],
+      path: ['جوالات وحواسيب', 'تابلت'],
+      detail: [{ re: /ipad|ايباد/, name: 'آيفون' }, { re: /اندرويد|android|galaxy\s*tab/, name: 'أندرويد' }] },
+
+    { terms: ['سماعه', 'سماعات', 'headphone', 'airpods', 'earbud', 'سبيكر', 'speaker', 'ساوند بار', 'soundbar', 'هيدفون'],
+      path: ['جوالات وحواسيب', 'سماعات'],
+      detail: [{ re: /لاسلكي|wireless|bluetooth|بلوتوث/, name: 'لاسلكية' }, { re: /سلكي|wired/, name: 'سلكية' }] },
+
+    { terms: ['ساعه ذكيه', 'ساعة ذكية', 'smart watch', 'smartwatch', 'ساعه سمارت'],
+      path: ['جوالات وحواسيب', 'ساعات ذكية'],
+      detail: [{ re: /ايفون|iphone|ios/, name: 'آيفون' }, { re: /اندرويد|android/, name: 'أندرويد' }] },
+
+    { terms: ['كابل', 'كيبل', 'cable', 'hdmi', 'usb', 'وصله', 'type c'],
+      path: ['إكسسوارات', 'كوابل ووصلات'],
+      sub: [{ re: /hdmi/, name: 'HDMI' }, { re: /usb|type c/, name: 'USB-C' }, { re: /كهرب|power|تمديد/, name: 'كهرباء' }],
+      detail: [{ re: /2\.1/, name: '2.1' }, { re: /2\.0/, name: '2.0' }, { re: /شحن|charge/, name: 'شحن' }, { re: /بيانات|data/, name: 'بيانات' }, { re: /تمديد|extension/, name: 'تمديد' }, { re: /محول|adapter/, name: 'محول' }] },
+
+    { terms: ['حامل', 'ستاند', 'mount', 'براكت'],
+      path: ['إكسسوارات', 'حوامل وتثبيت'],
+      sub: [{ re: /تلفزيون|tv/, name: 'حوامل تلفزيون' }, { re: /جوال|موبايل|phone/, name: 'حوامل جوال' }, { re: /لابتوب|laptop/, name: 'حوامل لابتوب' }],
+      detail: [{ re: /جدار|wall/, name: 'جدار' }, { re: /ارضي|floor/, name: 'أرضي' }, { re: /سياره|car/, name: 'سيارة' }, { re: /مكتب|desk/, name: 'مكتب' }, { re: /معدني|metal/, name: 'معدني' }] },
+
+    { terms: ['شاحن', 'charger', 'باور بانك', 'power bank'],
+      path: ['إكسسوارات', 'شواحن وبطاريات', 'شواحن'],
+      detail: [{ re: /لاسلكي|wireless|qi/, name: 'لاسلكي' }, { re: /سريع|fast|quick|pd/, name: 'سريع' }] },
+
+    { terms: ['بطاريه', 'بطاريات', 'battery', 'batteries'],
+      path: ['إكسسوارات', 'شواحن وبطاريات', 'بطاريات'],
+      detail: [{ re: /قابل للشحن|recharge|nimh/, name: 'قابلة للشحن' }, { re: /قلوي|alkaline/, name: 'قلوية' }] },
+
+    { terms: ['ريموت', 'remote'],
+      path: ['إكسسوارات', 'ريموتات وتحكم', 'ريموتات'],
+      detail: [{ re: /مكيف|ac/, name: 'مكيف' }, { re: /تلفزيون|tv/, name: 'تلفزيون' }] },
+
+    { terms: ['يد تحكم', 'ذراع', 'controller', 'gamepad', 'joystick'],
+      path: ['إكسسوارات', 'ريموتات وتحكم', 'أذرع ألعاب'],
+      detail: [{ re: /لاسلكي|wireless|bluetooth/, name: 'لاسلكي' }, { re: /سلكي|wired|usb/, name: 'سلكي' }] },
+
+    { terms: ['كفر', 'كفرات', 'غطاء', 'حمايه شاشه', 'screen protector', 'cover'],
+      path: ['إكسسوارات', 'كفرات وحماية'],
+      sub: [{ re: /جوال|phone/, name: 'جوالات' }, { re: /شاشه|screen/, name: 'شاشات' }],
+      detail: [{ re: /شفاف|clear/, name: 'شفاف' }, { re: /جلد|leather/, name: 'جلدي' }, { re: /زجاج|glass/, name: 'زجاج' }, { re: /فيلم|film/, name: 'فيلم' }] },
+
+    { terms: ['ذاكره', 'ذاكرة', 'فلاش', 'ssd', 'هارد', 'memory card', 'micro sd', 'بطاقة ذاكرة'],
+      path: ['إكسسوارات', 'وحدات تخزين'],
+      sub: [{ re: /ssd|هارد|hdd/, name: 'SSD' }, { re: /ذاكره|memory card|micro sd|sd/, name: 'بطاقات ذاكرة' }, { re: /فلاش|flash/, name: 'فلاش' }],
+      detail: [{ re: /خارجي|external/, name: 'خارجي' }, { re: /داخلي|internal/, name: 'داخلي' }, { re: /128/, name: '128GB' }, { re: /32/, name: '32GB' }] }
   ];
+
+  /* تطبيع الكلمات مرة واحدة */
+  const NOUNS_N = NOUNS.map(n => Object.assign({}, n, {
+    termsN: n.terms.map(t => normalize(t)).filter(Boolean).sort((a, b) => b.length - a.length)
+  }));
+  const COLORS_N = COLORS.map(c => normalize(c)).sort((a, b) => b.length - a.length);
+  const BRANDS_N = BRANDS.map(b => [b, normalize(b)]).sort((a, b) => b[1].length - a[1].length);
+
+  const SPEC_RE = /(\d+(?:[.,]\d+)?)\s*(واط|كيلو\s*واط|ك\.و|kw|w\b|لتر|لتراً|l\b|كجم|كيلو\s*جرام|كيلوجرام|kg|بوصه|بوصة|انش|إنش|inch|قدم|ft|مل|ml|وحده|وحدة|btu|شمعات|شمع|شعله)/gi;
+
+  function extractModel(raw) {
+    const s = String(raw || '');
+    const cands = s.match(/\b[A-Za-z]{1,6}[- ]?\d{2,}[A-Za-z0-9-]*\b/g) || [];
+    const withHyphen = cands.filter(c => /[-]/.test(c) || /[A-Za-z]+\d{2,}[A-Za-z]/.test(c));
+    if (withHyphen.length) return withHyphen[0];
+    if (cands.length) return cands[0];
+    const digits = s.match(/\b\d{7,}\b/);
+    return digits ? digits[0] : '';
+  }
+  function extractSpecs(raw) {
+    const out = [];
+    const s = String(raw || '');
+    let m;
+    SPEC_RE.lastIndex = 0;
+    while ((m = SPEC_RE.exec(s)) && out.length < 3) out.push(m[1] + ' ' + m[2].replace(/\s+/g, ' '));
+    return out.join(' · ');
+  }
+  function findColor(norm) {
+    /* اللون الأقرب لأول العنوان (ثم الأطول) */
+    let best = null;
+    COLORS_N.forEach(c => {
+      const at = norm.indexOf(c);
+      if (at < 0) return;
+      if (!best || at < best.at || (at === best.at && c.length > best.c.length)) best = { c, at };
+    });
+    return best ? best.c : '';
+  }
+  function findBrand(norm) {
+    for (let i = 0; i < BRANDS_N.length; i++) if (norm.indexOf(BRANDS_N[i][1]) >= 0) return BRANDS_N[i][0];
+    return '';
+  }
+  /* اختيار المنتج: أول كلمة منتج تظهر في العنوان، ثم الأطول */
+  function findNoun(norm) {
+    let best = null;
+    NOUNS_N.forEach(cfg => {
+      cfg.termsN.forEach(term => {
+        const at = norm.indexOf(term);
+        if (at < 0) return;
+        if (!best || at < best.at || (at === best.at && term.length > best.term.length)) best = { cfg, term, at };
+      });
+    });
+    return best;
+  }
+
+  /* تحليل العنوان إلى: المنتج · البراند · النوع · اللون · الموديل */
+  function parse(p) {
+    const raw = [p && p.name, p && p.nameEn].filter(Boolean).join(' ');
+    const norm = normalize(raw);
+    const noun = findNoun(norm);
+    const brand = findBrand(norm) || (p && p.brand) || '';
+    const color = findColor(norm) || (p && p.color) || '';
+    const model = (p && p.model) || extractModel(raw);
+    const specs = extractSpecs(raw);
+    const typeWord = (function () {
+      if (!noun) return '';
+      const cfg = noun.cfg;
+      const hitSub = cfg.sub && cfg.sub.find(s => s.re.test(norm));
+      const hitDet = cfg.detail && cfg.detail.find(s => s.re.test(norm));
+      return [(hitSub && hitSub.name), (hitDet && hitDet.name)].filter(Boolean).join(' · ');
+    })();
+    return {
+      raw, norm,
+      product: noun ? noun.cfg.path[noun.cfg.path.length - 1] : '',
+      productTerm: noun ? noun.term : '',
+      brand, color, model, specs, type: typeWord,
+      family: noun ? noun.cfg : null,
+      at: noun ? noun.at : -1
+    };
+  }
 
   function classifyOne(p) {
     if (!p) return '';
-    const text = [p.name, p.nameEn, p.model, p.brand, p.category, p.notes].filter(Boolean).join(' ');
-    const ordered = RULES.filter(r => r.prio).concat(RULES.filter(r => !r.prio));
-    for (let i = 0; i < ordered.length; i++) {
-      const r = ordered[i];
-      if (!r.re.test(text)) continue;
-      let id = findPath(r.p);
-      if (!id) continue;
-      if (r.sub) {
-        const hit = r.sub.find(s => s.re.test(text));
-        if (hit) { const sid = findPathFrom(hit.p, id); if (sid) id = sid; }
+    const t = parse(p);
+    let id = '';
+    if (t.family) {
+      id = findPath(t.family.path) || '';
+      if (id && t.family.sub) {
+        const hit = t.family.sub.find(s => s.re.test(t.norm));
+        if (hit) { const sid = findPathFrom([hit.name], id); if (sid) id = sid; }
       }
-      if (r.type && children(id).length) {
-        const hit = r.type.find(s => s.re.test(text));
-        const tid = hit ? findPathFrom(hit.p, id) : '';
-        if (tid) id = tid;
+      if (id && t.family.detail && children(id).length) {
+        const hit = t.family.detail.find(s => s.re.test(t.norm));
+        if (hit) { const tid = findPathFrom([hit.name], id); if (tid) id = tid; }
       }
-      /* أكمل المسار حتى أعمق مستوى متاح (حتى تصير الشجرة ٤ مستويات دائماً) */
-      let guard = 0;
-      while (children(id).length && guard++ < L) id = children(id)[0].id;
-      return id;
     }
-    /* احتياط: تصنيف نصي قديم (فئة) */
-    if (p.category) {
-      const map = { 'الأجهزة المنزلية الصغيرة': ['قطع صغيرة'], 'الأجهزة المنزلية الكبيرة': ['قطع كبيرة'], 'شاشات': ['شاشات'], 'إكسسوارات': ['إكسسوارات'] };
-      const hit = Object.keys(map).find(k => String(p.category).indexOf(k) >= 0);
-      if (hit) return findPath(map[hit]) || '';
+    if (!id && p.category) {
+      const map = { 'الأجهزة المنزلية الصغيرة': ['قطع صغيرة'], 'الأجهزة المنزلية الكبيرة': ['قطع كبيرة'], 'شاشات': ['شاشات'], 'إكسسوارات': ['إكسسوارات'], 'جوالات': ['جوالات وحواسيب'] };
+      const hit = Object.keys(map).find(k => normalize(p.category).indexOf(normalize(k)) >= 0);
+      if (hit) id = findPath(map[hit]) || '';
     }
-    return '';
+    if (!id) return '';
+    let guard = 0;
+    while (children(id).length && guard++ < L) id = children(id)[0].id;
+    return id;
   }
 
   /* findPath مع أب صريح */
@@ -16027,6 +16176,12 @@ NX.cats = (function () {
     let n = 0;
     (NX.state.products || []).forEach(p => {
       if (!force && p.catId && byId(p.catId)) return;
+      const t = parse(p);
+      /* نستفيد من العنوان: نكمّل البراند/الموديل/اللون الناقص */
+      p.attrs = { product: t.product, brand: t.brand, type: t.type, color: t.color, model: t.model, specs: t.specs };
+      if (!p.brand && t.brand) p.brand = t.brand;
+      if (!p.model && t.model) p.model = t.model;
+      if (!p.color && t.color) p.color = t.color;
       const id = classifyOne(p);
       if (id) { p.catId = id; n++; }
       else if (force) { p.catId = ''; }
@@ -16180,6 +16335,44 @@ NX.cats = (function () {
     };
   }
 
+
+  /* ---------- نافذة «تحليل عنوان المنتج» ---------- */
+  function analysisModal(p) {
+    if (!p) return;
+    const t = parse(p);
+    const suggested = classifyOne(p);
+    const cur = (p.catId && byId(p.catId)) ? pathText(p.catId) : '';
+    const row = (l, v, icon) => '<div class="pf-metrics" style="display:grid;grid-template-columns:130px 1fr;gap:4px 10px;align-items:center">' +
+      '<div class="mini text-muted">' + NX.esc(l) + '</div><div><b>' + NX.esc(v || '—') + '</b></div></div>';
+    const m = NX.modal({
+      title: NX.t('cat.analysis') + ' · ' + (p.name || ''),
+      size: 'wide',
+      body: '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('cat.analysisHint') + '</div></div>' +
+        '<div class="card mt12"><div class="card-b">' +
+        row(NX.t('cat.f.product'), t.product + (t.productTerm ? '  (' + t.productTerm + ')' : '')) +
+        row(NX.t('cat.f.brand'), t.brand) +
+        row(NX.t('cat.f.type'), t.type) +
+        row(NX.t('cat.f.color'), t.color) +
+        row(NX.t('cat.f.model'), t.model) +
+        row(NX.t('cat.f.specs'), t.specs) +
+        '</div></div>' +
+        '<div class="card mt12"><div class="card-b">' +
+        '<div class="mini text-muted">' + NX.esc(NX.t('cat.f.current')) + '</div><b>' + NX.esc(cur || NX.t('cat.none')) + '</b>' +
+        '<div class="mini text-muted mt10">' + NX.esc(NX.t('cat.f.suggested')) + '</div><b class="text-pos">' + NX.esc(suggested ? pathText(suggested) : NX.t('cat.none')) + '</b>' +
+        '</div></div>',
+      actions: [
+        { label: NX.t('a.close'), onClick: a => a.close() },
+        { label: NX.t('cat.applySuggestion'), cls: 'primary', onClick: a => {
+            if (!NX.requireManage('products')) return;
+            assign([p.id], suggested || '');
+            NX.toast(NX.t('msg.saved'), 'ok');
+            a.close(); NX.render();
+          } }
+      ]
+    });
+    return m;
+  }
+
   /* ---------- نموذج إضافة/تعديل تصنيف ---------- */
   function catForm(parentId, c) {
     const editing = !!c;
@@ -16218,7 +16411,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet
+    renderTree, catForm, openSet, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
