@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.6 — فصل برادات المياه عن التدفئة', 'Version 5.6 — water coolers split from heating'],
+    'app.ver': ['الإصدار 5.7 — تصنيف كل موديل بأول كلمة', 'Version 5.7 — classify every model by its first word'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1856,6 +1856,23 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.assignQ': ['تعيين التصنيف لـ {n} منتج معروض؟', 'Assign category to {n} shown products?'],
     'cat.assigned': ['تم تصنيف {n} منتج', '{n} products categorized'],
     'cat.noRows': ['لا منتجات معروضة', 'No products shown'],
+    'fw.btn': ['تصنيف بأول كلمة', 'Classify by first word'],
+    'fw.title': ['التصنيف بأول كلمة من اسم المنتج', 'Classify by first word of product name'],
+    'fw.hint': ['كل منتج يُصنَّف حسب أول كلمة دالّة في اسمه (نتجاوز الأرقام وأسماء البراندات). عدّل المقترح لأي كلمة، أو اكتب تصنيفاً لكلمة غير معروفة فيتعلّمها النظام نهائياً.',
+      'Every product is classified by the first meaningful word of its name (numbers and brand names are skipped). Adjust any suggestion, or set a category for an unknown word and the system learns it.'],
+    'fw.summary': ['{words} كلمة أولى · {prods} منتج · {unknown} كلمة غير معروفة تحتاج تصنيفاً', '{words} first words · {prods} products · {unknown} unknown words need a category'],
+    'fw.word': ['أول كلمة', 'First word'],
+    'fw.count': ['عدد المنتجات', 'Products'],
+    'fw.suggested': ['التصنيف المقترح', 'Suggested category'],
+    'fw.current': ['التصنيف الحالي', 'Current'],
+    'fw.pick': ['— اختر التصنيف —', '— pick a category —'],
+    'fw.taught': ['معلَّمة', 'learned'],
+    'fw.applyAll': ['تطبيق المقترحات على الكل', 'Apply to all'],
+    'fw.applyNone': ['تطبيق على غير المصنّفة فقط', 'Apply to unclassified only'],
+    'fw.applyQ': ['سيتم إعادة تصنيف كل المنتجات حسب الكلمة الأولى المحددة لكل صف. متابعة؟', 'All products will be re-classified by each row\'s first word. Continue?'],
+    'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
+    'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
+    'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
     'cat.auto': ['تصنيف تلقائي حسب الأسماء', 'Auto-classify by names'],
     'cat.autoQ': ['سيتم إعادة تصنيف كل المنتجات تلقائياً حسب الاسم/الموديل/الماركة. متابعة؟', 'All products will be re-classified automatically by name/model/brand. Continue?'],
     'cat.autoDone': ['تم تصنيف {n} منتج تلقائياً', '{n} products auto-classified'],
@@ -3220,7 +3237,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.6';
+NX.APP_VERSION = '5.7';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -15736,7 +15753,7 @@ NX.cats = (function () {
     ]],
     ['شاشات', 'Screens', [
       ['تلفزيونات', 'TVs', [
-        ['LED', 'LED', ['سمارت', 'عادي']],
+        ['LED', 'LED', ['سمارت', '4K', 'عادي']],
         ['QLED', 'QLED', ['4K', '8K']],
         ['OLED', 'OLED', ['4K']],
         ['إطار فني', 'Frame', ['4K']]
@@ -16154,6 +16171,28 @@ NX.cats = (function () {
   const NOUNS_N = NOUNS.map(n => Object.assign({}, n, {
     termsN: n.terms.map(t => normalize(t)).filter(Boolean).sort((a, b) => b.length - a.length)
   }));
+  /* ---------- فهرس «أول كلمة» في العنوان ---------- */
+  /* كل كلمة تبدأ بها أسماء المنتجات تُربط بعائلتها، فالمنتج يُصنَّف من كلمته الأولى */
+  const FW = (function () {
+    const map = {};
+    NOUNS.map(n => Object.assign({}, n, { termsN: n.terms.map(t => normalize(t)).filter(Boolean) }))
+      .forEach(cfg => {
+        const seen = {};
+        cfg.termsN.forEach(term => {
+          const tok = term.split(' ')[0];
+          if (!tok || tok.length < 2 || seen[tok]) return;
+          seen[tok] = 1;
+          (map[tok] || (map[tok] = [])).push(cfg);
+        });
+      });
+    return map;
+  })();
+  /* كلمات تُتجاهل في بداية العنوان (ليست دالة على المنتج) */
+  const FW_SKIP = ['جديد', 'جديده', 'اصلي', 'اصليه', 'عرض', 'خصم', 'تخفيض', 'حصري', 'حصريه', 'الاصدار', 'محدود',
+    'محدوده', 'باقل', 'سعر', 'حجم', 'كبير', 'صغير', 'mini', 'new', 'offer', 'sale', 'best', 'the', 'and', 'with',
+    'خاص', 'خاصه', 'حسب', 'مع', 'ضد', 'اكثر', 'افضل', 'مميز', 'مميزه', 'متطور', 'مطور', 'احترافي', 'احترافيه',
+    'اصدار', 'نسخه', 'موديل', 'ماركه', 'منتج', 'قطعه', 'عدد'];
+
   const COLORS_N = COLORS.map(c => normalize(c)).sort((a, b) => b.length - a.length);
   const BRANDS_N = BRANDS.map(b => [b, normalize(b)]).sort((a, b) => b[1].length - a[1].length);
 
@@ -16221,7 +16260,7 @@ NX.cats = (function () {
     })();
     return {
       raw, norm,
-      product: noun ? noun.cfg.path[noun.cfg.path.length - 1] : '',
+      firstWord: firstWordOf(p).word, product: noun ? noun.cfg.path[noun.cfg.path.length - 1] : '',
       productTerm: noun ? noun.term : '',
       brand, color, model, specs, type: typeWord,
       family: noun ? noun.cfg : null,
@@ -16232,15 +16271,24 @@ NX.cats = (function () {
   function classifyOne(p) {
     if (!p) return '';
     const t = parse(p);
+    /* ١) الكلمة الأولى في العنوان تحدد المنتج */
+    const fw = firstWordOf(p);
+    const res = fwResolve(fw.word, t.norm);
+    const fam = (res && res.cfg) || t.family;
     let id = '';
-    if (t.family) {
-      id = findPath(t.family.path) || '';
-      if (id && t.family.sub) {
-        const hit = t.family.sub.find(s => s.re.test(t.norm));
-        if (hit) { const sid = findPathFrom([hit.name], id); if (sid) id = sid; }
+    let taught = false;
+    if (res && res.catId) { id = res.catId; taught = true; }
+    if (fam) {
+      if (!id) id = findPath(fam.path) || '';
+      if (id && fam.sub) {
+        const hit = fam.sub.find(s => s.re.test(t.norm));
+        if (hit) {
+          const sid = taught ? findPathFrom([hit.name], id) : findPathFrom([hit.name], id);
+          if (sid) id = sid;
+        }
       }
-      if (id && t.family.detail && children(id).length) {
-        const hit = t.family.detail.find(s => s.re.test(t.norm));
+      if (id && fam.detail && children(id).length) {
+        const hit = fam.detail.find(s => s.re.test(t.norm));
         if (hit) { const tid = findPathFrom([hit.name], id); if (tid) id = tid; }
       }
     }
@@ -16250,6 +16298,7 @@ NX.cats = (function () {
       if (hit) id = findPath(map[hit]) || '';
     }
     if (!id) return '';
+    if (taught) return id; /* اختيار المستخدم يُحترم كما هو */
     let guard = 0;
     while (children(id).length && guard++ < L) id = children(id)[0].id;
     return id;
@@ -16266,13 +16315,58 @@ NX.cats = (function () {
     return parentId;
   }
 
+  /* ---------- محرّك «أول كلمة» ---------- */
+  function fwMap() {
+    const m = NX.state.meta || (NX.state.meta = {});
+    return m.fwMap || (m.fwMap = {});
+  }
+  function tokensOf(p) {
+    const raw = [p && p.name, p && p.nameEn].filter(Boolean).join(' ');
+    return normalize(raw).split(' ').filter(Boolean);
+  }
+  /* أول كلمة دالّة على المنتج: نتجاوز الأرقام والبراندات وكلمات العرض */
+  function firstWordOf(p) {
+    const toks = tokensOf(p);
+    const brands = BRANDS_N.map(b => b[1]);
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (t.length < 2) continue;
+      if (/^\d+$/.test(t)) continue;
+      if (FW_SKIP.indexOf(t) >= 0) continue;
+      if (brands.indexOf(t) >= 0) continue;
+      return { word: t, at: i, tokens: toks };
+    }
+    return { word: toks[0] || '', at: 0, tokens: toks };
+  }
+  /* حلّ الكلمة الأولى إلى عائلة المنتجات */
+  function fwResolve(word, norm) {
+    if (!word) return null;
+    const taught = fwMap()[word];
+    if (taught && byId(taught)) return { path: path(taught).map(c => c.nameAr), catId: taught, taught: true };
+    const cands = FW[word];
+    if (!cands || !cands.length) return null;
+    if (cands.length === 1) return { cfg: cands[0] };
+    const pos = norm.indexOf(word);
+    let best = null;
+    cands.forEach(cfg => {
+      (cfg.termsN || cfg.terms.map(t => normalize(t))).forEach(term => {
+        const at = norm.indexOf(term);
+        if (at < 0) return;
+        const startsHere = (at === pos);
+        const score = (startsHere ? 1000 : 0) + term.length;
+        if (!best || score > best.score) best = { cfg, score, term };
+      });
+    });
+    return best ? { cfg: best.cfg } : { cfg: cands[0] };
+  }
+
   function classifyAll(force) {
     let n = 0;
     (NX.state.products || []).forEach(p => {
       if (!force && p.catId && byId(p.catId)) return;
       const t = parse(p);
       /* نستفيد من العنوان: نكمّل البراند/الموديل/اللون الناقص */
-      p.attrs = { product: t.product, brand: t.brand, type: t.type, color: t.color, model: t.model, specs: t.specs };
+      p.attrs = { firstWord: firstWordOf(p).word, product: t.product, brand: t.brand, type: t.type, color: t.color, model: t.model, specs: t.specs };
       if (!p.brand && t.brand) p.brand = t.brand;
       if (!p.model && t.model) p.model = t.model;
       if (!p.color && t.color) p.color = t.color;
@@ -16374,6 +16468,7 @@ NX.cats = (function () {
         : '') +
       (manage ? '<div class="cat-foot">' +
         '<button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button>' +
+        '<button class="btn xs" data-cat-fw="1" title="' + NX.esc(NX.t('fw.hint')) + '">' + NX.icon('search') + NX.esc(NX.t('fw.btn')) + '</button>' +
         (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
         '</div>' : '');
 
@@ -16424,6 +16519,8 @@ NX.cats = (function () {
         if (ok) { const n2 = restoreDefaults(); NX.toast(NX.t('cat.restored', { n: n2 }), 'ok'); NX.render(); }
         return;
       }
+      const fwb = e.target.closest('[data-cat-fw]');
+      if (fwb) { if (!manage) return; return firstWordModal(); }
       const auto = e.target.closest('[data-cat-auto]');
       if (auto) {
         if (!manage) return;
@@ -16441,6 +16538,112 @@ NX.cats = (function () {
   }
 
 
+  /* ---------- تقرير التصنيف بأول كلمة ---------- */
+  function fwReport() {
+    const groups = {};
+    (NX.state.products || []).forEach(p => {
+      const fw = firstWordOf(p);
+      const key = fw.word || '—';
+      const g = groups[key] || (groups[key] = { word: key, count: 0, ids: [], currentIds: {}, sample: p.name || '' });
+      g.count++;
+      g.ids.push(p.id);
+      if (p.catId) g.currentIds[p.catId] = (g.currentIds[p.catId] || 0) + 1;
+      if (!g.sample || (p.name || '').length < g.sample.length) g.sample = p.name || '';
+    });
+    return Object.keys(groups).map(k => {
+      const g = groups[k];
+      const first = (NX.state.products || []).find(p => p.id === g.ids[0]) || { name: g.sample };
+      const sug = classifyOne(first);
+      const curIds = Object.keys(g.currentIds);
+      const cur = curIds.length === 1 && byId(curIds[0]) ? pathText(curIds[0]) : (curIds.length ? 'متنوّع (' + curIds.length + ')' : '');
+      return {
+        word: g.word, count: g.count, ids: g.ids, sample: g.sample,
+        suggested: sug, suggestedText: sug ? pathText(sug) : '',
+        current: cur, taught: !!fwMap()[g.word]
+      };
+    }).sort((a, b) => b.count - a.count || a.word.localeCompare(b.word, 'ar'));
+  }
+
+  /* تطبيق المقترحات: all = الكل، none = غير المصنّفة فقط */
+  function fwApply(map, mode) {
+    let n = 0;
+    (NX.state.products || []).forEach(p => {
+      const w = firstWordOf(p).word;
+      const target = map[w];
+      if (!target || !byId(target)) return;
+      if (mode === 'none' && p.catId && byId(p.catId)) return;
+      if (p.catId !== target) { p.catId = target; p.updatedAt = new Date().toISOString(); n++; }
+    });
+    if (n) NX.DB.save();
+    return n;
+  }
+
+  function firstWordModal() {
+    if (!NX.requireManage('products')) return;
+    const rows = fwReport();
+    const unknown = rows.filter(r => !r.suggested);
+    const opts = options();
+    const cap = 150;
+    const shown = rows.slice(0, cap);
+    const body = '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.esc(NX.t('fw.hint')) + '</div></div>' +
+      '<div class="alert a-warn mt10">' + NX.icon('warn') + '<div>' + NX.esc(NX.t('fw.summary', { words: rows.length, prods: rows.reduce((a, r) => a + r.count, 0), unknown: unknown.length })) + '</div></div>' +
+      '<div class="tbl-wrap mt12" style="max-height:52vh"><table class="tbl"><thead><tr>' +
+      '<th>' + NX.esc(NX.t('fw.word')) + '</th><th class="num">' + NX.esc(NX.t('fw.count')) + '</th>' +
+      '<th>' + NX.esc(NX.t('fw.suggested')) + '</th><th>' + NX.esc(NX.t('fw.current')) + '</th>' +
+      '</tr></thead><tbody>' +
+      shown.map((r, i) => {
+        const list = opts.map(o => '<option value="' + NX.esc(o.value) + '"' + (o.value === r.suggested ? ' selected' : '') + '>' + NX.esc(o.label) + '</option>').join('');
+        return '<tr data-fwrow="' + NX.esc(r.word) + '">' +
+          '<td><b>' + NX.esc(r.word) + '</b>' + (r.taught ? ' <span class="tag ok">' + NX.esc(NX.t('fw.taught')) + '</span>' : '') +
+          '<div class="mini text-muted">' + NX.esc((r.sample || '').slice(0, 48)) + '</div></td>' +
+          '<td class="num">' + NX.num(r.count, 0) + '</td>' +
+          '<td><select class="inp sm" data-fwsel="' + NX.esc(r.word) + '"><option value="">' + NX.esc(NX.t('fw.pick')) + '</option>' + list + '</select></td>' +
+          '<td class="mini">' + NX.esc(r.current || NX.t('cat.none')) + '</td></tr>';
+      }).join('') +
+      '</tbody></table></div>' +
+      (rows.length > cap ? '<div class="mini text-muted mt8">' + NX.esc(NX.t('fw.more', { n: rows.length - cap })) + '</div>' : '');
+
+    const m = NX.modal({
+      title: NX.t('fw.title'),
+      size: 'wide',
+      body: body,
+      actions: [
+        { label: NX.t('a.close'), onClick: a => a.close() },
+        { label: NX.t('fw.applyNone'), onClick: a => {
+            const map = {};
+            a.root.querySelectorAll('[data-fwsel]').forEach(sel => { if (sel.value) map[sel.getAttribute('data-fwsel')] = sel.value; });
+            const n = fwApply(map, 'none');
+            NX.toast(NX.t('fw.done', { n: n }), 'ok'); a.close(); NX.render();
+          } },
+        { label: NX.t('fw.applyAll'), cls: 'primary', onClick: async a => {
+            const map = {};
+            a.root.querySelectorAll('[data-fwsel]').forEach(sel => { if (sel.value) map[sel.getAttribute('data-fwsel')] = sel.value; });
+            if (!Object.keys(map).length) return NX.toast(NX.t('fw.nothing'), 'warn');
+            const ok = await NX.confirm({ message: NX.t('fw.applyQ') });
+            if (!ok) return;
+            const n = fwApply(map, 'all');
+            NX.toast(NX.t('fw.done', { n: n }), 'ok'); a.close(); NX.render();
+          } }
+      ],
+      onMount(api) {
+        /* اختيار يدوي لكلمة غير معروفة يعلّمها للنظام */
+        const root = api.body;
+        root.querySelectorAll('[data-fwsel]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const w = sel.getAttribute('data-fwsel');
+            if (!sel.value) { delete fwMap()[w]; NX.DB.save(); return; }
+            fwMap()[w] = sel.value;
+            NX.DB.save();
+            const esc = (w2) => (w2 || '').replace(/["\\\]]/g, '\\$&');
+            const tr = root.querySelector('[data-fwrow="' + esc(w) + '"]');
+            if (tr && !tr.querySelector('.tag.ok')) tr.querySelector('td').insertAdjacentHTML('beforeend', ' <span class="tag ok">' + NX.esc(NX.t('fw.taught')) + '</span>');
+          });
+        });
+      }
+    });
+    return m;
+  }
+
   /* ---------- نافذة «تحليل عنوان المنتج» ---------- */
   function analysisModal(p) {
     if (!p) return;
@@ -16454,6 +16657,7 @@ NX.cats = (function () {
       size: 'wide',
       body: '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('cat.analysisHint') + '</div></div>' +
         '<div class="card mt12"><div class="card-b">' +
+        row(NX.t('fw.word'), (t.firstWord || firstWordOf(p).word)) +
         row(NX.t('cat.f.product'), t.product + (t.productTerm ? '  (' + t.productTerm + ')' : '')) +
         row(NX.t('cat.f.brand'), t.brand) +
         row(NX.t('cat.f.type'), t.type) +
@@ -16544,11 +16748,30 @@ NX.cats = (function () {
     return changed;
   }
 
+  /* تمريرة «أول كلمة»: تُصنّف كل المنتجات مرة واحدة لكل إصدار */
+  function firstWordPass() {
+    const meta = NX.state.meta || (NX.state.meta = {});
+    if (meta.fwVersion === NX.APP_VERSION) return 0;
+    let n = 0;
+    (NX.state.products || []).forEach(p => {
+      const t = parse(p);
+      p.attrs = Object.assign({}, p.attrs || {}, {
+        firstWord: firstWordOf(p).word, product: t.product, brand: t.brand || (p.attrs && p.attrs.brand) || '',
+        type: t.type, color: t.color, model: t.model, specs: t.specs
+      });
+      const id = classifyOne(p);
+      if (id && p.catId !== id) { p.catId = id; p.updatedAt = new Date().toISOString(); n++; }
+    });
+    meta.fwVersion = NX.APP_VERSION;
+    NX.DB.save();
+    return n;
+  }
+
   function init() {
     const renamed = renameLegacySplit();
     applyRemovals();
     const added = ensureSeed();
-    const moved = migrateSplit() + renamed;
+    const moved = migrateSplit() + renamed + firstWordPass();
     if (added) {
       const n = classifyAll();
       NX.state.meta.catsSeeded = NX.APP_VERSION;
@@ -16563,7 +16786,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, firstWordPass, firstWordOf, fwResolve, fwReport, fwApply, firstWordModal, fwMap, FW, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
