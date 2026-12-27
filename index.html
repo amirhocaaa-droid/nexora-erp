@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.5 — بحث بالكتابة في كل القوائم', 'Version 5.5 — type-to-search selects'],
+    'app.ver': ['الإصدار 5.6 — فصل برادات المياه عن التدفئة', 'Version 5.6 — water coolers split from heating'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3220,7 +3220,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.5';
+NX.APP_VERSION = '5.6';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -15714,9 +15714,13 @@ NX.cats = (function () {
         ['روبوت', 'Robot', ['ذكي', 'أساسي']],
         ['عصوية', 'Stick', ['لاسلكية']]
       ]],
-      ['تدفئة ومياه', 'Heating & water', [
+      ['تدفئة', 'Heating', [
         ['دفايات', 'Heaters', ['كهربائية', 'غاز', 'زيتية']],
         ['سخانات ماء', 'Water heaters', ['كهربائية', 'غاز']]
+      ]],
+      ['برادات ومياه', 'Water coolers', [
+        ['برادات مياه', 'Water coolers', ['حار وبارد', 'بارد فقط', 'نقطة مياه']],
+        ['فلترات مياه', 'Water filters', ['منزلي', 'تجاري']]
       ]],
       ['مراوح وتبريد', 'Fans & cooling', [
         ['مراوح', 'Fans', ['عمودية', 'سقفية', 'مكتبية']],
@@ -16045,16 +16049,33 @@ NX.cats = (function () {
       path: ['قطع صغيرة', 'مراوح وتبريد', 'مراوح'],
       detail: [{ re: /سقف|ceiling/, name: 'سقفية' }, { re: /مكتب|table|desk/, name: 'مكتبية' }, { re: /عمودي|stand/, name: 'عمودية' }] },
 
-    { terms: ['مبرد هواء', 'مبرده هواء', 'كولر', 'air cooler'],
+    /* برادات المياه — منفصلة تماماً عن التدفئة */
+    { terms: ['براده مياه', 'برادة مياه', 'برادات مياه', 'براده ماء', 'برادة ماء', 'كولر مياه', 'كولر ماء',
+             'موزع مياه', 'نقطه مياه', 'نقطة مياه', 'مبرد مياه', 'مبرد ماء', 'water cooler', 'water dispenser',
+             'براده', 'برادة', 'برادات', 'كولر', 'كولرات'],
+      path: ['قطع صغيرة', 'برادات ومياه', 'برادات مياه'],
+      sub: [
+        { re: /حار\s*و\s*بارد|بارد\s*و\s*حار|ساخن\s*و\s*بارد|hot\s*&?\s*cold/, name: 'حار وبارد' },
+        { re: /نقطه|نقطة|موزع|dispenser/, name: 'نقطة مياه' },
+        { re: /بارد\s*فقط|cold\s*only/, name: 'بارد فقط' }
+      ],
+      detail: [{ re: /ثلاث|3\s*صنبور|3\s*tap/, name: '3 صنابير' }, { re: /صنبورين|2\s*صنبور/, name: '2 صنبور' }] },
+
+    { terms: ['فلتر مياه', 'فلاتر مياه', 'فلتر ماء', 'فلاتر ماء', 'water filter', 'فلتر', 'فلاتر', 'روف شرب', 'محطة تحليه'],
+      path: ['قطع صغيرة', 'برادات ومياه', 'فلترات مياه'],
+      sub: [{ re: /تجاري|commercial/, name: 'تجاري' }, { re: /منزلي|home|domestic/, name: 'منزلي' }],
+      detail: [{ re: /5\s*مراحل|خمس/, name: '5 مراحل' }, { re: /7\s*مراحل|سبع/, name: '7 مراحل' }, { re: /ro|تناضح|osmosis/, name: 'RO' }] },
+
+    { terms: ['مبرد هواء', 'مبرده هواء', 'مكيف صحراوي', 'air cooler', ' evaporative'],
       path: ['قطع صغيرة', 'مراوح وتبريد', 'مبردات هواء'],
       detail: [{ re: /متنقل|portable/, name: 'متنقل' }] },
 
     { terms: ['دفايه', 'دفايات', 'شعله', 'heater', 'radiator'],
-      path: ['قطع صغيرة', 'تدفئة ومياه', 'دفايات'],
+      path: ['قطع صغيرة', 'تدفئة', 'دفايات'],
       detail: [{ re: /زيتي|oil/, name: 'زيتية' }, { re: /غاز|gas/, name: 'غاز' }, { re: /كهرب|شمع|electric/, name: 'كهربائية' }] },
 
     { terms: ['سخان ماء', 'سخانات ماء', 'water heater', 'سخان كهربائي', 'سخان غاز', 'سخان'],
-      path: ['قطع صغيرة', 'تدفئة ومياه', 'سخانات ماء'],
+      path: ['قطع صغيرة', 'تدفئة', 'سخانات ماء'],
       detail: [{ re: /غاز|gas/, name: 'غاز' }, { re: /كهرب|electric/, name: 'كهربائية' }] },
 
     { terms: ['شاشة تلفزيون', 'تلفزيون', 'تلفاز', 'television', 'tv', 'شاشه'],
@@ -16497,16 +16518,44 @@ NX.cats = (function () {
     return n;
   }
 
+  /* ترحيل ١: تسمية القسم القديم «تدفئة ومياه» → «تدفئة» (قبل الزرع) */
+  function renameLegacySplit() {
+    const legacy = T().find(c => c.nameAr === 'تدفئة ومياه');
+    if (!legacy) return 0;
+    const clash = T().some(c => c.id !== legacy.id && c.nameAr === 'تدفئة');
+    if (clash) return 0;
+    legacy.nameAr = 'تدفئة'; legacy.nameEn = 'Heating';
+    legacy.updatedAt = NX.nowISO ? NX.nowISO() : new Date().toISOString();
+    return 1;
+  }
+
+  /* ترحيل ٢: نقل منتجات البرادات من التدفئة إلى القسم الجديد (بعد الزرع) */
+  function migrateSplit() {
+    let changed = 0;
+    /* نقل المنتجات التي هي برادات مياه من التدفئة إلى القسم الجديد */
+    (NX.state.products || []).forEach(p => {
+      const cid = p.catId;
+      if (!cid) return;
+      const pth = pathText(cid);
+      if (!/‹?\s*تدفئة/.test(pth) && !/تدفئة/.test(pth)) return;
+      const sug = classifyOne(p);
+      if (sug && /برادات ومياه/.test(pathText(sug))) { p.catId = sug; p.updatedAt = new Date().toISOString(); changed++; }
+    });
+    return changed;
+  }
+
   function init() {
+    const renamed = renameLegacySplit();
     applyRemovals();
     const added = ensureSeed();
+    const moved = migrateSplit() + renamed;
     if (added) {
       const n = classifyAll();
       NX.state.meta.catsSeeded = NX.APP_VERSION;
       NX.DB.save();
       if (n) NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
-    }
-    return added;
+    } else if (moved) NX.DB.save();
+    return added || moved;
   }
 
   return {
@@ -16514,7 +16563,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
