@@ -1107,7 +1107,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.3 — إصلاح حذف التصنيفات', 'Version 5.3 — category delete fix'],
+    'app.ver': ['الإصدار 5.4 — حذف التصنيفات يثبت نهائياً', 'Version 5.4 — category deletions stick'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3193,7 +3193,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.3';
+NX.APP_VERSION = '5.4';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -13036,7 +13036,12 @@ NX.sync = (function () {
     /* الأحدث يفوز في إعدادات الشركة، مع الاحتفاظ بأحدث بصمة وكل المدموع */
     const ta = (a && a.updatedAt) ? Date.parse(a.updatedAt) : 0;
     const tb = (b && b.updatedAt) ? Date.parse(b.updatedAt) : 0;
-    return Object.assign({}, a, tb >= ta ? b : {});
+    const out = Object.assign({}, a, tb >= ta ? b : {});
+    /* لا نفقد شواهد الحذف ولا التصنيفات المحذوفة من أي جهاز */
+    out.tomb = Object.assign({}, (a && a.tomb) || {}, (b && b.tomb) || {});
+    const ra = (a && a.catRemoved) || {}, rb = (b && b.catRemoved) || {};
+    if (Object.keys(ra).length || Object.keys(rb).length) out.catRemoved = Object.assign({}, ra, rb);
+    return out;
   }
   function mergeState(local, remote) {
     const out = {};
@@ -15851,6 +15856,11 @@ NX.cats = (function () {
     if (isDefaultPath(names)) removedMap()[names.join(SEP)] = Date.now();
     /* المنتجات المرتبطة تنتقل للأب حتى لا تبقى معلّقة */
     (NX.state.products || []).forEach(p => { if (ids.indexOf(p.catId) >= 0) p.catId = c.parentId || ''; });
+    /* حذف بشواهد (tomb) حتى لا ترجع من مزامنة الفريق أو النسخة الاحتياطية */
+    ids.forEach(x => {
+      if (NX.DB.remove) NX.DB.remove('categories', x, { silent: true });
+      else NX.state.categories = T().filter(y => y.id !== x);
+    });
     NX.state.categories = T().filter(x => ids.indexOf(x.id) < 0);
     NX.DB.save();
     NX.DB.log('categories', 'delete', id, c.nameAr);
@@ -16440,7 +16450,26 @@ NX.cats = (function () {
     });
   }
 
+  /* يمسح أي تصنيف افتراضي حذفه المستخدم لكنه رجع (من مزامنة/نسخة قديمة) */
+  function applyRemovals() {
+    const removed = removedMap();
+    const keys = Object.keys(removed);
+    if (!keys.length) return 0;
+    let n = 0;
+    T().slice().forEach(c => {
+      const names = path(c.id).map(x => x.nameAr);
+      if (names.length && removed[names.join(SEP)]) {
+        if (NX.DB.remove) NX.DB.remove('categories', c.id, { silent: true });
+        else NX.state.categories = T().filter(y => y.id !== c.id);
+        n++;
+      }
+    });
+    if (n) NX.DB.save();
+    return n;
+  }
+
   function init() {
+    applyRemovals();
     const added = ensureSeed();
     if (added) {
       const n = classifyAll();
@@ -16456,7 +16485,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
