@@ -531,6 +531,31 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 .cat-ops button:hover{background:var(--rise);color:var(--brand)}
 .inp.sm{padding:6px 9px;font-size:12px}
 
+/* ============================================================
+   قوائم منسدلة ببحث بالكتابة (Searchable select)
+   ============================================================ */
+.nx-sel{position:relative;width:100%}
+select.nx-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important}
+.nx-sel-inp{padding-inline-end:30px!important;cursor:text}
+.nx-sel.open .nx-sel-inp{border-color:var(--brand);box-shadow:0 0 0 3px var(--rise)}
+.nx-sel-btn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;
+  display:grid;place-items:center;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:6px}
+.nx-sel-btn svg{width:14px;height:14px;transition:transform .18s}
+.nx-sel.open .nx-sel-btn svg{transform:rotate(180deg)}
+.nx-sel-btn:hover{background:var(--rise);color:var(--brand)}
+.nx-sel-list{position:absolute;z-index:400;top:calc(100% + 4px);inset-inline-start:0;inset-inline-end:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px -18px rgba(15,23,42,.45);
+  max-height:260px;overflow:auto;display:none;padding:4px}
+.nx-sel-list.on{display:block}
+.nx-opt{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;font-size:12.5px;cursor:pointer;line-height:1.35}
+.nx-opt:hover,.nx-opt.act{background:var(--brand-soft);color:var(--brand)}
+.nx-opt.on{font-weight:800}
+.nx-opt-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-opt-c{color:var(--brand);display:grid;place-items:center}
+.nx-opt-c svg{width:13px;height:13px}
+.nx-opt-empty{padding:12px;text-align:center;color:var(--muted);font-size:12px}
+@media (max-width:640px){.nx-sel-list{max-height:48vh}}
+
 </style>
 </head>
 <body>
@@ -1107,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.4 — حذف التصنيفات يثبت نهائياً', 'Version 5.4 — category deletions stick'],
+    'app.ver': ['الإصدار 5.5 — بحث بالكتابة في كل القوائم', 'Version 5.5 — type-to-search selects'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1190,6 +1215,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'pl.fromImport': ['استيراد Excel', 'Excel import'],
     'pl.fromManual': ['تعديل يدوي', 'Manual edit'],
     'pl.showing': ['يُعرض {n} من {t} حركة (الأحدث أولاً)', 'Showing {n} of {t} changes (newest first)'],
+    'sel.noMatch': ['لا نتائج مطابقة — جرّب كلمة أخرى', 'No matches — try another word'],
     'cat.analysis': ['تحليل عنوان المنتج', 'Title analysis'],
     'cat.analysisHint': ['النظام يفهم العنوان بهذا الترتيب: المنتج ← البراند ← النوع ← اللون ← الموديل، ويقترح التصنيف الأدق.', 'The system reads the title as: product ← brand ← type ← color ← model, then suggests the closest category.'],
     'cat.f.product': ['المنتج', 'Product'],
@@ -2314,6 +2340,7 @@ NX.icon = function (name) {
     po: '<path d="M9 4h6a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 2-2Z"/><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 12h6M9 16h4"/>',
     backup: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
     layers: '<path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     chat: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-2.9-.5L3 21l1.6-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/>',
     send: '<path d="m21 3-9.5 18-2.4-7.1L2 11.5Z"/><path d="m21 3-9.9 10.9"/>'
   };
@@ -3193,7 +3220,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.4';
+NX.APP_VERSION = '5.5';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5995,6 +6022,7 @@ NX.startApp = function () {
   }
   if (NX.markSaved) NX.markSaved();
   NX.render();
+  if (NX.selectsWatcher) NX.selectsWatcher();
   if (!NX.canRoute(NX.route)) {
     const first = NX.allowedRoutes()[0];
     if (first) setTimeout(() => NX.go(first), 60);
@@ -16250,7 +16278,8 @@ NX.cats = (function () {
     const out = withEmpty ? [{ value: '', label: NX.t('cat.all') }] : [];
     const walk = (pid, depth) => {
       children(pid).forEach(c => {
-        out.push({ value: c.id, label: '— '.repeat(depth) + (NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr)) });
+        /* المسار الكامل → البحث بالكتابة يجد أي فرع بدقة */
+        out.push({ value: c.id, label: pathText(c.id) });
         walk(c.id, depth + 1);
       });
     };
@@ -16486,6 +16515,163 @@ NX.cats = (function () {
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
     renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+  };
+})();
+
+
+/* ==== 44_select.js ==== */
+/* ============================================================
+   45. SEARCHABLE SELECT — قوائم منسدلة ببحث بالكتابة
+   ------------------------------------------------------------
+   يحوّل أي <select> عادي إلى حقل بحث + قائمة:
+   • تكتب أي جزء من الاسم (عربي/إنجليزي) وتظهر النتائج فوراً
+   • الأسهم ↑↓ للتنقل، Enter للاختيار، Esc للإغلاق
+   • <select> الأصلي يبقى في الصفحة كما هو → كل الكود القديم يعمل
+   ============================================================ */
+NX.enhanceSelect = function (sel) {
+  if (!sel || sel.dataset.nxsel === '1' || sel.multiple || sel.disabled) return null;
+  if (sel.getAttribute('data-nxsearch') === 'off') return null;
+  sel.dataset.nxsel = '1';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'nx-sel';
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'inp nx-sel-inp';
+  inp.setAttribute('autocomplete', 'off');
+  inp.setAttribute('spellcheck', 'false');
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nx-sel-btn';
+  btn.innerHTML = NX.icon('chevron');
+
+  const list = document.createElement('div');
+  list.className = 'nx-sel-list';
+
+  wrap.appendChild(inp); wrap.appendChild(btn); wrap.appendChild(list);
+  sel.parentNode.insertBefore(wrap, sel);
+  sel.classList.add('nx-native');
+
+  let items = [];
+  let active = -1;
+  let open = false;
+
+  const norm = s => String(s || '')
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+
+  function labelOf(o) { return (o.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function curLabel() {
+    const o = sel.options[sel.selectedIndex];
+    return o ? labelOf(o) : '';
+  }
+  function syncInput() {
+    inp.value = curLabel().replace(/^([—\-\s]+)/, '');
+    inp.title = inp.value;
+  }
+  function build(q) {
+    const nq = norm(q);
+    const opts = Array.from(sel.options);
+    items = opts.filter(o => !nq || norm(labelOf(o)).indexOf(nq) >= 0 || norm(o.value).indexOf(nq) >= 0);
+    /* لا تُظهر الخيار الفارغ أثناء البحث */
+    if (nq) items = items.filter(o => String(o.value) !== '' || /كل|all|بدون|none/i.test(labelOf(o)));
+    list.innerHTML = items.length
+      ? items.map((o, i) => '<div class="nx-opt' + (o.selected ? ' on' : '') + (i === active ? ' act' : '') + '" data-i="' + i + '">' +
+        '<span class="nx-opt-t">' + NX.esc(labelOf(o)) + '</span>' +
+        (String(o.value) === String(sel.value) ? '<span class="nx-opt-c">' + NX.icon('check') + '</span>' : '') + '</div>').join('')
+      : '<div class="nx-opt-empty">' + NX.esc(NX.t('sel.noMatch')) + '</div>';
+  }
+  function show(q) {
+    build(q === undefined ? '' : q);
+    active = items.findIndex(o => o.selected);
+    if (active < 0) active = 0;
+    buildRefresh();
+    list.classList.add('on');
+    wrap.classList.add('open');
+    open = true;
+  }
+  function buildRefresh() {
+    const q = inp.value && curLabel() !== inp.value ? inp.value : '';
+    build(q);
+    Array.from(list.children).forEach((el, i) => { if (i === active) el.classList.add('act'); });
+    const act = list.querySelector('.nx-opt.act');
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+  }
+  function hide() {
+    list.classList.remove('on');
+    wrap.classList.remove('open');
+    open = false;
+    syncInput();
+  }
+  function choose(i) {
+    const o = items[i];
+    if (!o) return;
+    if (String(sel.value) !== String(o.value)) {
+      sel.value = o.value;
+      syncInput();
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    } else syncInput();
+    hide();
+    /* بعد إعادة الرسم قد يُستبدل العنصر — أعد المزامنة إن بقي */
+    if (sel.dataset.nxsel === '1') { inp.blur(); }
+  }
+
+  inp.addEventListener('focus', () => { show(''); inp.select && inp.select(); });
+  inp.addEventListener('input', () => { active = 0; build(inp.value); list.classList.add('on'); wrap.classList.add('open'); open = true; });
+  inp.addEventListener('keydown', e => {
+    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) { show(''); e.preventDefault(); return; }
+    if (e.key === 'ArrowDown') { active = Math.min(items.length - 1, active + 1); buildRefresh(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { active = Math.max(0, active - 1); buildRefresh(); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+    else if (e.key === 'Escape') { hide(); inp.blur(); }
+    else if (e.key === 'Tab') { hide(); }
+  });
+  btn.addEventListener('mousedown', e => {
+    e.preventDefault();
+    if (open) hide(); else { inp.focus(); show(''); }
+  });
+  list.addEventListener('mousedown', e => {
+    e.preventDefault();
+    const opt = e.target.closest('[data-i]');
+    if (opt) choose(Number(opt.getAttribute('data-i')));
+  });
+  inp.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== inp) hide(); }, 130); });
+  sel.addEventListener('change', syncInput);
+
+  syncInput();
+  return { sync: syncInput, hide, wrap, input: inp };
+};
+
+/* تحسين كل القوائم داخل عنصر (أو الصفحة) */
+NX.enhanceSelects = function (root) {
+  const scope = root || document;
+  const list = scope.querySelectorAll ? scope.querySelectorAll('select:not([data-nxsel])') : [];
+  let n = 0;
+  list.forEach(s => { if (NX.enhanceSelect(s)) n++; });
+  return n;
+};
+
+/* مراقبة العناصر الجديدة (نوافذ/جداول) لتحسين قوائمها تلقائياً */
+(function () {
+  let started = false;
+  NX.selectsWatcher = function () {
+    if (started || typeof MutationObserver === 'undefined' || !document.body) return;
+    started = true;
+    const mo = new MutationObserver(muts => {
+      let need = false;
+      muts.forEach(m => {
+        m.addedNodes.forEach(nd => {
+          if (nd.nodeType !== 1) return;
+          if (nd.tagName === 'SELECT' || (nd.querySelector && nd.querySelector('select'))) need = true;
+        });
+      });
+      if (need) setTimeout(() => NX.enhanceSelects(document), 0);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    NX.enhanceSelects(document);
   };
 })();
 
