@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.16 — سعر البيع يسري على كل المنصات', 'Version 5.16 — sell price syncs to all platforms'],
+    'app.ver': ['الإصدار 5.17 — سعر البيع موحّد على كل المنصات', 'Version 5.17 — one price across all platforms'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1700,6 +1700,10 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'pr.commissionNet': ['العمولة (بدون ضريبة)', 'Commission (net)'],
     'pr.feesTotal': ['إجمالي الرسوم', 'Total fees'],
     'pr.cashToYou': ['المبلغ المستلم من المنصة', 'Cash received from marketplace'],
+    'pr.cmpUnified': ['سعر موحّد على كل المنصات', 'Same price on all platforms'],
+    'pr.cmpMargin': ['سعر يحقق الهامش', 'Price that hits the margin'],
+    'pr.cmpUnifiedNote': ['السعر المعتمد {p} مطبَّق على كل المنصات — يختلف صافي الربح حسب عمولة ورسوم كل منصة.', 'The approved price {p} applies to every platform — net profit varies by each platform\'s fees.'],
+    'pr.cmpBelowTarget': ['أقل من الهامش المستهدف', 'Below target margin'],
     'pr.compare': ['مقارنة الأسعار بين المنصات', 'Price comparison across marketplaces'],
     'pr.saveRule': ['حفظ كقاعدة تسعير', 'Save as pricing rule'],
     'pr.rules': ['قواعد التسعير', 'Pricing rules'],
@@ -3320,7 +3324,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.16';
+NX.APP_VERSION = '5.17';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -7992,8 +7996,9 @@ NX.page('pricing', {
       productId: '', platformId: st.platforms[0].id, costExVat: 1000, vatRate: st.meta.vatRate || 15,
       outVatRate: st.meta.vatRate || 15, profitMode: 'pctPrice', profitValue: 20, agentEnabled: false,
       agentMode: 'cost', agentAmount: 0, marketing: 0, coupon: 0, minPrice: 0, rounding: 0.05,
-      priceSource: 'sell', useManual: true, price: ''
+      priceSource: 'sell', useManual: true, price: '', compareMode: 'unified'
     };
+    if (!S.compareMode) S.compareMode = 'unified';
     if (params && params.product) {
       const p = st.products.find(x => x.id === params.product);
       if (p) {
@@ -8033,6 +8038,8 @@ NX.page('pricing', {
       { key: 'price', label: NX.t('pr.manualPrice'), type: 'number', step: '0.01', hint: NX.t('pr.manualPriceHint') }
     ];
 
+    const cmpBtn = (k, label) => '<button data-cmp="' + k + '" class="' + ((S.compareMode || 'unified') === k ? 'active' : '') + '">' + label + '</button>';
+
     view.innerHTML = NX.header(NX.t('pr.title'), NX.t('pr.sub'),
       (NX.canManage('pricing') ? '<button class="btn" id="btnRules">' + NX.icon('calc') + NX.t('pr.rules') + '</button>' : '')) +
       '<div class="alert a-info mb16">' + NX.icon('info') + '<div>' + NX.t('pr.noteVat') + '</div></div>' +
@@ -8040,7 +8047,9 @@ NX.page('pricing', {
       '<div class="card"><div class="card-h"><h3>' + NX.t('pr.calc') + '</h3></div><div class="card-b" id="prForm">' + NX.formHtml(inputFields, S) + '</div></div>' +
       '<div id="prResult"></div>' +
       '</div>' +
-      '<div class="card mt16"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3><div class="spacer"></div><span class="chip">' + NX.esc(platform.name) + '</span></div><div class="card-b tight" id="prCompare"></div></div>';
+      '<div class="card mt16"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3><div class="spacer"></div>' +
+      '<div class="seg" id="cmpMode">' + cmpBtn('unified', NX.t('pr.cmpUnified')) + cmpBtn('margin', NX.t('pr.cmpMargin')) + '</div>' +
+      '<span class="chip">' + NX.esc(platform.name) + '</span></div><div class="card-b tight" id="prCompare"></div></div>';
 
     const formWrap = view.querySelector('#prForm');
     formWrap.insertAdjacentHTML('beforeend', '<div id="prPriceInfo" class="mini mt10"></div>');
@@ -8077,6 +8086,65 @@ NX.page('pricing', {
         marketing: NX.numOr(S.marketing, 0), coupon: NX.numOr(S.coupon, 0),
         minPrice: NX.numOr(S.minPrice, 0), rounding: NX.numOr(S.rounding, 0),
         price: (S.priceSource !== 'calc' && S.price !== '' && S.price !== null) ? NX.numOr(S.price, 0) : null
+      });
+    }
+
+    function targetProfitOf(res2) {
+      const r2 = res2 && res2.rule ? res2.rule : {};
+      const md = r2.profitMode || S.profitMode, val = NX.numOr(r2.profitValue, S.profitValue);
+      if (md === 'fixed') return val;
+      if (md === 'pctCost') return NX.numOr(res2.effectiveCostNet, 0) * val / 100;
+      return NX.numOr(res2.revenueExVat, 0) * val / 100;
+    }
+
+    function renderCompare() {
+      const main = computeRes();
+      const approved = NX.numOr(main.price, 0);
+      const unified = S.compareMode !== 'margin' && approved > 0;
+      const rows = NX.state.platforms.filter(p => p.active).map(pl => {
+        const r2 = NX.state.pricingRules.find(x => x.platformId === pl.id) || NX.state.pricingRules.find(x => !x.platformId) || {};
+        const base = {
+          costExVat: NX.numOr(S.costExVat, 0), vatRate: NX.numOr(S.vatRate, 15), outVatRate: NX.numOr(S.outVatRate, 15),
+          platform: pl, profitMode: r2.profitMode || S.profitMode, profitValue: NX.numOr(r2.profitValue, S.profitValue),
+          agentEnabled: S.agentEnabled, agentMode: S.agentMode, agentAmount: NX.numOr(S.agentAmount, 0),
+          marketing: NX.numOr(S.marketing, 0), coupon: NX.numOr(S.coupon, 0),
+          minPrice: NX.numOr(S.minPrice, 0), rounding: NX.numOr(r2.rounding, S.rounding)
+        };
+        const res2 = NX.Pricing.compute(unified ? Object.assign({}, base, { price: approved, rounding: 0 }) : base);
+        res2.rule = r2;
+        return { pl, res: res2, rule: r2 };
+      }).sort((a, b) => b.res.netProfit - a.res.netProfit);
+
+      const badgeOf = r => {
+        if (r.res.isLoss) return '<span class="badge b-neg">' + NX.t('dash.lossProducts') + '</span>';
+        if (r.res.belowMin) return '<span class="badge b-warn">' + NX.t('pr.belowMin') + '</span>';
+        if (unified && r.res.netProfit < targetProfitOf(r.res) - 0.5) return '<span class="badge b-warn">' + NX.t('pr.cmpBelowTarget') + '</span>';
+        return '<span class="badge b-pos">OK</span>';
+      };
+
+      const note = unified
+        ? '<div class="alert a-info" style="margin:0 0 10px">' + NX.icon('info') + '<div>' + NX.t('pr.cmpUnifiedNote', { p: NX.money(approved) }) + '</div></div>'
+        : '';
+
+      view.querySelector('#prCompare').innerHTML = note + '<div class="tw"><table class="dt"><thead><tr>' +
+        '<th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('w.commission') + '</th><th class="num">' + NX.t('w.fees') + '</th>' +
+        '<th class="num">' + NX.t('w.sellPrice') + '</th><th class="num">' + NX.t('w.netProfit') + '</th><th class="num">' + NX.t('w.margin') + '</th><th>' + NX.t('w.status') + '</th></tr></thead><tbody>' +
+        rows.map(r => '<tr' + (r.pl.id === S.platformId ? ' style="background:var(--panel-2)"' : '') + '>' +
+          '<td><b>' + NX.esc(r.pl.name) + '</b><div class="mini">' + NX.pct(r.pl.commissionRate, 2) + ' · ' + (r.pl.commissionBasis === 'pre' ? NX.t('pr.preVat') : NX.t('pr.postVat')) + '</div></td>' +
+          '<td class="num">' + NX.money(r.res.commissionNet) + '</td>' +
+          '<td class="num">' + NX.money(r.res.shippingNet + r.res.serviceNet + r.res.paymentNet) + '</td>' +
+          '<td class="num"><b>' + NX.money(r.res.price) + '</b></td>' +
+          '<td class="num ' + (r.res.netProfit < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(r.res.netProfit) + '</td>' +
+          '<td class="num">' + NX.pct(r.res.marginRevenue) + '</td>' +
+          '<td>' + badgeOf(r) + '</td></tr>').join('') +
+        '</tbody></table></div>';
+
+      view.querySelectorAll('#cmpMode button').forEach(b => {
+        b.onclick = () => {
+          S.compareMode = b.getAttribute('data-cmp'); NX.ref.price = S;
+          view.querySelectorAll('#cmpMode button').forEach(x => x.classList.toggle('active', x.getAttribute('data-cmp') === S.compareMode));
+          renderCompare();
+        };
       });
     }
 
@@ -8122,30 +8190,7 @@ NX.page('pricing', {
         '</div></div></div>';
 
       /* comparison */
-      const rows = NX.state.platforms.filter(p => p.active).map(pl => {
-        const r2 = NX.state.pricingRules.find(x => x.platformId === pl.id) || NX.state.pricingRules.find(x => !x.platformId) || {};
-        const res2 = NX.Pricing.compute({
-          costExVat: NX.numOr(S.costExVat, 0), vatRate: NX.numOr(S.vatRate, 15), outVatRate: NX.numOr(S.outVatRate, 15),
-          platform: pl, profitMode: r2.profitMode || S.profitMode, profitValue: NX.numOr(r2.profitValue, S.profitValue),
-          agentEnabled: S.agentEnabled, agentMode: S.agentMode, agentAmount: NX.numOr(S.agentAmount, 0),
-          marketing: NX.numOr(S.marketing, 0), coupon: NX.numOr(S.coupon, 0),
-          minPrice: NX.numOr(S.minPrice, 0), rounding: NX.numOr(r2.rounding, S.rounding)
-        });
-        return { pl, res: res2, rule: r2 };
-      }).sort((a, b) => b.res.netProfit - a.res.netProfit);
-      view.querySelector('#prCompare').innerHTML = '<div class="tw"><table class="dt"><thead><tr>' +
-        '<th>' + NX.t('w.platform') + '</th><th class="num">' + NX.t('w.commission') + '</th><th class="num">' + NX.t('w.fees') + '</th>' +
-        '<th class="num">' + NX.t('w.sellPrice') + '</th><th class="num">' + NX.t('w.netProfit') + '</th><th class="num">' + NX.t('w.margin') + '</th><th>' + NX.t('w.status') + '</th></tr></thead><tbody>' +
-        rows.map(r => '<tr' + (r.pl.id === S.platformId ? ' style="background:var(--panel-2)"' : '') + '>' +
-          '<td><b>' + NX.esc(r.pl.name) + '</b><div class="mini">' + NX.pct(r.pl.commissionRate, 2) + ' · ' + (r.pl.commissionBasis === 'pre' ? NX.t('pr.preVat') : NX.t('pr.postVat')) + '</div></td>' +
-          '<td class="num">' + NX.money(r.res.commissionNet) + '</td>' +
-          '<td class="num">' + NX.money(r.res.shippingNet + r.res.serviceNet + r.res.paymentNet) + '</td>' +
-          '<td class="num"><b>' + NX.money(r.res.price) + '</b></td>' +
-          '<td class="num ' + (r.res.netProfit < 0 ? 'text-neg' : 'text-pos') + '">' + NX.money(r.res.netProfit) + '</td>' +
-          '<td class="num">' + NX.pct(r.res.marginRevenue) + '</td>' +
-          '<td>' + (r.res.isLoss ? '<span class="badge b-neg">' + NX.t('dash.lossProducts') + '</span>' : (r.res.belowMin ? '<span class="badge b-warn">' + NX.t('pr.belowMin') + '</span>' : '<span class="badge b-pos">OK</span>')) + '</td></tr>').join('') +
-        '</tbody></table></div>';
-
+      renderCompare();
       view.querySelector('#prResult').querySelectorAll('#copyRes').forEach(b => b.onclick = () => {
         NX.copy([
           NX.t('pr.sellPrice') + ': ' + res.price,
@@ -8190,7 +8235,7 @@ NX.page('pricing', {
     renderPriceInfo();
     S._lastProd = S.productId || '';
 
-    formWrap.addEventListener('input', NX.debounce(() => { readInputs(); renderResult(); renderPriceInfo(); }, 180));
+    formWrap.addEventListener('input', NX.debounce(() => { readInputs(); renderResult(); renderPriceInfo(); renderCompare(); }, 180));
     formWrap.addEventListener('change', ev => {
       readInputs();
       const sel = formWrap.querySelector('[data-k="productId"]');
@@ -8216,6 +8261,7 @@ NX.page('pricing', {
         }
       }
       renderResult();
+      renderCompare();
     });
 
     view.addEventListener('click', e => { if (e.target.closest('#btnRules')) rulesModal(); });
