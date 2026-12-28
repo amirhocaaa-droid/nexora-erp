@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.8 — الحاسبة تقرأ سعر البيع', 'Version 5.8 — calculator reads selling price'],
+    'app.ver': ['الإصدار 5.9 — أسعار شحن للقطع الصغيرة والكبيرة', 'Version 5.9 — shipping fees by item size'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2119,6 +2119,13 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'car.contact': ['مسؤول التواصل', 'Contact person'],
     'car.color': ['اللون', 'Color'],
     'car.active': ['مفعّلة', 'Active'],
+    'car.baseSmall': ['قطع صغيرة', 'Small items'],
+    'car.baseLarge': ['قطع كبيرة', 'Large items'],
+    'car.baseRateHint': ['السعر الافتراضي لأي شحنة لم يُحدَّد حجمها', 'Default fee for shipments without a size'],
+    'car.sizeHint': ['سعر الشحن لهذا الحجم (اتركه صفراً لاستخدام الرسوم الأساسية)', 'Shipping fee for this size (0 = use base fee)'],
+    'car.size': ['حجم الشحنة', 'Shipment size'],
+    'car.sizeAny': ['عام (الرسوم الأساسية)', 'Any (base fee)'],
+    'car.baseRateLabel': ['سعر الأساس', 'base fee'],
     'car.baseRate': ['الرسوم الأساسية', 'Base rate'],
     'car.perKg': ['سعر الكيلو', 'Price per kg'],
     'car.divisor': ['معامل الوزن الحجمي (سم³/كجم)', 'Volumetric divisor (cm³/kg)'],
@@ -3247,7 +3254,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.8';
+NX.APP_VERSION = '5.9';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4452,26 +4459,59 @@ NX.ship = {
   /* الشركات الخمس الجاهزة (يمكن إضافة غيرها يدوياً) */
   presets: [
     { name: 'Star Links', nameAr: 'ستار لينكس', url: 'https://starlinks.com.sa', color: '#0f766e',
-      baseRate: 18, perKg: 3.5, volumetricDivisor: 5000, minCharge: 18, remoteFee: 15, codRate: 1.5, fuelPct: 0 },
+      baseRate: 18, baseRateSmall: 18, baseRateLarge: 42, perKg: 3.5, volumetricDivisor: 5000, minCharge: 18, remoteFee: 15, codRate: 1.5, fuelPct: 0 },
     { name: 'Aramex', nameAr: 'أرامكس', url: 'https://www.aramex.com/sa-ar', color: '#c8102e',
-      baseRate: 22, perKg: 4.5, volumetricDivisor: 5000, minCharge: 22, remoteFee: 18, codRate: 2, fuelPct: 0 },
+      baseRate: 22, baseRateSmall: 22, baseRateLarge: 50, perKg: 4.5, volumetricDivisor: 5000, minCharge: 22, remoteFee: 18, codRate: 2, fuelPct: 0 },
     { name: 'Naqel', nameAr: 'ناقل', url: 'https://www.naqel.com.sa', color: '#1d4ed8',
-      baseRate: 20, perKg: 3.2, volumetricDivisor: 6000, minCharge: 20, remoteFee: 14, codRate: 1.5, fuelPct: 0 },
+      baseRate: 20, baseRateSmall: 20, baseRateLarge: 46, perKg: 3.2, volumetricDivisor: 6000, minCharge: 20, remoteFee: 14, codRate: 1.5, fuelPct: 0 },
     { name: 'SMSA', nameAr: 'سمسا', url: 'https://smsaexpress.com', color: '#b45309',
-      baseRate: 21, perKg: 4, volumetricDivisor: 5000, minCharge: 21, remoteFee: 16, codRate: 1.75, fuelPct: 0 },
+      baseRate: 21, baseRateSmall: 21, baseRateLarge: 48, perKg: 4, volumetricDivisor: 5000, minCharge: 21, remoteFee: 16, codRate: 1.75, fuelPct: 0 },
     { name: 'Unic', nameAr: 'يونكس', url: 'https://unic.com.sa', color: '#7c3aed',
-      baseRate: 17, perKg: 3, volumetricDivisor: 5000, minCharge: 17, remoteFee: 12, codRate: 1.5, fuelPct: 0 }
+      baseRate: 17, baseRateSmall: 17, baseRateLarge: 39, perKg: 3, volumetricDivisor: 5000, minCharge: 17, remoteFee: 12, codRate: 1.5, fuelPct: 0 }
   ],
+
+  /* ترحيل: ضبط سعر «قطع صغيرة/كبيرة» للشركات القديمة */
+  migrate() {
+    let n = 0;
+    (NX.state.carriers || []).forEach(c => {
+      const base = NX.numOr(c.baseRate, 0);
+      let touched = false;
+      if (c.baseRateSmall === undefined || c.baseRateSmall === null) { c.baseRateSmall = base; touched = true; }
+      if (c.baseRateLarge === undefined || c.baseRateLarge === null) { c.baseRateLarge = NX.round(base * 2.2, 2); touched = true; }
+      if (touched) n++;
+    });
+    if (n) NX.DB.save();
+    return n;
+  },
 
   blank() {
     return {
       name: '', nameAr: '', url: '', phone: '', contact: '', color: '#0f766e', active: true,
-      baseRate: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0, remoteFee: 0, codRate: 0,
+      baseRate: 0, baseRateSmall: 0, baseRateLarge: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0, remoteFee: 0, codRate: 0,
       fuelPct: 0, notes: ''
     };
   },
 
   divisor(c) { return Math.max(1, NX.numOr((c || {}).volumetricDivisor, 5000)); },
+
+  /* حجم المنتج من شجرة التصنيفات: قطع صغيرة / قطع كبيرة */
+  sizeOfProduct(p) {
+    if (!p) return '';
+    let pathTxt = '';
+    if (p.catId && NX.cats && NX.cats.byId(p.catId)) pathTxt = NX.cats.pathText(p.catId);
+    if (!pathTxt) pathTxt = String(p.category || '');
+    if (/قطع\s*كبير/.test(pathTxt)) return 'large';
+    if (/قطع\s*صغير/.test(pathTxt)) return 'small';
+    return '';
+  },
+
+  /* سعر الأساس حسب الحجم (يرجع للرسوم الأساسية إن لم يُحدَّد) */
+  baseFor(c, size) {
+    const c2 = c || {};
+    if (size === 'small' && NX.numOr(c2.baseRateSmall, 0) > 0) return { rate: NX.numOr(c2.baseRateSmall, 0), source: 'small' };
+    if (size === 'large' && NX.numOr(c2.baseRateLarge, 0) > 0) return { rate: NX.numOr(c2.baseRateLarge, 0), source: 'large' };
+    return { rate: NX.numOr(c2.baseRate, 0), source: 'base' };
+  },
 
   /* الوزن الحجمي = (الطول × العرض × الارتفاع) ÷ معامل الشركة */
   volumetric(l, w, h, d) {
@@ -4489,7 +4529,9 @@ NX.ship = {
     const c = carrier || {};
     const vol = this.volumetric(o.length, o.width, o.height, this.divisor(c));
     const chg = this.chargeable(o.weight, vol);
-    const base = NX.numOr(c.baseRate, 0);
+    const size = o.size || '';
+    const sized = this.baseFor(c, size);
+    const base = sized.rate;
     const perKg = NX.numOr(c.perKg, 0);
     const minCharge = NX.numOr(c.minCharge, 0);
     const rawTier = NX.round(base + perKg * chg, 2);
@@ -4501,6 +4543,7 @@ NX.ship = {
     const qty = Math.max(1, NX.numOr(o.qty, 1));
     const total = NX.round(unit * qty, 2);
     return {
+      size, base, baseSource: sized.source,
       vol, chargeable: chg, tier, rawTier, tierApplied: minCharge > rawTier,
       fuel, remote, cod, unit: NX.round(unit, 2), qty,
       total: NX.round(total, 2),
@@ -10442,8 +10485,9 @@ NX.page('carriers', {
   sub: () => NX.t('car.sub'),
   render(view) {
     const st = NX.state;
+    NX.ship.migrate();
     const F = NX.ref.car = NX.ref.car || {
-      tab: 'companies', carrierId: '', length: 60, width: 45, height: 35, weight: 3, qty: 1, cod: 0, remote: false
+      tab: 'companies', carrierId: '', length: 60, width: 45, height: 35, weight: 3, qty: 1, cod: 0, remote: false, size: ''
     };
     const manage = NX.canManage('carriers');
     const alerts = NX.ship.alerts(30);
@@ -10560,6 +10604,8 @@ NX.page('carriers', {
       F.weight = val('weight'); F.qty = Math.max(1, val('qty') || 1); F.cod = val('cod');
       const rem = view.querySelector('#cc_remote');
       F.remote = !!(rem && rem.checked);
+      const sz = view.querySelector('#cc_size');
+      if (sz) F.size = sz.value;
       const sel = view.querySelector('#cc_carrier');
       if (sel) F.carrierId = sel.value;
       paintCalc(body);
@@ -10567,6 +10613,7 @@ NX.page('carriers', {
     view.addEventListener('change', e => {
       if (e.target.id === 'cc_carrier') { F.carrierId = e.target.value; paintCalc(body); }
       if (e.target.id === 'cc_remote') { F.remote = e.target.checked; paintCalc(body); }
+      if (e.target.id === 'cc_size') { F.size = e.target.value; paintCalc(body); }
     });
 
     /* ---------- شركات ---------- */
@@ -10596,7 +10643,9 @@ NX.page('carriers', {
           '</div>' +
           '<div class="card-b">' +
           '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">' +
-          '<div><div class="mini">' + NX.t('car.baseRate') + '</div><b class="nowrap">' + NX.money(c.baseRate) + '</b></div>' +
+          '<div><div class="mini">' + NX.t('car.baseRate') + '</div><b class="nowrap">' + NX.money(c.baseRate) + '</b>' +
+          '<div class="mini nowrap">' + NX.t('car.baseSmall') + ': <b>' + NX.money(c.baseRateSmall) + '</b></div>' +
+          '<div class="mini nowrap">' + NX.t('car.baseLarge') + ': <b>' + NX.money(c.baseRateLarge) + '</b></div></div>' +
           '<div><div class="mini">' + NX.t('car.perKg') + '</div><b class="nowrap">' + NX.money(c.perKg) + '</b></div>' +
           '<div><div class="mini">' + NX.t('car.minCharge') + '</div><b class="nowrap">' + NX.money(c.minCharge) + '</b></div>' +
           '<div><div class="mini">' + NX.t('car.divisor') + '</div><b>' + NX.num(c.volumetricDivisor, 0) + '</b></div>' +
@@ -10679,7 +10728,7 @@ NX.page('carriers', {
     /* ---------- الحاسبة ---------- */
     function paintCalc(box) {
       const carriers = st.carriers.filter(c => c.active !== false);
-      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, cod: F.cod, remote: F.remote };
+      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, cod: F.cod, remote: F.remote, size: F.size || '' };
       const best = NX.ship.compare(carriers, input);
       const sel = carriers.find(c => c.id === F.carrierId) || (best[0] || {}).carrier || null;
       const q = sel ? NX.ship.quote(sel, input) : null;
@@ -10696,6 +10745,11 @@ NX.page('carriers', {
         field('weight', NX.t('car.weight'), F.weight, '0.01') +
         field('qty', NX.t('car.qty'), F.qty) +
         field('cod', NX.t('car.cod'), F.cod) +
+        '<div class="field"><label>' + NX.t('car.size') + '</label><select class="inp" id="cc_size">' +
+        '<option value=""' + (!F.size ? ' selected' : '') + '>' + NX.esc(NX.t('car.sizeAny')) + '</option>' +
+        '<option value="small"' + (F.size === 'small' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseSmall')) + '</option>' +
+        '<option value="large"' + (F.size === 'large' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseLarge')) + '</option>' +
+        '</select></div>' +
         '<div class="field"><label>' + NX.t('car.tab.companies') + '</label><select class="inp" id="cc_carrier">' +
         (carriers.map(c => '<option value="' + c.id + '"' + (sel && c.id === sel.id ? ' selected' : '') + '>' + NX.esc(NX.lang === 'ar' ? (c.nameAr || c.name) : c.name) + '</option>').join('')) +
         '</select></div>' +
@@ -10711,6 +10765,7 @@ NX.page('carriers', {
           '<div class="divider"></div>' +
           line(NX.t('car.volWeight'), NX.num(q.vol, 2) + ' ' + NX.t('w.kg')) +
           line(NX.t('car.chargeWeight'), NX.num(q.chargeable, 2) + ' ' + NX.t('w.kg')) +
+          (q.size ? line(NX.t('car.size'), NX.t(q.size === 'large' ? 'car.baseLarge' : 'car.baseSmall') + ' · ' + NX.t('car.baseRateLabel'), NX.money(q.base)) : '') +
           line(NX.t('car.tier') + (q.tierApplied ? ' · ' + NX.t('car.minApplied') : ''), NX.money(q.tier)) +
           (q.fuel ? line(NX.t('car.fuelPct'), NX.money(q.fuel)) : '') +
           (q.remote ? line(NX.t('car.remoteFee'), NX.money(q.remote)) : '') +
@@ -10773,7 +10828,9 @@ NX.page('carriers', {
         { key: 'phone', label: NX.t('car.phone') },
         { key: 'contact', label: NX.t('car.contact') },
         { key: 'color', label: NX.t('car.color'), type: 'color' },
-        { key: 'baseRate', label: NX.t('car.baseRate'), type: 'number', step: '0.01' },
+        { key: 'baseRate', label: NX.t('car.baseRate'), type: 'number', step: '0.01', hint: NX.t('car.baseRateHint') },
+        { key: 'baseRateSmall', label: NX.t('car.baseSmall'), type: 'number', step: '0.01', hint: NX.t('car.sizeHint') },
+        { key: 'baseRateLarge', label: NX.t('car.baseLarge'), type: 'number', step: '0.01', hint: NX.t('car.sizeHint') },
         { key: 'perKg', label: NX.t('car.perKg'), type: 'number', step: '0.01' },
         { key: 'volumetricDivisor', label: NX.t('car.divisor'), type: 'number', hint: NX.lang === 'ar' ? 'المعتمد عادة 5000 أو 6000' : 'Usually 5000 or 6000' },
         { key: 'minCharge', label: NX.t('car.minCharge'), type: 'number', step: '0.01' },
@@ -10789,7 +10846,8 @@ NX.page('carriers', {
         values: c || Object.assign(NX.ship.blank(), { volumetricDivisor: 5000, active: true }),
         onSubmit(vals) {
           const data = Object.assign({}, vals, {
-            baseRate: NX.numOr(vals.baseRate, 0), perKg: NX.numOr(vals.perKg, 0),
+            baseRate: NX.numOr(vals.baseRate, 0), baseRateSmall: NX.numOr(vals.baseRateSmall, 0),
+            baseRateLarge: NX.numOr(vals.baseRateLarge, 0), perKg: NX.numOr(vals.perKg, 0),
             volumetricDivisor: NX.numOr(vals.volumetricDivisor, 5000), minCharge: NX.numOr(vals.minCharge, 0),
             remoteFee: NX.numOr(vals.remoteFee, 0), codRate: NX.numOr(vals.codRate, 0), fuelPct: NX.numOr(vals.fuelPct, 0),
             active: !!vals.active
