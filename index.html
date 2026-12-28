@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.7 — تصنيف كل موديل بأول كلمة', 'Version 5.7 — classify every model by its first word'],
+    'app.ver': ['الإصدار 5.8 — الحاسبة تقرأ سعر البيع', 'Version 5.8 — calculator reads selling price'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1700,7 +1700,17 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'pr.round1': ['أقرب 1', 'Nearest 1'],
     'pr.round5': ['أقرب 5', 'Nearest 5'],
     'pr.autoPrice': ['حساب سعر البيع تلقائياً', 'Auto-calculate selling price'],
-    'pr.manualPrice': ['سعر بيع مُدخل يدوياً (لحساب الربح)', 'Manual selling price (profit calc)'],
+    'pr.priceSource': ['مصدر السعر', 'Price source'],
+    'pr.priceSourceHint': ['«سعر البيع» يقرأ السعر المسجّل في بطاقة المنتج (وليس سعر الرف).', '“Selling price” reads the product\'s recorded sell price (not the shelf price).'],
+    'pr.srcSell': ['سعر البيع المسجّل للمنتج', 'Product selling price'],
+    'pr.srcCalc': ['حساب سعر جديد من التكلفة', 'Compute a new price from cost'],
+    'pr.srcManual': ['سعر يدوي', 'Manual price'],
+    'pr.manualPrice': ['السعر المعتمد', 'Applied price'],
+    'pr.manualPriceHint': ['يُعبَّأ تلقائياً من سعر البيع في بطاقة المنتج', 'Auto-filled from the product sell price'],
+    'pr.infoSell': ['سعر البيع المعتمد', 'Selling price'],
+    'pr.infoShelf': ['سعر الرف (للعرض فقط)', 'Shelf price (display only)'],
+    'pr.infoNoSell': ['لا يوجد سعر بيع مسجّل — أُخذ السعر المحسوب', 'No recorded sell price — using computed price'],
+    'pr.infoNoProduct': ['اختر منتجاً لعرض سعر البيع وسعر الرف.', 'Select a product to see sell and shelf prices.'],
     'pr.calcFromPrice': ['احسب الربح من سعر بيع معروف', 'Compute profit from a known price'],
     'pr.selectProduct': ['اختر منتجاً من الكتالوج', 'Pick a product from the catalogue'],
     'pr.selectProductHint': ['اختياري: يحمّل التكلفة والحد الأدنى للسعر', 'Optional: loads cost and minimum price'],
@@ -3237,7 +3247,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.7';
+NX.APP_VERSION = '5.8';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5827,7 +5837,12 @@ NX.renderNav = function () {
 
 NX.go = function (route, params) {
   NX.params = params || {};
-  if (location.hash !== '#/' + route) location.hash = '#/' + route;
+  /* نحمل المعاملات داخل العنوان حتى لا تضيع عند تغيير الـhash */
+  const qs = Object.keys(NX.params)
+    .filter(k => NX.params[k] !== undefined && NX.params[k] !== null && NX.params[k] !== '')
+    .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(NX.params[k])).join('&');
+  const hash = '#/' + route + (qs ? '?' + qs : '');
+  if (location.hash !== hash) location.hash = hash;
   else NX.render();
 };
 NX.render = function () {
@@ -7759,7 +7774,7 @@ NX.page('pricing', {
       productId: '', platformId: st.platforms[0].id, costExVat: 1000, vatRate: st.meta.vatRate || 15,
       outVatRate: st.meta.vatRate || 15, profitMode: 'pctPrice', profitValue: 20, agentEnabled: false,
       agentMode: 'cost', agentAmount: 0, marketing: 0, coupon: 0, minPrice: 0, rounding: 0.05,
-      useManual: false, price: ''
+      priceSource: 'sell', useManual: true, price: ''
     };
     if (params && params.product) {
       const p = st.products.find(x => x.id === params.product);
@@ -7767,6 +7782,10 @@ NX.page('pricing', {
         S.productId = p.id; S.costExVat = NX.Pricing.landed(p).total; S.vatRate = p.vatRate;
         S.minPrice = p.minPrice || 0; S.agentEnabled = !!p.agentEnabled; S.agentAmount = p.agentSupport || 0;
         S.profitValue = p.targetMargin || 20; S.profitMode = 'pctPrice';
+        /* السعر المعتمد = سعر البيع المسجّل (وليس سعر الرف) */
+        S.priceSource = 'sell';
+        S.useManual = true;
+        S.price = NX.numOr(p.sellPrice, 0) || (NX.suggestPrice ? NX.suggestPrice(p).price : 0) || '';
       }
     }
     const platform = st.platforms.find(p => p.id === S.platformId) || st.platforms[0];
@@ -7787,8 +7806,13 @@ NX.page('pricing', {
       { key: 'marketing', label: NX.t('pr.marketing'), type: 'number', step: '0.01' },
       { key: 'coupon', label: NX.t('pr.coupon'), type: 'number', step: '0.01' },
       { key: 'rounding', label: NX.t('pr.rounding'), type: 'select', options: [{ value: '0', label: NX.t('pr.roundNone') }, { value: '0.05', label: NX.t('pr.round05') }, { value: '0.1', label: '0.10' }, { value: '1', label: NX.t('pr.round1') }, { value: '5', label: NX.t('pr.round5') }], placeholder: false },
-      { key: 'useManual', label: NX.t('pr.calcFromPrice'), type: 'checkbox' },
-      { key: 'price', label: NX.t('pr.manualPrice'), type: 'number', step: '0.01' }
+      { key: 'priceSource', label: NX.t('pr.priceSource'), type: 'select', placeholder: false, hint: NX.t('pr.priceSourceHint'),
+        options: [
+          { value: 'sell', label: NX.t('pr.srcSell') },
+          { value: 'calc', label: NX.t('pr.srcCalc') },
+          { value: 'manual', label: NX.t('pr.srcManual') }
+        ] },
+      { key: 'price', label: NX.t('pr.manualPrice'), type: 'number', step: '0.01', hint: NX.t('pr.manualPriceHint') }
     ];
 
     view.innerHTML = NX.header(NX.t('pr.title'), NX.t('pr.sub'),
@@ -7801,13 +7825,28 @@ NX.page('pricing', {
       '<div class="card mt16"><div class="card-h"><h3>' + NX.t('pr.compare') + '</h3><div class="spacer"></div><span class="chip">' + NX.esc(platform.name) + '</span></div><div class="card-b tight" id="prCompare"></div></div>';
 
     const formWrap = view.querySelector('#prForm');
+    formWrap.insertAdjacentHTML('beforeend', '<div id="prPriceInfo" class="mini mt10"></div>');
+
+    function renderPriceInfo() {
+      const box = formWrap.querySelector('#prPriceInfo');
+      if (!box) return;
+      const p = NX.state.products.find(x => x.id === S.productId);
+      if (!p) { box.innerHTML = '<span class="text-muted">' + NX.esc(NX.t('pr.infoNoProduct')) + '</span>'; return; }
+      const shelf = NX.numOr(p.shelfPrice, 0), sell = NX.numOr(p.sellPrice, 0);
+      box.innerHTML = '<div class="chip-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<span class="chip ok">' + NX.icon('check') + NX.esc(NX.t('pr.infoSell')) + ' <b>' + NX.money(sell) + '</b></span>' +
+        '<span class="chip">' + NX.esc(NX.t('pr.infoShelf')) + ' ' + NX.money(shelf) + '</span>' +
+        (sell <= 0 ? '<span class="chip warn">' + NX.esc(NX.t('pr.infoNoSell')) + '</span>' : '') +
+        '</div>';
+    }
 
     function readInputs() {
       const v = NX.readForm(formWrap, inputFields);
       Object.assign(S, v);
       S.rounding = NX.numOr(S.rounding, 0);
       S.agentEnabled = !!v.agentEnabled;
-      S.useManual = !!v.useManual;
+      S.priceSource = v.priceSource || 'sell';
+      S.useManual = S.priceSource !== 'calc';
     }
 
     function computeRes() {
@@ -7819,7 +7858,7 @@ NX.page('pricing', {
         agentEnabled: S.agentEnabled, agentMode: S.agentMode, agentAmount: NX.numOr(S.agentAmount, 0),
         marketing: NX.numOr(S.marketing, 0), coupon: NX.numOr(S.coupon, 0),
         minPrice: NX.numOr(S.minPrice, 0), rounding: NX.numOr(S.rounding, 0),
-        price: S.useManual && S.price !== '' ? NX.numOr(S.price, 0) : null
+        price: (S.priceSource !== 'calc' && S.price !== '' && S.price !== null) ? NX.numOr(S.price, 0) : null
       });
     }
 
@@ -7900,8 +7939,8 @@ NX.page('pricing', {
       const ap = view.querySelector('#applyProduct');
       if (ap) ap.onclick = () => {
         if (!NX.requireManage('pricing')) return;
-        NX.DB.update('products', S.productId, { priceManual: res.price });
-        NX.DB.log('update', 'products', S.productId, 'pricing applied: ' + res.price);
+        NX.DB.update('products', S.productId, { priceManual: res.price, sellPrice: res.price });
+        NX.DB.log('update', 'products', S.productId, 'pricing applied → sellPrice: ' + res.price);
         NX.toast(NX.t('msg.saved'), 'ok');
       };
       const sr = view.querySelector('#saveRule');
@@ -7929,12 +7968,15 @@ NX.page('pricing', {
     }
 
     renderResult();
+    renderPriceInfo();
+    S._lastProd = S.productId || '';
 
-    formWrap.addEventListener('input', NX.debounce(() => { readInputs(); renderResult(); }, 180));
-    formWrap.addEventListener('change', () => {
+    formWrap.addEventListener('input', NX.debounce(() => { readInputs(); renderResult(); renderPriceInfo(); }, 180));
+    formWrap.addEventListener('change', ev => {
       readInputs();
       const sel = formWrap.querySelector('[data-k="productId"]');
-      if (sel && sel.value) {
+      const fromProduct = ev && ev.target === sel;
+      if (sel && sel.value && fromProduct) {
         const p = NX.state.products.find(x => x.id === sel.value);
         if (p && sel.value !== S._lastProd) {
           S._lastProd = sel.value;
@@ -7945,7 +7987,13 @@ NX.page('pricing', {
           const chk = formWrap.querySelector('[data-k="agentEnabled"]');
           if (chk) chk.checked = !!p.agentEnabled;
           formWrap.querySelector('[data-k="profitValue"]').value = p.targetMargin || 20;
+          const srcSel = formWrap.querySelector('[data-k="priceSource"]');
+          if (srcSel) srcSel.value = 'sell';
+          const sell = NX.numOr(p.sellPrice, 0) || (NX.suggestPrice ? NX.suggestPrice(p).price : 0) || '';
+          const priceInp = formWrap.querySelector('[data-k="price"]');
+          if (priceInp) priceInp.value = sell === '' ? '' : NX.round(sell, 2);
           readInputs();
+          renderPriceInfo();
         }
       }
       renderResult();
