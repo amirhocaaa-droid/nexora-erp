@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.9 — أسعار شحن للقطع الصغيرة والكبيرة', 'Version 5.9 — shipping fees by item size'],
+    'app.ver': ['الإصدار 5.10 — جدول أسعار أوزان الشحن', 'Version 5.10 — shipping weight price table'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2126,6 +2126,25 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'car.size': ['حجم الشحنة', 'Shipment size'],
     'car.sizeAny': ['عام (الرسوم الأساسية)', 'Any (base fee)'],
     'car.baseRateLabel': ['سعر الأساس', 'base fee'],
+    'car.useTiers': ['استخدام جدول أسعار الأوزان', 'Use weight price table'],
+    'car.useTiersHint': ['يحسب الشحنة على شرائح ثابتة بدل (رسوم أساسية + لكل كجم)', 'Charges fixed weight brackets instead of base + per kg'],
+    'car.tiersTitle': ['جدول أسعار الأوزان (تسجيل يدوي)', 'Weight price table (manual)'],
+    'car.tiersHint': ['الوزن المحتسب = الأكبر بين الوزن الفعلي والوزن الحجمي (الطول × العرض × الارتفاع ÷ معامل الشركة). كل شريحة لها سعر ثابت حتى وزن معيّن، وأي كجم زيادة يُحسب بالمبلغ المحدد.',
+      'Chargeable weight = the larger of actual and volumetric weight (L × W × H ÷ divisor). Each bracket has a fixed price up to a weight; extra kg are charged at the given rate.'],
+    'car.tierAdd': ['إضافة شريحة', 'Add bracket'],
+    'car.tierLabel': ['الوصف', 'Label'],
+    'car.tierSize': ['الحجم', 'Size'],
+    'car.tierUpTo': ['حتى وزن (كجم)', 'Up to (kg)'],
+    'car.tierPrice': ['السعر (ريال)', 'Price'],
+    'car.tierExtra': ['لكل كجم زيادة', 'Extra per kg'],
+    'car.tiersEmpty': ['لا توجد شرائح — أضف شريحة مثل: قطع صغيرة حتى 20 كجم = 18 ريال، و1 ريال لكل كجم زيادة.',
+      'No brackets yet — add one, e.g. small items up to 20 kg = 18, then 1 per extra kg.'],
+    'car.tiersExample': ['مثال: قطع صغيرة حتى 20 كجم = 18 ر.س (1 ر.س لكل كجم زيادة) · قطع كبيرة حتى 50 كجم = 50 ر.س (2 ر.س لكل كجم زيادة).',
+      'Example: small up to 20 kg = 18 (1 per extra kg) · large up to 50 kg = 50 (2 per extra kg).'],
+    'car.sizeAnyShort': ['عام', 'Any'],
+    'car.tiersSummary': ['جدول أوزان ({n} شرائح)', 'Weight table ({n} brackets)'],
+    'car.tierAppliedLine': ['الشريحة: حتى {w} كجم', 'Bracket: up to {w} kg'],
+    'car.tierExtraLine': ['زيادة {n} كجم × {r}', 'Extra {n} kg × {r}'],
     'car.baseRate': ['الرسوم الأساسية', 'Base rate'],
     'car.perKg': ['سعر الكيلو', 'Price per kg'],
     'car.divisor': ['معامل الوزن الحجمي (سم³/كجم)', 'Volumetric divisor (cm³/kg)'],
@@ -3254,7 +3273,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.9';
+NX.APP_VERSION = '5.10';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4459,15 +4478,36 @@ NX.ship = {
   /* الشركات الخمس الجاهزة (يمكن إضافة غيرها يدوياً) */
   presets: [
     { name: 'Star Links', nameAr: 'ستار لينكس', url: 'https://starlinks.com.sa', color: '#0f766e',
-      baseRate: 18, baseRateSmall: 18, baseRateLarge: 42, perKg: 3.5, volumetricDivisor: 5000, minCharge: 18, remoteFee: 15, codRate: 1.5, fuelPct: 0 },
+      baseRate: 18, baseRateSmall: 18, baseRateLarge: 42, perKg: 3.5, volumetricDivisor: 5000, minCharge: 18, remoteFee: 15, codRate: 1.5, fuelPct: 0,
+      useTiers: true, weightTiers: [
+        { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: 18, extraPerKg: 1 },
+        { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: 50, extraPerKg: 2 }
+      ] },
     { name: 'Aramex', nameAr: 'أرامكس', url: 'https://www.aramex.com/sa-ar', color: '#c8102e',
-      baseRate: 22, baseRateSmall: 22, baseRateLarge: 50, perKg: 4.5, volumetricDivisor: 5000, minCharge: 22, remoteFee: 18, codRate: 2, fuelPct: 0 },
+      baseRate: 22, baseRateSmall: 22, baseRateLarge: 50, perKg: 4.5, volumetricDivisor: 5000, minCharge: 22, remoteFee: 18, codRate: 2, fuelPct: 0,
+      useTiers: true, weightTiers: [
+        { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: 22, extraPerKg: 1.5 },
+        { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: 58, extraPerKg: 2 },
+        { label: 'أوزان ثقيلة', size: '', upToKg: 100, price: 110, extraPerKg: 2.5 }
+      ] },
     { name: 'Naqel', nameAr: 'ناقل', url: 'https://www.naqel.com.sa', color: '#1d4ed8',
-      baseRate: 20, baseRateSmall: 20, baseRateLarge: 46, perKg: 3.2, volumetricDivisor: 6000, minCharge: 20, remoteFee: 14, codRate: 1.5, fuelPct: 0 },
+      baseRate: 20, baseRateSmall: 20, baseRateLarge: 46, perKg: 3.2, volumetricDivisor: 6000, minCharge: 20, remoteFee: 14, codRate: 1.5, fuelPct: 0,
+      useTiers: true, weightTiers: [
+        { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: 20, extraPerKg: 1 },
+        { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: 46, extraPerKg: 1.5 }
+      ] },
     { name: 'SMSA', nameAr: 'سمسا', url: 'https://smsaexpress.com', color: '#b45309',
-      baseRate: 21, baseRateSmall: 21, baseRateLarge: 48, perKg: 4, volumetricDivisor: 5000, minCharge: 21, remoteFee: 16, codRate: 1.75, fuelPct: 0 },
+      baseRate: 21, baseRateSmall: 21, baseRateLarge: 48, perKg: 4, volumetricDivisor: 5000, minCharge: 21, remoteFee: 16, codRate: 1.75, fuelPct: 0,
+      useTiers: true, weightTiers: [
+        { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: 21, extraPerKg: 1 },
+        { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: 52, extraPerKg: 2 }
+      ] },
     { name: 'Unic', nameAr: 'يونكس', url: 'https://unic.com.sa', color: '#7c3aed',
-      baseRate: 17, baseRateSmall: 17, baseRateLarge: 39, perKg: 3, volumetricDivisor: 5000, minCharge: 17, remoteFee: 12, codRate: 1.5, fuelPct: 0 }
+      baseRate: 17, baseRateSmall: 17, baseRateLarge: 39, perKg: 3, volumetricDivisor: 5000, minCharge: 17, remoteFee: 12, codRate: 1.5, fuelPct: 0,
+      useTiers: true, weightTiers: [
+        { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: 17, extraPerKg: 1 },
+        { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: 42, extraPerKg: 1.75 }
+      ] }
   ],
 
   /* ترحيل: ضبط سعر «قطع صغيرة/كبيرة» للشركات القديمة */
@@ -4478,6 +4518,15 @@ NX.ship = {
       let touched = false;
       if (c.baseRateSmall === undefined || c.baseRateSmall === null) { c.baseRateSmall = base; touched = true; }
       if (c.baseRateLarge === undefined || c.baseRateLarge === null) { c.baseRateLarge = NX.round(base * 2.2, 2); touched = true; }
+      /* جدول أوزان مبدئي من أسعار الشركة نفسها — يعدّله المستخدم */
+      if (!Array.isArray(c.weightTiers)) {
+        c.weightTiers = base > 0 ? [
+          { label: 'قطع صغيرة', size: 'small', upToKg: 20, price: NX.numOr(c.baseRateSmall, base), extraPerKg: 1 },
+          { label: 'قطع كبيرة', size: 'large', upToKg: 50, price: NX.numOr(c.baseRateLarge, NX.round(base * 2.2, 2)), extraPerKg: 2 }
+        ] : [];
+        if (c.useTiers === undefined) c.useTiers = base > 0;
+        touched = true;
+      }
       if (touched) n++;
     });
     if (n) NX.DB.save();
@@ -4488,7 +4537,7 @@ NX.ship = {
     return {
       name: '', nameAr: '', url: '', phone: '', contact: '', color: '#0f766e', active: true,
       baseRate: 0, baseRateSmall: 0, baseRateLarge: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0, remoteFee: 0, codRate: 0,
-      fuelPct: 0, notes: ''
+      fuelPct: 0, notes: '', useTiers: false, weightTiers: []
     };
   },
 
@@ -4523,6 +4572,27 @@ NX.ship = {
   /* الوزن المحتسب = الأكبر بين الوزن الفعلي والوزن الحجمي */
   chargeable(actual, vol) { return NX.round(Math.max(NX.numOr(actual, 0), NX.numOr(vol, 0)), 3); },
 
+  /* جدول أسعار الأوزان: شريحة ثابتة + مبلغ لكل كجم زيادة */
+  tierQuote(c, weight, size) {
+    const list = ((c || {}).weightTiers || []).filter(t => NX.numOr(t.upToKg, 0) > 0);
+    if (!list.length) return null;
+    const bySize = size ? list.filter(t => !t.size || t.size === size) : list;
+    const pool = (bySize.length ? bySize : list).slice().sort((a, b) => NX.numOr(a.upToKg, 0) - NX.numOr(b.upToKg, 0));
+    const w = NX.numOr(weight, 0);
+    const hit = pool.find(t => w <= NX.numOr(t.upToKg, 0)) || pool[pool.length - 1];
+    const upTo = NX.numOr(hit.upToKg, 0);
+    const basePrice = NX.numOr(hit.price, 0);
+    const extraRate = NX.numOr(hit.extraPerKg, 0);
+    const extraKg = NX.round(Math.max(0, w - upTo), 3);
+    const extra = NX.round(extraKg * extraRate, 2);
+    return {
+      label: hit.label || '', upToKg: upTo, size: hit.size || '',
+      basePrice, extraKg, extraRate, extra,
+      price: NX.round(basePrice + extra, 2),
+      over: extraKg > 0
+    };
+  },
+
   /* عرض سعر شحنة واحدة/عدة قطع لشركة معيّنة */
   quote(carrier, o) {
     o = o || {};
@@ -4534,7 +4604,8 @@ NX.ship = {
     const base = sized.rate;
     const perKg = NX.numOr(c.perKg, 0);
     const minCharge = NX.numOr(c.minCharge, 0);
-    const rawTier = NX.round(base + perKg * chg, 2);
+    const tq = (c.useTiers && this.tierQuote(c, chg, size)) || null;
+    const rawTier = tq ? tq.price : NX.round(base + perKg * chg, 2);
     const tier = NX.round(Math.max(minCharge, rawTier), 2);
     const fuel = NX.round(tier * NX.numOr(c.fuelPct, 0) / 100, 2);
     const remote = o.remote ? NX.numOr(c.remoteFee, 0) : 0;
@@ -4543,7 +4614,7 @@ NX.ship = {
     const qty = Math.max(1, NX.numOr(o.qty, 1));
     const total = NX.round(unit * qty, 2);
     return {
-      size, base, baseSource: sized.source,
+      size, base, baseSource: sized.source, tierQuote: tq, tiersUsed: !!tq,
       vol, chargeable: chg, tier, rawTier, tierApplied: minCharge > rawTier,
       fuel, remote, cod, unit: NX.round(unit, 2), qty,
       total: NX.round(total, 2),
@@ -10655,6 +10726,10 @@ NX.page('carriers', {
             '<span class="pm"><i>' + NX.t('w.from') + '</i><b>' + NX.date(contract.startDate) + '</b></span>' +
             '<span class="pm"><i>' + NX.t('w.to') + '</i><b>' + NX.date(contract.endDate) + '</b></span>' +
             '</div>' : '<div class="mini mt8">' + NX.t('car.noContracts') + '</div>') +
+          (c.useTiers && (c.weightTiers || []).length
+            ? '<div class="mini mt8">' + NX.t('car.tiersSummary', { n: c.weightTiers.length }) + '<br>' +
+              c.weightTiers.slice(0, 3).map(t => NX.esc((t.label || NX.t('car.sizeAnyShort')) + ': ≤ ' + NX.num(t.upToKg, 0) + ' ' + NX.t('w.kg') + ' = ' + NX.money(t.price) + ' + ' + NX.money(t.extraPerKg) + '/' + NX.t('w.kg'))).join('<br>') +
+              '</div>' : '') +
           (c.url ? '<div class="mt8"><a href="' + NX.esc(c.url) + '" target="_blank" rel="noopener" class="car-site" title="' + NX.esc(c.url) + '">' + NX.icon('link') + '<span>' + NX.esc(c.url.replace(/^https?:\/\//, '')) + '</span></a></div>' : '') +
           '</div>' +
           '<div class="card-h pf-foot" style="border-top:1px solid var(--line);border-bottom:none">' +
@@ -10765,8 +10840,10 @@ NX.page('carriers', {
           '<div class="divider"></div>' +
           line(NX.t('car.volWeight'), NX.num(q.vol, 2) + ' ' + NX.t('w.kg')) +
           line(NX.t('car.chargeWeight'), NX.num(q.chargeable, 2) + ' ' + NX.t('w.kg')) +
-          (q.size ? line(NX.t('car.size'), NX.t(q.size === 'large' ? 'car.baseLarge' : 'car.baseSmall') + ' · ' + NX.t('car.baseRateLabel'), NX.money(q.base)) : '') +
-          line(NX.t('car.tier') + (q.tierApplied ? ' · ' + NX.t('car.minApplied') : ''), NX.money(q.tier)) +
+          (q.tiersUsed && q.tierQuote
+            ? line(NX.t('car.tierAppliedLine', { w: NX.num(q.tierQuote.upToKg, 0) }) + (q.tierQuote.label ? ' · ' + q.tierQuote.label : ''), NX.money(q.tierQuote.basePrice)) +
+              (q.tierQuote.over ? line(NX.t('car.tierExtraLine', { n: NX.num(q.tierQuote.extraKg, 2), r: NX.money(q.tierQuote.extraRate) }), '+' + NX.money(q.tierQuote.extra)) : '')
+            : line(NX.t('car.tier') + (q.tierApplied ? ' · ' + NX.t('car.minApplied') : ''), NX.money(q.tier))) +
           (q.fuel ? line(NX.t('car.fuelPct'), NX.money(q.fuel)) : '') +
           (q.remote ? line(NX.t('car.remoteFee'), NX.money(q.remote)) : '') +
           (q.cod ? line(NX.t('car.codRate'), NX.money(q.cod)) : '') +
@@ -10821,6 +10898,7 @@ NX.page('carriers', {
     /* ---------- نماذج ---------- */
     function carForm(c) {
       const isNew = !c;
+      let TIERS = ((c && c.weightTiers) || []).map(t => Object.assign({}, t));
       const fields = [
         { key: 'name', label: NX.t('car.name'), required: true },
         { key: 'nameAr', label: NX.t('car.nameAr'), required: true },
@@ -10837,20 +10915,89 @@ NX.page('carriers', {
         { key: 'remoteFee', label: NX.t('car.remoteFee'), type: 'number', step: '0.01' },
         { key: 'codRate', label: NX.t('car.codRate'), type: 'number', step: '0.01' },
         { key: 'fuelPct', label: NX.t('car.fuelPct'), type: 'number', step: '0.01' },
+        { key: 'useTiers', label: NX.t('car.useTiers'), type: 'checkbox', hint: NX.t('car.useTiersHint') },
         { key: 'active', label: NX.t('car.active'), type: 'checkbox' },
         { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
       ];
+      const extraHtml = '<div class="divider"></div>' +
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+        '<div><h3 style="margin:0;font-size:14px">' + NX.t('car.tiersTitle') + '</h3>' +
+        '<div class="mini" style="max-width:640px">' + NX.t('car.tiersHint') + '</div></div>' +
+        '<button type="button" class="btn sm" id="ctAdd">' + NX.icon('plus') + NX.t('car.tierAdd') + '</button></div>' +
+        '<div class="tw mt8"><table class="dt" id="ctTable"><thead><tr>' +
+        '<th style="width:26%">' + NX.t('car.tierLabel') + '</th>' +
+        '<th style="width:20%">' + NX.t('car.tierSize') + '</th>' +
+        '<th style="width:18%">' + NX.t('car.tierUpTo') + '</th>' +
+        '<th style="width:18%">' + NX.t('car.tierPrice') + '</th>' +
+        '<th style="width:18%">' + NX.t('car.tierExtra') + '</th><th></th>' +
+        '</tr></thead><tbody></tbody></table></div>' +
+        '<div class="mini mt8">' + NX.t('car.tiersExample') + '</div>';
+
       NX.openForm({
         title: isNew ? NX.t('car.addCompany') : NX.t('a.edit') + ' · ' + (c.nameAr || c.name),
-        fields, size: 'wide',
+        fields, size: 'wide', extraHtml: extraHtml,
         values: c || Object.assign(NX.ship.blank(), { volumetricDivisor: 5000, active: true }),
+        onMount(m) {
+          const body = m.body;
+          const paintTiers = () => {
+            const tb = body.querySelector('#ctTable tbody');
+            if (!tb) return;
+            if (!TIERS.length) {
+              tb.innerHTML = '<tr><td colspan="6" class="mini">' + NX.esc(NX.t('car.tiersEmpty')) + '</td></tr>';
+              return;
+            }
+            tb.innerHTML = TIERS.map((t, i) => '<tr>' +
+              '<td><input class="inp" data-ti="' + i + '" data-tf="label" value="' + NX.esc(t.label || '') + '" placeholder="' + NX.esc(NX.t('car.tierLabel')) + '"></td>' +
+              '<td><select class="inp" data-ti="' + i + '" data-tf="size">' +
+                '<option value=""' + (!t.size ? ' selected' : '') + '>' + NX.esc(NX.t('car.sizeAnyShort')) + '</option>' +
+                '<option value="small"' + (t.size === 'small' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseSmall')) + '</option>' +
+                '<option value="large"' + (t.size === 'large' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseLarge')) + '</option>' +
+              '</select></td>' +
+              '<td><input class="inp" data-ti="' + i + '" data-tf="upToKg" type="number" step="0.1" min="0" value="' + NX.numOr(t.upToKg, 0) + '"></td>' +
+              '<td><input class="inp" data-ti="' + i + '" data-tf="price" type="number" step="0.01" min="0" value="' + NX.numOr(t.price, 0) + '"></td>' +
+              '<td><input class="inp" data-ti="' + i + '" data-tf="extraPerKg" type="number" step="0.01" min="0" value="' + NX.numOr(t.extraPerKg, 0) + '"></td>' +
+              '<td class="num"><button type="button" class="btn xs danger" data-tdel="' + i + '">' + NX.icon('trash') + '</button></td>' +
+              '</tr>').join('');
+          };
+          paintTiers();
+          body.addEventListener('input', e => {
+            const el = e.target;
+            if (el.dataset && el.dataset.ti !== undefined && el.dataset.tf) {
+              const i = Number(el.dataset.ti), f = el.dataset.tf;
+              if (!TIERS[i]) return;
+              if (f === 'label' || f === 'size') TIERS[i][f] = el.value;
+              else TIERS[i][f] = NX.numOr(el.value, 0);
+            }
+          });
+          body.addEventListener('change', e => {
+            const el = e.target;
+            if (el.dataset && el.dataset.ti !== undefined && el.dataset.tf === 'size') {
+              const i = Number(el.dataset.ti);
+              if (TIERS[i]) TIERS[i].size = el.value;
+            }
+          });
+          body.addEventListener('click', e => {
+            if (e.target.closest('#ctAdd')) {
+              TIERS.push({ label: '', size: '', upToKg: TIERS.length ? NX.numOr(TIERS[TIERS.length - 1].upToKg, 0) + 10 : 20, price: 0, extraPerKg: 1 });
+              paintTiers();
+              return;
+            }
+            const del = e.target.closest('[data-tdel]');
+            if (del) { TIERS.splice(Number(del.getAttribute('data-tdel')), 1); paintTiers(); }
+          });
+        },
         onSubmit(vals) {
           const data = Object.assign({}, vals, {
             baseRate: NX.numOr(vals.baseRate, 0), baseRateSmall: NX.numOr(vals.baseRateSmall, 0),
             baseRateLarge: NX.numOr(vals.baseRateLarge, 0), perKg: NX.numOr(vals.perKg, 0),
             volumetricDivisor: NX.numOr(vals.volumetricDivisor, 5000), minCharge: NX.numOr(vals.minCharge, 0),
             remoteFee: NX.numOr(vals.remoteFee, 0), codRate: NX.numOr(vals.codRate, 0), fuelPct: NX.numOr(vals.fuelPct, 0),
-            active: !!vals.active
+            active: !!vals.active,
+            useTiers: !!vals.useTiers,
+            weightTiers: TIERS.filter(t => NX.numOr(t.upToKg, 0) > 0).map(t => ({
+              label: t.label || '', size: t.size || '', upToKg: NX.numOr(t.upToKg, 0),
+              price: NX.numOr(t.price, 0), extraPerKg: NX.numOr(t.extraPerKg, 0)
+            }))
           });
           if (isNew) {
             const rec = NX.DB.add('carriers', Object.assign({ demo: false, createdAt: new Date().toISOString() }, data));
