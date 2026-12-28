@@ -556,6 +556,16 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
 .nx-opt-empty{padding:12px;text-align:center;color:var(--muted);font-size:12px}
 @media (max-width:640px){.nx-sel-list{max-height:48vh}}
 
+/* خانة العملة: أصغر وأوضح */
+.pill-select.cur-pill{
+  height:28px;min-width:0;width:58px;padding:0 4px;border-radius:8px;
+  font-size:11px;font-weight:700;letter-spacing:.2px;text-align:center;
+  -webkit-appearance:none;appearance:none;background-image:none
+}
+@media (max-width:900px){.pill-select.cur-pill{width:52px;font-size:10.5px}}
+/* الشريط العلوي: اسم القسم فقط */
+.crumb small{display:none}
+
 </style>
 </head>
 <body>
@@ -634,7 +644,7 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
         <div class="crumb" id="crumb"><span>Dashboard</span></div>
         <div class="spacer"></div>
         <span class="save-chip" id="saveChip" title="حالة الحفظ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span id="saveChipTxt">—</span></span>
-        <select class="pill-select" id="curSel" title="Currency"></select>
+        <select class="pill-select cur-pill" id="curSel" title="Currency" data-nxsearch="off"></select>
         <button class="icon-btn chat-btn" id="btnChat" title="محادثة الفريق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-2.9-.5L3 21l1.6-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg><span class="chat-dot" id="chatDot" style="display:none">0</span></button>
         <button class="icon-btn bell" id="btnAlerts" title="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" style="display:none"></span></button>
         <button class="icon-btn" id="btnQuick" title="إجراءات سريعة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1132,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.13 — بطاقة شركة الشحن بلا شروحات', 'Version 5.13 — cleaner carrier card'],
+    'app.ver': ['الإصدار 5.14 — شريط علوي باسم القسم فقط', 'Version 5.14 — header shows section name only'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3285,7 +3295,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.13';
+NX.APP_VERSION = '5.14';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -6039,8 +6049,8 @@ NX.render = function () {
     NX.NAV.forEach(g => (g.items || []).forEach(it => { if (it.route === route) navLbl = it.label; }));
   }
   if (!navLbl) navLbl = 'nav.' + route;
-  document.getElementById('crumb').innerHTML = '<span>' + NX.esc(NX.t(navLbl)) + '</span>' +
-    (subTxt ? '<small>' + NX.esc(subTxt) + '</small>' : '');
+  /* الشريط العلوي: اسم القسم فقط بلا شرح */
+  document.getElementById('crumb').innerHTML = '<span>' + NX.esc(NX.t(navLbl)) + '</span>';
   try { page.render(view, NX.params); }
   catch (e) {
     console.error(e);
