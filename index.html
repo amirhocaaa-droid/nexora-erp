@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.15 — إصلاح ودمج التصنيفات المكرّرة', 'Version 5.15 — duplicate categories repair'],
+    'app.ver': ['الإصدار 5.16 — سعر البيع يسري على كل المنصات', 'Version 5.16 — sell price syncs to all platforms'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1628,6 +1628,8 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'prod.lastCost': ['آخر تكلفة', 'Last cost'],
     'prod.avgCost': ['متوسط التكلفة', 'Average cost'],
     'prod.targetMargin': ['نسبة الربح المستهدفة %', 'Target margin %'],
+    'prod.sellSyncHint': ['تغييره يحدّث سعر البيع على جميع المنصات المسجّلة', 'Changing it updates the sell price on all platforms'],
+    'prod.sellSynced': ['تم تحديث سعر البيع على {n} منصة', 'Sell price updated on {n} platforms'],
     'prod.shelfHint': ['السعر المعروض على الرف (قد يختلف عن سعر البيع)', 'Shelf/display price (may differ from selling price)'],
     'prod.sellHint': ['السعر الذي تبيع به فعلاً — يُستخدم في حساب الربح', 'The price you actually sell at — used in profit calc'],
     'prod.priceNow': ['سعر البيع المقترح', 'Suggested price'],
@@ -2725,7 +2727,25 @@ NX.Pricing = (function () {
     });
   }
 
-  return { compute, lineCalc, priceForProduct, roundPrice, DEFAULT_PLATFORM, norm, costLines, lineAmount, landed, landedExVat };
+  /* تحديث سعر البيع على جميع المنصات المسجّلة */
+  function syncPlatformPrices(productId, price) {
+    const st = NX.state || {};
+    const p = (st.products || []).find(x => x.id === productId);
+    if (!p) return 0;
+    const v = roundPrice(NX.numOr(price, 0));
+    if (!(v > 0)) return 0;
+    p.platformPrices = p.platformPrices || {};
+    let n = 0;
+    (st.platforms || []).filter(pf => pf.active !== false).forEach(pf => {
+      if (roundPrice(NX.numOr(p.platformPrices[pf.id], 0)) !== v) { p.platformPrices[pf.id] = v; n++; }
+    });
+    p.priceManual = v;
+    p.sellPrice = v;
+    p.updatedAt = new Date().toISOString();
+    return n;
+  }
+
+  return { compute, lineCalc, priceForProduct, roundPrice, DEFAULT_PLATFORM, norm, costLines, lineAmount, landed, landedExVat, syncPlatformPrices };
 })();
 
 
@@ -3300,7 +3320,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.15';
+NX.APP_VERSION = '5.16';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -7302,7 +7322,7 @@ NX.productForm = function (product) {
     { key: 'targetMargin', label: NX.t('prod.targetMargin'), type: 'number', step: '0.5', hint: NX.t('cost.marginHint') },
     { key: 'minPrice', label: NX.t('w.minPrice'), type: 'number', step: '0.01' },
     { key: 'shelfPrice', label: NX.t('w.shelfPrice'), type: 'number', step: '0.01', hint: NX.t('prod.shelfHint') },
-    { key: 'sellPrice', label: NX.t('w.sellPrice'), type: 'number', step: '0.01', hint: NX.t('prod.sellHint') },
+    { key: 'sellPrice', label: NX.t('w.sellPrice'), type: 'number', step: '0.01', hint: NX.t('prod.sellHint') + ' · ' + NX.t('prod.sellSyncHint') },
     { key: 'supplierGroupId', label: NX.t('w.supplySection'), type: 'select', options: NX.opt.groups(), placeholder: false },
     { key: 'agentSupport', label: NX.t('w.agent'), type: 'number', step: '0.01' },
     { key: 'url', label: NX.t('w.url'), full: true },
@@ -7496,12 +7516,17 @@ NX.productForm = function (product) {
       vals.landedCostIncVat = L.totalIncVat;
       vals.costIncVat = NX.round(NX.numOr(vals.lastCostExVat, 0) * (1 + NX.numOr(vals.vatRate, 15) / 100), 2);
       vals.agentEnabled = NX.numOr(vals.agentSupport, 0) > 0;
+      const sellChanged = isNew ? NX.numOr(vals.sellPrice, 0) > 0 : NX.round(NX.numOr(product.sellPrice, 0), 2) !== NX.round(NX.numOr(vals.sellPrice, 0), 2);
       if (isNew) {
         const rec = NX.DB.add('products', Object.assign({ demo: false, lastCostDate: NX.today(), priceManual: 0 }, vals));
         if (NX.numOr(vals.lastCostExVat, 0) > 0) {
           NX.DB.add('priceHistory', { productId: rec.id, supplierId: rec.supplierId, invoiceId: '', oldCost: 0, newCost: rec.lastCostExVat, date: NX.today(), demo: false });
         }
         NX.DB.log('create', 'products', rec.id, rec.name);
+        if (sellChanged) {
+          const ns = NX.Pricing.syncPlatformPrices(rec.id, vals.sellPrice);
+          if (ns) NX.DB.save();
+        }
         NX.toast(NX.t('msg.created'), 'ok');
       } else {
         const before = product.lastCostExVat;
@@ -7510,6 +7535,10 @@ NX.productForm = function (product) {
           NX.DB.add('priceHistory', { productId: product.id, supplierId: vals.supplierId, invoiceId: '', oldCost: before, newCost: vals.lastCostExVat, date: NX.today(), demo: false });
         }
         NX.DB.log('update', 'products', product.id, vals.name);
+        if (sellChanged) {
+          const ns = NX.Pricing.syncPlatformPrices(product.id, vals.sellPrice);
+          if (ns) { NX.DB.save(); NX.toast(NX.t('prod.sellSynced', { n: ns }), 'ok'); }
+        }
         NX.toast(NX.t('msg.updated'), 'ok');
       }
       NX.render();
@@ -8129,8 +8158,9 @@ NX.page('pricing', {
       if (ap) ap.onclick = () => {
         if (!NX.requireManage('pricing')) return;
         NX.DB.update('products', S.productId, { priceManual: res.price, sellPrice: res.price });
-        NX.DB.log('update', 'products', S.productId, 'pricing applied → sellPrice: ' + res.price);
-        NX.toast(NX.t('msg.saved'), 'ok');
+        const ns = NX.Pricing.syncPlatformPrices(S.productId, res.price);
+        NX.DB.log('update', 'products', S.productId, 'pricing applied → sellPrice: ' + res.price + ' · platforms: ' + ns);
+        NX.toast(NX.t('prod.sellSynced', { n: ns }), 'ok');
       };
       const sr = view.querySelector('#saveRule');
       if (sr) sr.onclick = () => {
@@ -13091,8 +13121,9 @@ NX.prodImport = (function () {
           }
         }
         if (r.shelf > 0) upd.shelfPrice = r.shelf;
-        if (r.sell > 0) upd.sellPrice = r.sell;
+        if (r.sell > 0) { upd.sellPrice = r.sell; }
         NX.DB.update('products', p.id, upd, { silent: true });
+        if (r.sell > 0) NX.Pricing.syncPlatformPrices(p.id, r.sell);
         NX.DB.log('import-update', 'products', p.id, 'Excel: ' + (r.model || p.model) + ' · ' + Object.keys(upd).join(','));
         updated++;
         if (r.qty > 0 && o.piStock !== false) NX.DB.add('movements', { productId: p.id, type: 'in', qty: r.qty, date: NX.today(), ref: 'IMPORT', note: 'استيراد Excel', demo: false }, { silent: true });
@@ -13110,6 +13141,7 @@ NX.prodImport = (function () {
         minPrice: 0, targetMargin: 20, supplierId: sup ? sup.id : '', agentSupport: 0, agentEnabled: false,
         priceManual: 0, url: '', notes: '', status: 'active', demo: false, lastCostDate: NX.today()
       }, { silent: true });
+      if (r.sell > 0) NX.Pricing.syncPlatformPrices(rec.id, r.sell);
       NX.DB.log('import', 'products', rec.id, 'Excel: ' + (r.model || name));
       if (r.cost > 0) NX.DB.add('priceHistory', { productId: rec.id, supplierId: rec.supplierId, invoiceId: '', oldCost: 0, newCost: r.cost, date: NX.today(), demo: false }, { silent: true });
       if (r.qty > 0 && o.piStock !== false) NX.DB.add('movements', { productId: rec.id, type: 'in', qty: r.qty, date: NX.today(), ref: 'IMPORT', note: 'استيراد Excel', demo: false }, { silent: true });
@@ -14148,6 +14180,7 @@ NX.priceImport = (function () {
       const p = NX.state.products.find(pp => pp.id === x.productId);
       if (!p) return;
       NX.DB.update('products', p.id, { sellPrice: x.newSell }, { silent: true });
+      NX.Pricing.syncPlatformPrices(p.id, x.newSell);
       NX.DB.log('price-update', 'products', p.id, (p.sku || p.model || '') + ' · sell ' + x.oldSell + ' → ' + x.newSell + ' (Excel)');
       updated++;
     });
