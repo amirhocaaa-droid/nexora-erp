@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.11 — إزالة رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة', 'Version 5.11 — fuel, COD and remote fees removed'],
+    'app.ver': ['الإصدار 5.12 — مناطق الشحن الأربع لكل شركة', 'Version 5.12 — four shipping zones per carrier'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -2126,6 +2126,18 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'car.size': ['حجم الشحنة', 'Shipment size'],
     'car.sizeAny': ['عام (الرسوم الأساسية)', 'Any (base fee)'],
     'car.baseRateLabel': ['سعر الأساس', 'base fee'],
+    'car.zone': ['المنطقة', 'Zone'],
+    'car.zoneHint': ['اختر المنطقة لتعديل رسومها الأساسية', 'Pick a zone to edit its base fees'],
+    'car.zoneSmall': ['رسوم قطع صغيرة', 'Small items fee'],
+    'car.zoneLarge': ['رسوم قطع كبيرة', 'Large items fee'],
+    'car.zoneSmallHint': ['الرسوم الأساسية لهذه المنطقة للقطع الصغيرة', 'Base fee for this zone — small items'],
+    'car.zoneLargeHint': ['الرسوم الأساسية لهذه المنطقة للقطع الكبيرة', 'Base fee for this zone — large items'],
+    'car.zoneNone': ['بدون منطقة', 'No zone'],
+    'car.zonesTitle': ['مناطق الشحن والرسوم الأساسية', 'Shipping zones & base fees'],
+    'car.zonesHint': ['لكل منطقة رسومها الأساسية. اختر المنطقة من القائمة المنسدلة أعلاه وعدّل الرقمين — يظهر الملخص هنا مباشرة.',
+      'Each zone has its own base fees. Pick a zone from the dropdown above and edit the two amounts — the summary updates here.'],
+    'car.zoneEditing': ['قيد التعديل', 'Editing'],
+    'car.zoneEdit': ['تعديل', 'Edit'],
     'car.useTiers': ['استخدام جدول أسعار الأوزان', 'Use weight price table'],
     'car.useTiersHint': ['يحسب الشحنة على شرائح ثابتة بدل (رسوم أساسية + لكل كجم)', 'Charges fixed weight brackets instead of base + per kg'],
     'car.tiersTitle': ['جدول أسعار الأوزان (تسجيل يدوي)', 'Weight price table (manual)'],
@@ -3273,7 +3285,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.11';
+NX.APP_VERSION = '5.12';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4527,6 +4539,10 @@ NX.ship = {
         if (c.useTiers === undefined) c.useTiers = base > 0;
         touched = true;
       }
+      if (!Array.isArray(c.zones) || !c.zones.length) {
+        c.zones = this.defaultZones(NX.numOr(c.baseRateSmall, base), NX.numOr(c.baseRateLarge, NX.round(base * 2.2, 2)));
+        touched = true;
+      }
       /* إزالة رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة */
       if (NX.numOr(c.remoteFee, 0) !== 0) { c.remoteFee = 0; touched = true; }
       if (NX.numOr(c.codRate, 0) !== 0) { c.codRate = 0; touched = true; }
@@ -4541,7 +4557,8 @@ NX.ship = {
     return {
       name: '', nameAr: '', url: '', phone: '', contact: '', color: '#0f766e', active: true,
       baseRate: 0, baseRateSmall: 0, baseRateLarge: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0,
-      remoteFee: 0, codRate: 0, fuelPct: 0, notes: '', useTiers: false, weightTiers: []
+      remoteFee: 0, codRate: 0, fuelPct: 0, notes: '', useTiers: false, weightTiers: [],
+      zones: this.defaultZones(0, 0)
     };
   },
 
@@ -4558,9 +4575,38 @@ NX.ship = {
     return '';
   },
 
+  /* ---------- المناطق: لكل منطقة رسوم أساسية مختلفة ---------- */
+  ZONE_NAMES: ['المنطقة الأولى', 'المنطقة الثانية', 'المنطقة الثالثة', 'المنطقة الرابعة'],
+
+  defaultZones(small, large) {
+    const sm = NX.numOr(small, 0), lg = NX.numOr(large, 0);
+    return this.ZONE_NAMES.map((name, i) => ({
+      id: 'zn' + (i + 1),
+      name,
+      small: NX.round(sm + i * 5, 2),
+      large: NX.round((lg || sm * 2.2) + i * 5, 2)
+    }));
+  },
+
+  zones(c) {
+    const list = ((c || {}).zones || []).filter(z => z && z.name);
+    return list.length ? list : this.defaultZones((c || {}).baseRateSmall || (c || {}).baseRate, (c || {}).baseRateLarge);
+  },
+
+  zoneOf(c, key) {
+    if (key === undefined || key === null || key === '') return null;
+    const list = this.zones(c);
+    return list.find((z, i) => z.id === key || String(i) === String(key) || z.name === key) || null;
+  },
+
   /* سعر الأساس حسب الحجم (يرجع للرسوم الأساسية إن لم يُحدَّد) */
-  baseFor(c, size) {
+  baseFor(c, size, zone) {
     const c2 = c || {};
+    const z = zone || null;
+    if (z) {
+      const zf = size === 'large' ? NX.numOr(z.large, 0) : NX.numOr(z.small, 0);
+      if (zf > 0) return { rate: zf, source: 'zone', zone: z };
+    }
     if (size === 'small' && NX.numOr(c2.baseRateSmall, 0) > 0) return { rate: NX.numOr(c2.baseRateSmall, 0), source: 'small' };
     if (size === 'large' && NX.numOr(c2.baseRateLarge, 0) > 0) return { rate: NX.numOr(c2.baseRateLarge, 0), source: 'large' };
     return { rate: NX.numOr(c2.baseRate, 0), source: 'base' };
@@ -4604,12 +4650,20 @@ NX.ship = {
     const vol = this.volumetric(o.length, o.width, o.height, this.divisor(c));
     const chg = this.chargeable(o.weight, vol);
     const size = o.size || '';
-    const sized = this.baseFor(c, size);
+    const zone = this.zoneOf(c, o.zone);
+    const sized = this.baseFor(c, size, zone);
     const base = sized.rate;
     const perKg = NX.numOr(c.perKg, 0);
     const minCharge = NX.numOr(c.minCharge, 0);
     const tq = (c.useTiers && this.tierQuote(c, chg, size)) || null;
-    const rawTier = tq ? tq.price : NX.round(base + perKg * chg, 2);
+    /* فرق المنطقة يُضاف على سعر الشريحة (المنطقة الأولى = الأساس) */
+    let zoneAdj = 0;
+    if (zone) {
+      const z0 = this.zones(c)[0] || {};
+      const k = size === 'large' ? 'large' : 'small';
+      zoneAdj = NX.round(NX.numOr(zone[k], 0) - NX.numOr(z0[k], 0), 2);
+    }
+    const rawTier = tq ? NX.round(tq.price + zoneAdj, 2) : NX.round(base + perKg * chg, 2);
     const tier = NX.round(Math.max(minCharge, rawTier), 2);
     /* رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة أُلغيت من كل الشركات */
     const fuel = 0;
@@ -4619,7 +4673,8 @@ NX.ship = {
     const qty = Math.max(1, NX.numOr(o.qty, 1));
     const total = NX.round(unit * qty, 2);
     return {
-      size, base, baseSource: sized.source, tierQuote: tq, tiersUsed: !!tq,
+      size, base, baseSource: sized.source, zone: zone ? zone.name : '', zoneId: zone ? zone.id : '', zoneAdj,
+      tierQuote: tq, tiersUsed: !!tq,
       vol, chargeable: chg, tier, rawTier, tierApplied: minCharge > rawTier,
       fuel, remote, cod, unit: NX.round(unit, 2), qty,
       total: NX.round(total, 2),
@@ -10563,7 +10618,7 @@ NX.page('carriers', {
     const st = NX.state;
     NX.ship.migrate();
     const F = NX.ref.car = NX.ref.car || {
-      tab: 'companies', carrierId: '', length: 60, width: 45, height: 35, weight: 3, qty: 1, cod: 0, remote: false, size: ''
+      tab: 'companies', carrierId: '', length: 60, width: 45, height: 35, weight: 3, qty: 1, cod: 0, remote: false, size: '', zone: ''
     };
     const manage = NX.canManage('carriers');
     const alerts = NX.ship.alerts(30);
@@ -10680,6 +10735,8 @@ NX.page('carriers', {
       F.weight = val('weight'); F.qty = Math.max(1, val('qty') || 1);
       const sz = view.querySelector('#cc_size');
       if (sz) F.size = sz.value;
+      const zn = view.querySelector('#cc_zone');
+      if (zn) F.zone = zn.value;
       const sel = view.querySelector('#cc_carrier');
       if (sel) F.carrierId = sel.value;
       paintCalc(body);
@@ -10687,6 +10744,7 @@ NX.page('carriers', {
     view.addEventListener('change', e => {
       if (e.target.id === 'cc_carrier') { F.carrierId = e.target.value; paintCalc(body); }
       if (e.target.id === 'cc_size') { F.size = e.target.value; paintCalc(body); }
+      if (e.target.id === 'cc_zone') { F.zone = e.target.value; paintCalc(body); }
     });
 
     /* ---------- شركات ---------- */
@@ -10728,6 +10786,10 @@ NX.page('carriers', {
             '<span class="pm"><i>' + NX.t('w.from') + '</i><b>' + NX.date(contract.startDate) + '</b></span>' +
             '<span class="pm"><i>' + NX.t('w.to') + '</i><b>' + NX.date(contract.endDate) + '</b></span>' +
             '</div>' : '<div class="mini mt8">' + NX.t('car.noContracts') + '</div>') +
+          (NX.ship.zones(c).length
+            ? '<div class="divider"></div><div class="mini strong">' + NX.t('car.zonesTitle') + '</div>' +
+              '<div class="mini">' + NX.ship.zones(c).map(z => NX.esc(z.name) + ': ' + NX.money(z.small) + ' / ' + NX.money(z.large)).join(' · ') + '</div>'
+            : '') +
           (c.useTiers && (c.weightTiers || []).length
             ? '<div class="mini mt8">' + NX.t('car.tiersSummary', { n: c.weightTiers.length }) + '<br>' +
               c.weightTiers.slice(0, 3).map(t => NX.esc((t.label || NX.t('car.sizeAnyShort')) + ': ≤ ' + NX.num(t.upToKg, 0) + ' ' + NX.t('w.kg') + ' = ' + NX.money(t.price) + ' + ' + NX.money(t.extraPerKg) + '/' + NX.t('w.kg'))).join('<br>') +
@@ -10805,7 +10867,7 @@ NX.page('carriers', {
     /* ---------- الحاسبة ---------- */
     function paintCalc(box) {
       const carriers = st.carriers.filter(c => c.active !== false);
-      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, size: F.size || '' };
+      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, size: F.size || '', zone: F.zone || '' };
       const best = NX.ship.compare(carriers, input);
       const sel = carriers.find(c => c.id === F.carrierId) || (best[0] || {}).carrier || null;
       const q = sel ? NX.ship.quote(sel, input) : null;
@@ -10821,6 +10883,10 @@ NX.page('carriers', {
         field('height', NX.t('car.height'), F.height) +
         field('weight', NX.t('car.weight'), F.weight, '0.01') +
         field('qty', NX.t('car.qty'), F.qty) +
+        '<div class="field"><label>' + NX.t('car.zone') + '</label><select class="inp" id="cc_zone">' +
+        '<option value="">' + NX.esc(NX.t('car.zoneNone')) + '</option>' +
+        NX.ship.zones(sel || {}).map((z, i) => '<option value="' + NX.esc(z.id) + '"' + (F.zone === z.id ? ' selected' : '') + '>' + NX.esc(z.name) + '</option>').join('') +
+        '</select></div>' +
         '<div class="field"><label>' + NX.t('car.size') + '</label><select class="inp" id="cc_size">' +
         '<option value=""' + (!F.size ? ' selected' : '') + '>' + NX.esc(NX.t('car.sizeAny')) + '</option>' +
         '<option value="small"' + (F.size === 'small' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseSmall')) + '</option>' +
@@ -10896,6 +10962,7 @@ NX.page('carriers', {
     function carForm(c) {
       const isNew = !c;
       let TIERS = ((c && c.weightTiers) || []).map(t => Object.assign({}, t));
+      const ZONES = NX.ship.zones(c || {}).map(z => Object.assign({}, z));
       const fields = [
         { key: 'name', label: NX.t('car.name'), required: true },
         { key: 'nameAr', label: NX.t('car.nameAr'), required: true },
@@ -10903,9 +10970,10 @@ NX.page('carriers', {
         { key: 'phone', label: NX.t('car.phone') },
         { key: 'contact', label: NX.t('car.contact') },
         { key: 'color', label: NX.t('car.color'), type: 'color' },
-        { key: 'baseRate', label: NX.t('car.baseRate'), type: 'number', step: '0.01', hint: NX.t('car.baseRateHint') },
-        { key: 'baseRateSmall', label: NX.t('car.baseSmall'), type: 'number', step: '0.01', hint: NX.t('car.sizeHint') },
-        { key: 'baseRateLarge', label: NX.t('car.baseLarge'), type: 'number', step: '0.01', hint: NX.t('car.sizeHint') },
+        { key: 'zoneSel', label: NX.t('car.zone'), type: 'select', placeholder: false, hint: NX.t('car.zoneHint'),
+          options: NX.ship.zones(c || {}).map((z, i) => ({ value: String(i), label: z.name })) },
+        { key: 'zoneSmall', label: NX.t('car.zoneSmall'), type: 'number', step: '0.01', hint: NX.t('car.zoneSmallHint') },
+        { key: 'zoneLarge', label: NX.t('car.zoneLarge'), type: 'number', step: '0.01', hint: NX.t('car.zoneLargeHint') },
         { key: 'perKg', label: NX.t('car.perKg'), type: 'number', step: '0.01' },
         { key: 'volumetricDivisor', label: NX.t('car.divisor'), type: 'number', hint: NX.lang === 'ar' ? 'المعتمد عادة 5000 أو 6000' : 'Usually 5000 or 6000' },
         { key: 'minCharge', label: NX.t('car.minCharge'), type: 'number', step: '0.01' },
@@ -10914,6 +10982,13 @@ NX.page('carriers', {
         { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
       ];
       const extraHtml = '<div class="divider"></div>' +
+        '<div><h3 style="margin:0 0 2px;font-size:14px">' + NX.t('car.zonesTitle') + '</h3>' +
+        '<div class="mini" style="max-width:640px">' + NX.t('car.zonesHint') + '</div></div>' +
+        '<div class="tw mt8"><table class="dt" id="czWrap"><thead><tr>' +
+        '<th>' + NX.t('car.zone') + '</th><th class="num">' + NX.t('car.zoneSmall') + '</th>' +
+        '<th class="num">' + NX.t('car.zoneLarge') + '</th><th></th></tr></thead>' +
+        '<tbody id="czTable"></tbody></table></div>' +
+        '<div class="divider"></div>' +
         '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
         '<div><h3 style="margin:0;font-size:14px">' + NX.t('car.tiersTitle') + '</h3>' +
         '<div class="mini" style="max-width:640px">' + NX.t('car.tiersHint') + '</div></div>' +
@@ -10933,6 +11008,46 @@ NX.page('carriers', {
         values: c || Object.assign(NX.ship.blank(), { volumetricDivisor: 5000, active: true }),
         onMount(m) {
           const body = m.body;
+          /* --- المناطق: القائمة المنسدلة تحدّد رسوم أي منطقة --- */
+          const zSel = body.querySelector('[data-k="zoneSel"]');
+          const zSmall = body.querySelector('[data-k="zoneSmall"]');
+          const zLarge = body.querySelector('[data-k="zoneLarge"]');
+          const zIdx = () => Math.max(0, Math.min(ZONES.length - 1, Number((zSel && zSel.value) || 0)));
+          let curIdx = zIdx();
+          const paintZone = () => {
+            const z = ZONES[curIdx];
+            if (!z) return;
+            if (zSmall) zSmall.value = NX.numOr(z.small, 0);
+            if (zLarge) zLarge.value = NX.numOr(z.large, 0);
+            paintZoneTable();
+          };
+          const grabZone = () => {
+            const z = ZONES[curIdx];
+            if (!z) return;
+            if (zSmall) z.small = NX.numOr(zSmall.value, 0);
+            if (zLarge) z.large = NX.numOr(zLarge.value, 0);
+            paintZoneTable();
+          };
+          const paintZoneTable = () => {
+            const box = body.querySelector('#czTable');
+            if (!box) return;
+            box.innerHTML = ZONES.map((z, i) => '<tr' + (i === curIdx ? ' style="background:var(--brand-soft)"' : '') + '>' +
+              '<td><b>' + NX.esc(z.name) + '</b></td>' +
+              '<td class="num">' + NX.money(z.small) + '</td>' +
+              '<td class="num">' + NX.money(z.large) + '</td>' +
+              '<td class="num">' + (i === curIdx ? NX.badge(NX.t('car.zoneEditing'), 'b-pos') : '<button type="button" class="btn xs" data-zpick="' + i + '">' + NX.esc(NX.t('car.zoneEdit')) + '</button>') + '</td></tr>').join('');
+          };
+          if (zSel) {
+            zSel.addEventListener('change', () => { grabZone(); curIdx = zIdx(); paintZone(); });
+            /* القائمة المنسدلة القابلة للبحث تُطلق change أيضاً على العنصر الأصلي */
+          }
+          if (zSmall) zSmall.addEventListener('input', grabZone);
+          if (zLarge) zLarge.addEventListener('input', grabZone);
+          body.addEventListener('click', e => {
+            const p = e.target.closest('[data-zpick]');
+            if (p) { grabZone(); if (zSel) zSel.value = p.getAttribute('data-zpick'); curIdx = zIdx(); paintZone(); }
+          });
+          paintZone();
           const paintTiers = () => {
             const tb = body.querySelector('#ctTable tbody');
             if (!tb) return;
@@ -10987,6 +11102,10 @@ NX.page('carriers', {
             volumetricDivisor: NX.numOr(vals.volumetricDivisor, 5000), minCharge: NX.numOr(vals.minCharge, 0),
             remoteFee: 0, codRate: 0, fuelPct: 0,
             active: !!vals.active,
+            zones: ZONES.map(z => ({ id: z.id, name: z.name, small: NX.numOr(z.small, 0), large: NX.numOr(z.large, 0) })),
+            baseRate: NX.numOr((ZONES[0] || {}).small, 0),
+            baseRateSmall: NX.numOr((ZONES[0] || {}).small, 0),
+            baseRateLarge: NX.numOr((ZONES[0] || {}).large, 0),
             useTiers: !!vals.useTiers,
             weightTiers: TIERS.filter(t => NX.numOr(t.upToKg, 0) > 0).map(t => ({
               label: t.label || '', size: t.size || '', upToKg: NX.numOr(t.upToKg, 0),
