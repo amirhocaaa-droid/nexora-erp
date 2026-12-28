@@ -1132,7 +1132,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.10 — جدول أسعار أوزان الشحن', 'Version 5.10 — shipping weight price table'],
+    'app.ver': ['الإصدار 5.11 — إزالة رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة', 'Version 5.11 — fuel, COD and remote fees removed'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3273,7 +3273,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.10';
+NX.APP_VERSION = '5.11';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -4527,6 +4527,10 @@ NX.ship = {
         if (c.useTiers === undefined) c.useTiers = base > 0;
         touched = true;
       }
+      /* إزالة رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة */
+      if (NX.numOr(c.remoteFee, 0) !== 0) { c.remoteFee = 0; touched = true; }
+      if (NX.numOr(c.codRate, 0) !== 0) { c.codRate = 0; touched = true; }
+      if (NX.numOr(c.fuelPct, 0) !== 0) { c.fuelPct = 0; touched = true; }
       if (touched) n++;
     });
     if (n) NX.DB.save();
@@ -4536,8 +4540,8 @@ NX.ship = {
   blank() {
     return {
       name: '', nameAr: '', url: '', phone: '', contact: '', color: '#0f766e', active: true,
-      baseRate: 0, baseRateSmall: 0, baseRateLarge: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0, remoteFee: 0, codRate: 0,
-      fuelPct: 0, notes: '', useTiers: false, weightTiers: []
+      baseRate: 0, baseRateSmall: 0, baseRateLarge: 0, perKg: 0, volumetricDivisor: 5000, minCharge: 0,
+      remoteFee: 0, codRate: 0, fuelPct: 0, notes: '', useTiers: false, weightTiers: []
     };
   },
 
@@ -4607,10 +4611,11 @@ NX.ship = {
     const tq = (c.useTiers && this.tierQuote(c, chg, size)) || null;
     const rawTier = tq ? tq.price : NX.round(base + perKg * chg, 2);
     const tier = NX.round(Math.max(minCharge, rawTier), 2);
-    const fuel = NX.round(tier * NX.numOr(c.fuelPct, 0) / 100, 2);
-    const remote = o.remote ? NX.numOr(c.remoteFee, 0) : 0;
-    const cod = NX.numOr(o.cod, 0) > 0 ? NX.numOr(o.cod, 0) * NX.numOr(c.codRate, 0) / 100 : 0;
-    const unit = NX.round(tier + fuel + remote + cod, 2);
+    /* رسوم الوقود والدفع عند الاستلام والمنطقة البعيدة أُلغيت من كل الشركات */
+    const fuel = 0;
+    const remote = 0;
+    const cod = 0;
+    const unit = NX.round(tier, 2);
     const qty = Math.max(1, NX.numOr(o.qty, 1));
     const total = NX.round(unit * qty, 2);
     return {
@@ -10672,9 +10677,7 @@ NX.page('carriers', {
       if (!e.target.closest('#carCalcForm')) return;
       const val = k => NX.numOr((view.querySelector('#cc_' + k) || {}).value, 0);
       F.length = val('length'); F.width = val('width'); F.height = val('height');
-      F.weight = val('weight'); F.qty = Math.max(1, val('qty') || 1); F.cod = val('cod');
-      const rem = view.querySelector('#cc_remote');
-      F.remote = !!(rem && rem.checked);
+      F.weight = val('weight'); F.qty = Math.max(1, val('qty') || 1);
       const sz = view.querySelector('#cc_size');
       if (sz) F.size = sz.value;
       const sel = view.querySelector('#cc_carrier');
@@ -10683,7 +10686,6 @@ NX.page('carriers', {
     }, 260));
     view.addEventListener('change', e => {
       if (e.target.id === 'cc_carrier') { F.carrierId = e.target.value; paintCalc(body); }
-      if (e.target.id === 'cc_remote') { F.remote = e.target.checked; paintCalc(body); }
       if (e.target.id === 'cc_size') { F.size = e.target.value; paintCalc(body); }
     });
 
@@ -10803,7 +10805,7 @@ NX.page('carriers', {
     /* ---------- الحاسبة ---------- */
     function paintCalc(box) {
       const carriers = st.carriers.filter(c => c.active !== false);
-      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, cod: F.cod, remote: F.remote, size: F.size || '' };
+      const input = { length: F.length, width: F.width, height: F.height, weight: F.weight, qty: F.qty, size: F.size || '' };
       const best = NX.ship.compare(carriers, input);
       const sel = carriers.find(c => c.id === F.carrierId) || (best[0] || {}).carrier || null;
       const q = sel ? NX.ship.quote(sel, input) : null;
@@ -10819,7 +10821,6 @@ NX.page('carriers', {
         field('height', NX.t('car.height'), F.height) +
         field('weight', NX.t('car.weight'), F.weight, '0.01') +
         field('qty', NX.t('car.qty'), F.qty) +
-        field('cod', NX.t('car.cod'), F.cod) +
         '<div class="field"><label>' + NX.t('car.size') + '</label><select class="inp" id="cc_size">' +
         '<option value=""' + (!F.size ? ' selected' : '') + '>' + NX.esc(NX.t('car.sizeAny')) + '</option>' +
         '<option value="small"' + (F.size === 'small' ? ' selected' : '') + '>' + NX.esc(NX.t('car.baseSmall')) + '</option>' +
@@ -10828,7 +10829,6 @@ NX.page('carriers', {
         '<div class="field"><label>' + NX.t('car.tab.companies') + '</label><select class="inp" id="cc_carrier">' +
         (carriers.map(c => '<option value="' + c.id + '"' + (sel && c.id === sel.id ? ' selected' : '') + '>' + NX.esc(NX.lang === 'ar' ? (c.nameAr || c.name) : c.name) + '</option>').join('')) +
         '</select></div>' +
-        '<div class="field"><label>&nbsp;</label><label class="switch"><input type="checkbox" id="cc_remote"' + (F.remote ? ' checked' : '') + '><i></i><span>' + NX.t('car.remote') + '</span></label></div>' +
         '</div>' +
         '<div class="mini mt8">' + NX.t('car.calcHint') + '</div></div>' +
 
@@ -10844,9 +10844,6 @@ NX.page('carriers', {
             ? line(NX.t('car.tierAppliedLine', { w: NX.num(q.tierQuote.upToKg, 0) }) + (q.tierQuote.label ? ' · ' + q.tierQuote.label : ''), NX.money(q.tierQuote.basePrice)) +
               (q.tierQuote.over ? line(NX.t('car.tierExtraLine', { n: NX.num(q.tierQuote.extraKg, 2), r: NX.money(q.tierQuote.extraRate) }), '+' + NX.money(q.tierQuote.extra)) : '')
             : line(NX.t('car.tier') + (q.tierApplied ? ' · ' + NX.t('car.minApplied') : ''), NX.money(q.tier))) +
-          (q.fuel ? line(NX.t('car.fuelPct'), NX.money(q.fuel)) : '') +
-          (q.remote ? line(NX.t('car.remoteFee'), NX.money(q.remote)) : '') +
-          (q.cod ? line(NX.t('car.codRate'), NX.money(q.cod)) : '') +
           line(NX.t('car.effKg'), NX.money(q.effPerKg), true) +
           '</div></div>' : '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('car.noCompanies') + '</div></div>') +
         '</div></div>' +
@@ -10912,9 +10909,6 @@ NX.page('carriers', {
         { key: 'perKg', label: NX.t('car.perKg'), type: 'number', step: '0.01' },
         { key: 'volumetricDivisor', label: NX.t('car.divisor'), type: 'number', hint: NX.lang === 'ar' ? 'المعتمد عادة 5000 أو 6000' : 'Usually 5000 or 6000' },
         { key: 'minCharge', label: NX.t('car.minCharge'), type: 'number', step: '0.01' },
-        { key: 'remoteFee', label: NX.t('car.remoteFee'), type: 'number', step: '0.01' },
-        { key: 'codRate', label: NX.t('car.codRate'), type: 'number', step: '0.01' },
-        { key: 'fuelPct', label: NX.t('car.fuelPct'), type: 'number', step: '0.01' },
         { key: 'useTiers', label: NX.t('car.useTiers'), type: 'checkbox', hint: NX.t('car.useTiersHint') },
         { key: 'active', label: NX.t('car.active'), type: 'checkbox' },
         { key: 'notes', label: NX.t('w.notes'), type: 'textarea', full: true }
@@ -10991,7 +10985,7 @@ NX.page('carriers', {
             baseRate: NX.numOr(vals.baseRate, 0), baseRateSmall: NX.numOr(vals.baseRateSmall, 0),
             baseRateLarge: NX.numOr(vals.baseRateLarge, 0), perKg: NX.numOr(vals.perKg, 0),
             volumetricDivisor: NX.numOr(vals.volumetricDivisor, 5000), minCharge: NX.numOr(vals.minCharge, 0),
-            remoteFee: NX.numOr(vals.remoteFee, 0), codRate: NX.numOr(vals.codRate, 0), fuelPct: NX.numOr(vals.fuelPct, 0),
+            remoteFee: 0, codRate: 0, fuelPct: 0,
             active: !!vals.active,
             useTiers: !!vals.useTiers,
             weightTiers: TIERS.filter(t => NX.numOr(t.upToKg, 0) > 0).map(t => ({
