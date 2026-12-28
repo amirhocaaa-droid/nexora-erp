@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.14 — شريط علوي باسم القسم فقط', 'Version 5.14 — header shows section name only'],
+    'app.ver': ['الإصدار 5.15 — إصلاح ودمج التصنيفات المكرّرة', 'Version 5.15 — duplicate categories repair'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1893,6 +1893,11 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
     'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
     'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
+    'cat.repair': ['إصلاح التصنيفات', 'Repair categories'],
+    'cat.repairHint': ['يدمج التصنيفات المكرّرة، يعيد ربط التصنيفات المعلّقة، ويصحّح المستويات والترتيب — مع الحفاظ على كل المنتجات.',
+      'Merges duplicate categories, re-attaches orphaned ones, and fixes levels and order — keeping all products.'],
+    'cat.repairQ': ['سيتم دمج التصنيفات المكرّرة وتصحيح الشجرة. المنتجات لا تُحذف. متابعة؟', 'Duplicates will be merged and the tree fixed. No products are deleted. Continue?'],
+    'cat.repaired': ['تم الإصلاح: دمج {m} مكرّر · نقل {c} فرعاً · نقل {p} منتجاً', 'Repaired: {m} duplicates merged · {c} branches moved · {p} products moved'],
     'cat.auto': ['تصنيف تلقائي حسب الأسماء', 'Auto-classify by names'],
     'cat.autoQ': ['سيتم إعادة تصنيف كل المنتجات تلقائياً حسب الاسم/الموديل/الماركة. متابعة؟', 'All products will be re-classified automatically by name/model/brand. Continue?'],
     'cat.autoDone': ['تم تصنيف {n} منتج تلقائياً', '{n} products auto-classified'],
@@ -3295,7 +3300,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.14';
+NX.APP_VERSION = '5.15';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -13512,6 +13517,8 @@ NX.sync = (function () {
     if (!remote || !remote.meta) throw new Error('BAD_REMOTE');
     const before = JSON.stringify(NX.state);
     NX.state = mergeState(NX.state, remote);
+    /* بعد الدمج: دمج أي تصنيفات مكرّرة نتجت عن اختلاف المعرفات بين الأجهزة */
+    if (NX.cats && NX.cats.repairTree) { try { NX.cats.repairTree(); } catch (e) { } }
     NX.DB.save();
     return before === JSON.stringify(NX.state) ? 0 : 1;
   }
@@ -13650,6 +13657,7 @@ NX.sync = (function () {
     NX.state = remote;
     NX.state.meta = Object.assign(NX.DB.defaultMeta(), NX.state.meta);
     NX.state.meta.lastBackup = NX.state.meta.lastBackup || null;
+    if (NX.cats && NX.cats.repairTree) { try { NX.cats.repairTree(); } catch (e) { } }
     NX.DB.save();
   }
 
@@ -16837,6 +16845,7 @@ NX.cats = (function () {
       (manage ? '<div class="cat-foot">' +
         '<button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button>' +
         '<button class="btn xs" data-cat-fw="1" title="' + NX.esc(NX.t('fw.hint')) + '">' + NX.icon('search') + NX.esc(NX.t('fw.btn')) + '</button>' +
+        '<button class="btn xs" data-cat-repair="1" title="' + NX.esc(NX.t('cat.repairHint')) + '">' + NX.icon('settings') + NX.esc(NX.t('cat.repair')) + '</button>' +
         (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
         '</div>' : '');
 
@@ -16885,6 +16894,16 @@ NX.cats = (function () {
         if (!manage) return;
         const ok = await NX.confirm({ message: NX.t('cat.restoreQ') });
         if (ok) { const n2 = restoreDefaults(); NX.toast(NX.t('cat.restored', { n: n2 }), 'ok'); NX.render(); }
+        return;
+      }
+      const rep = e.target.closest('[data-cat-repair]');
+      if (rep) {
+        if (!manage) return;
+        const ok = await NX.confirm({ message: NX.t('cat.repairQ'), body: NX.t('cat.repairHint') });
+        if (!ok) return;
+        const r = repairTree();
+        NX.toast(NX.t('cat.repaired', { m: r.merged, c: r.movedChildren, p: r.movedProducts }), 'ok');
+        NX.render();
         return;
       }
       const fwb = e.target.closest('[data-cat-fw]');
@@ -17135,8 +17154,87 @@ NX.cats = (function () {
     return n;
   }
 
+  /* ============================================================
+     إصلاح الشجرة: دمج المكرّر، ربط الأيتام، تصحيح المستويات والترتيب
+     ============================================================ */
+  function normName(x) { return normalize(String(x || '')).replace(/\s+/g, ' ').trim(); }
+
+  function repairTree() {
+    const out = { merged: 0, movedChildren: 0, movedProducts: 0, orphans: 0, levels: 0 };
+    let changed = false;
+
+    /* ١+٢) دمج المكرّر وربط الأيتام — عدة مرات حتى يستقر (الدمج قد يُنشئ مكرّراً جديداً) */
+    const onePass = () => {
+    let did = 0;
+    const groups = {};
+    T().forEach(c => {
+      const k = (c.parentId || '') + '§' + normName(c.nameAr);
+      (groups[k] || (groups[k] = [])).push(c);
+    });
+    Object.keys(groups).forEach(k => {
+      const list = groups[k];
+      if (list.length < 2) return;
+      const score = c => children(c.id).length * 100 + (NX.state.products || []).filter(p => p.catId === c.id).length * 10;
+      list.sort((a, b) => score(b) - score(a) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+      const keep = list[0];
+      list.slice(1).forEach(dup => {
+        children(dup.id).forEach(ch => {
+          ch.parentId = keep.id; ch.level = Math.min(L, NX.numOr(keep.level, 1) + 1);
+          ch.updatedAt = new Date().toISOString(); out.movedChildren++; changed = true;
+        });
+        (NX.state.products || []).forEach(p => { if (p.catId === dup.id) { p.catId = keep.id; out.movedProducts++; changed = true; } });
+        NX.DB.remove('categories', dup.id, { silent: true });
+        out.merged++; did++; changed = true;
+      });
+    });
+
+    /* الأيتام: أب غير موجود → يصبح جذراً */
+    T().slice().forEach(c => {
+      if (!c.parentId) return;
+      if (byId(c.parentId)) return;
+      c.parentId = ''; c.level = 1; c.updatedAt = new Date().toISOString();
+      out.orphans++; did++; changed = true;
+    });
+    return did;
+    };
+    for (let round = 0; round < 4 && onePass() > 0; round++) { }
+
+    /* ٣) تصحيح المستوى حسب العمق + كسر أي حلقة */
+    const seen = {};
+    const depthFix = (pid, depth, guard) => {
+      children(pid).forEach(c => {
+        if (guard > L + 2 || seen[c.id]) { c.parentId = ''; out.orphans++; changed = true; return; }
+        seen[c.id] = 1;
+        let d = depth;
+        if (c.level !== d) { c.level = d; out.levels++; changed = true; }
+        if (d >= L && children(c.id).length) {
+          /* فوق الحد: نرفع الأبناء لمستوى الأب */
+          children(c.id).forEach(ch => { ch.parentId = c.parentId || ''; });
+          out.orphans += children(c.id).length;
+        }
+        depthFix(c.id, Math.min(L, d + 1), guard + 1);
+      });
+    };
+    depthFix('', 1, 0);
+
+    /* ٤) ترتيب الجذور حسب الشجرة الافتراضية */
+    const defaultOrder = (name) => {
+      const i = DEFAULT_TREE.findIndex(n => (typeof n === 'string' ? n : n[0]) === name);
+      return i < 0 ? 999 : i;
+    };
+    children('').forEach((c, i) => {
+      const o = defaultOrder(c.nameAr);
+      const want = o === 999 ? 100 + i : o;
+      if (NX.numOr(c.order, 0) !== want) { c.order = want; changed = true; }
+    });
+
+    if (changed) NX.DB.save();
+    return out;
+  }
+
   function init() {
     const renamed = renameLegacySplit();
+    const fixedTree = repairTree();
     applyRemovals();
     const added = ensureSeed();
     const moved = migrateSplit() + renamed + firstWordPass();
@@ -17146,7 +17244,7 @@ NX.cats = (function () {
       NX.DB.save();
       if (n) NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
     } else if (moved) NX.DB.save();
-    return added || moved;
+    return added || moved || fixedTree.merged || fixedTree.orphans || fixedTree.levels;
   }
 
   return {
@@ -17154,7 +17252,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, firstWordPass, firstWordOf, fwResolve, fwReport, fwApply, firstWordModal, fwMap, FW, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, repairTree, normName, firstWordPass, firstWordOf, fwResolve, fwReport, fwApply, firstWordModal, fwMap, FW, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
