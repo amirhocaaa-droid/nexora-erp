@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.20 — زر إعادة بناء التصنيفات من جديد', 'Version 5.20 — rebuild categories button'],
+    'app.ver': ['الإصدار 5.21 — الأقسام الأربعة مضمونة دائماً', 'Version 5.21 — the four sections are always guaranteed'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1899,6 +1899,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
     'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
     'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
+    'cat.coreLocked': ['قسم أساسي لا يُحذف — يمكنك تعديل اسمه أو إضافة فروع تحته', 'Core section cannot be deleted — rename it or add branches under it'],
     'cat.rebuild': ['حذف التصنيفات وإعادة بنائها', 'Delete & rebuild categories'],
     'cat.rebuildHint': ['يحذف كل التصنيفات الحالية ويبني الشجرة من جديد: قطع كبيرة · قطع صغيرة · شاشات · اكسسوارات. المنتجات لا تُحذف، ترجع بلا تصنيف.', 'Deletes all categories and rebuilds: 4 root sections. Products are kept, unassigned.'],
     'cat.rebuildQ': ['سيُحذف كل التصنيفات الحالية (بلا رجعة) وتُبنى الشجرة من جديد بأربعة أقسام. المنتجات تبقى كما هي بلا تصنيف. متابعة؟', 'All current categories will be deleted and the tree rebuilt with four sections. Products stay, unassigned. Continue?'],
@@ -3341,7 +3342,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.20';
+NX.APP_VERSION = '5.21';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16420,12 +16421,20 @@ NX.cats = (function () {
   function remove(id) {
     const c = byId(id);
     if (!c) return false;
+    /* الأقسام الأساسية الأربعة لا تُحذف — يمكن تعديل اسمها وإضافة فروع تحتها */
+    if (!c.parentId && CORE_ROOTS.some(n => normName(n) === normName(c.nameAr))) {
+      if (NX.toast) NX.toast(NX.t('cat.coreLocked') + ': ' + c.nameAr, 'err');
+      return false;
+    }
     const ids = descendants(id);
     /* نتذكّر مسار كل عقدة محذوفة (الجذر والفروع) حتى يستطيع «استرجاع المحذوف» إعادتها */
     const rm = removedMap();
     ids.forEach(x => {
       const nm = path(x).map(y => y.nameAr);
-      if (isDefaultPath(nm)) rm[nm.join(SEP)] = Date.now();
+      const key = nm.join(SEP);
+      /* نتذكّر كل حذف (أساسي أو مخصّص) حتى يمكن استرجاعه */
+      if (rm[key]) return;
+      if (isDefaultPath(nm) || true) rm[key] = Date.now();
     });
     /* المنتجات المرتبطة تنتقل للأب حتى لا تبقى معلّقة */
     (NX.state.products || []).forEach(p => { if (ids.indexOf(p.catId) >= 0) p.catId = c.parentId || ''; });
@@ -17060,7 +17069,10 @@ NX.cats = (function () {
         const ids = descendants(c.id);
         const n = (NX.state.products || []).filter(p => ids.indexOf(p.catId) >= 0).length;
         const ok = await NX.confirm({ message: NX.t('cat.delQ', { n: n }), body: NX.t('cat.delBody') });
-        if (ok) { remove(c.id); NX.toast(NX.t('msg.deleted'), 'ok'); NX.render(); }
+        if (ok) {
+          if (remove(c.id)) NX.toast(NX.t('msg.deleted'), 'ok');
+          NX.render();
+        }
         return;
       }
       const asg = e.target.closest('[data-cat-assign]');
@@ -17449,6 +17461,25 @@ NX.cats = (function () {
     return n;
   }
 
+  /* ---------- الأقسام الأساسية الأربعة: توجد دائماً ---------- */
+  const CORE_ROOTS = DEFAULT_TREE.map(n => (typeof n === 'string' ? n : n[0]));
+
+  function ensureCoreRoots() {
+    let n = 0;
+    CORE_ROOTS.forEach((ar, i) => {
+      const spec = DEFAULT_TREE[i];
+      const en = (spec && spec[1]) || ar;
+      const exists = children('').some(c => normName(c.nameAr) === normName(ar));
+      if (!exists) {
+        const rec = addNode(ar, en, '', i);
+        rec.epoch = TREE_EPOCH;
+        n++;
+      }
+    });
+    if (n) NX.DB.save();
+    return n;
+  }
+
   /* ---------- حارس الشجرة: يمنع رجوع أي تصنيف من الإصدار القديم ----------
      • الجذور الأربعة الحالية تُعتمد وتُوسم بالبصمة
      • أي عقدة بلا بصمة (قديمة، أو جاءت من مزامنة جهاز لم يُحدَّث) تُحذف بشاهد
@@ -17500,9 +17531,10 @@ NX.cats = (function () {
     NX.state.categories = [];
     /* المنتجات: بلا تصنيف حالياً */
     (NX.state.products || []).forEach(p => { p.catId = ''; p.category = ''; });
-    /* بذر الجذور الأربعة */
+    /* بذر الجذور الأربعة (تجاهل أي «محذوف» قديم) */
     meta.catRemoved = {};
     ensureSeed();
+    ensureCoreRoots();
     meta.catsV2 = TREE_EPOCH;
     meta.catsBuiltAt = new Date().toISOString();
     /* لا تصنيف تلقائي بعد إعادة البناء: المنتجات تبقى بلا تصنيف كما طلب المالك */
@@ -17524,6 +17556,7 @@ NX.cats = (function () {
     const fixedTree = repairTree();
     applyRemovals();
     const added = ensureSeed();
+    const core = ensureCoreRoots();
     const moved = migrateSplit() + renamed + (purged ? 0 : firstWordPass());
     if (added) {
       const n = classifyAll();
@@ -17531,11 +17564,11 @@ NX.cats = (function () {
       NX.DB.save();
       if (n) NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
     } else if (moved) NX.DB.save();
-    return added || moved || purged || fixedTree.merged || fixedTree.orphans || fixedTree.levels;
+    return added || core || moved || purged || fixedTree.merged || fixedTree.orphans || fixedTree.levels;
   }
 
   return {
-    L, DEFAULT_TREE, LEGACY_TREE, TREE_EPOCH, seedLegacy, rebuildFour, enforceEpoch,
+    L, DEFAULT_TREE, LEGACY_TREE, TREE_EPOCH, CORE_ROOTS, seedLegacy, rebuildFour, enforceEpoch, ensureCoreRoots,
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
