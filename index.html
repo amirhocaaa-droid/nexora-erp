@@ -566,6 +566,11 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
 /* الشريط العلوي: اسم القسم فقط */
 .crumb small{display:none}
 
+/* الأقسام الأساسية المثبّتة في شجرة التصنيفات */
+.cat-row.core .cat-nm{font-weight:700}
+.cat-row.core .cat-lock{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:rgba(16,185,129,.12);color:var(--pos,#10b981);opacity:.85}
+.cat-row.core .cat-lock svg{width:12px;height:12px}
+
 </style>
 </head>
 <body>
@@ -1142,7 +1147,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.21 — الأقسام الأربعة مضمونة دائماً', 'Version 5.21 — the four sections are always guaranteed'],
+    'app.ver': ['الإصدار 5.22 — الأقسام الأربعة مثبّتة بلا زر حذف', 'Version 5.22 — four fixed sections without delete'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1899,6 +1904,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
     'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
     'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
+    'cat.coreFixed': ['قسم أساسي مثبّت — لا يمكن حذفه', 'Core section — permanently fixed, cannot be deleted'],
     'cat.coreLocked': ['قسم أساسي لا يُحذف — يمكنك تعديل اسمه أو إضافة فروع تحته', 'Core section cannot be deleted — rename it or add branches under it'],
     'cat.rebuild': ['حذف التصنيفات وإعادة بنائها', 'Delete & rebuild categories'],
     'cat.rebuildHint': ['يحذف كل التصنيفات الحالية ويبني الشجرة من جديد: قطع كبيرة · قطع صغيرة · شاشات · اكسسوارات. المنتجات لا تُحذف، ترجع بلا تصنيف.', 'Deletes all categories and rebuilds: 4 root sections. Products are kept, unassigned.'],
@@ -3342,7 +3348,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.21';
+NX.APP_VERSION = '5.22';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16974,6 +16980,11 @@ NX.cats = (function () {
     NX.ref.catOpen = NX.ref.catOpen || {};
     return NX.ref.catOpen;
   }
+  /* قسم أساسي مثبّت: لا يُحذف ولا يظهر له زر × */
+  function isCore(c) {
+    return !!c && !c.parentId && CORE_ROOTS.some(n => normName(n) === normName(c.nameAr));
+  }
+
   function nodeRow(c, cntMap, depth, q) {
     const kids = children(c.id);
     const open = openSet();
@@ -16982,7 +16993,8 @@ NX.cats = (function () {
     const n = cntMap[c.id] || 0;
     const manage = NX.canManage('products');
     const name = NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr);
-    return '<div class="cat-row' + (sel ? ' on' : '') + '" data-cat="' + c.id + '" style="padding-inline-start:' + (8 + depth * 14) + 'px">' +
+    const locked = isCore(c);
+    return '<div class="cat-row' + (sel ? ' on' : '') + (locked ? ' core' : '') + '" data-cat="' + c.id + '" data-core="' + (locked ? '1' : '0') + '" style="padding-inline-start:' + (8 + depth * 14) + 'px">' +
       (kids.length
         ? '<button class="cat-tw" data-cat-tg="' + c.id + '" aria-label="toggle">' + (isOpen ? '▾' : '▸') + '</button>'
         : '<span class="cat-tw ghost"></span>') +
@@ -16991,7 +17003,9 @@ NX.cats = (function () {
       (manage ? '<span class="cat-ops">' +
         (levelOf(c) < L ? '<button data-cat-add="' + c.id + '" title="' + NX.esc(NX.t('cat.addSub')) + '">+</button>' : '') +
         '<button data-cat-ren="' + c.id + '" title="' + NX.esc(NX.t('a.edit')) + '">✎</button>' +
-        '<button data-cat-del="' + c.id + '" title="' + NX.esc(NX.t('a.delete')) + '">×</button>' +
+        (locked
+          ? '<span class="cat-lock" title="' + NX.esc(NX.t('cat.coreFixed')) + '">' + NX.icon('check') + '</span>'
+          : '<button data-cat-del="' + c.id + '" title="' + NX.esc(NX.t('a.delete')) + '">×</button>') +
         '</span>' : '') +
       '</div>' +
       (kids.length && (isOpen || q) ? kids.map(k => nodeRow(k, cntMap, depth + 1, q)).join('') : '');
