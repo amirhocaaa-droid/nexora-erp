@@ -1154,7 +1154,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.25 — قوائم منسدلة جاهزة لكل إضافة تصنيف', 'Version 5.25 — dropdown suggestions for every category add'],
+    'app.ver': ['الإصدار 5.26 — شجرة نظيفة، تصنيفات بلا حصر مستويات', 'Version 5.26 — clean tree, unlimited nesting'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1892,7 +1892,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.addInside': ['إضافة فرع داخل «{name}»', 'Add branch inside "{name}"'],
     'cat.addedInside': ['أُضيف «{name}» — أضف فروعاً تحته من الزر', 'Added "{name}" — add branches under it'],
     'cat.newRoot': ['قسم جديد', 'New section'],
-    'cat.addSub': ['إضافة نوع فرعي', 'Add subcategory'],
+    'cat.addSub': ['إضافة تصنيف داخل هذا القسم', 'Add a category inside this section'],
     'cat.maxLevel': ['وصلنا الحد الأقصى {n} مستويات', 'Reached the maximum {n} levels'],
     'cat.noMatch': ['لا تصنيفات مطابقة', 'No matching categories'],
     'cat.delQ': ['حذف هذا التصنيف وكل فروعه؟ ({n} منتج مرتبط)', 'Delete this category and its branches? ({n} products linked)'],
@@ -3366,7 +3366,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.25';
+NX.APP_VERSION = '5.26';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16200,10 +16200,10 @@ NX.chat = (function () {
    • كل منتج يحمل catId (العقدة الأخيرة) ونتعرّف على مساره للأعلى
    ============================================================ */
 NX.cats = (function () {
-  const L = 4;                        /* عدد المستويات */
+  const L = 12;                       /* عمق الشجرة: مفتوح (لا حصر بعدد المستويات) */
   /* بصمة الشجرة: كل عقدة تُنشأ بعد إعادة البناء تحمل هذه البصمة.
      أي عقدة قديمة (بلا بصمة) تُحذف عند كل تحميل أو مزامنة — فلا ترجع الشجرة القديمة أبداً. */
-  const TREE_EPOCH = '4roots-5.20';
+  const TREE_EPOCH = '4roots-5.26';
   const T = () => (NX.state.categories = NX.state.categories || []);
 
   /* ---------- الشجرة الافتراضية (٤ مستويات) ---------- */
@@ -17056,30 +17056,11 @@ NX.cats = (function () {
     const roots = children('').filter(c => !q || subtreeMatches(c, q));
     const manage = NX.canManage('products');
 
-    const selId0 = (NX.ref.prodCat && NX.ref.prodCat !== '__all__' && NX.ref.prodCat !== '__none__') ? NX.ref.prodCat : '';
-    let selNode = selId0 ? byId(selId0) : null;
-    /* لو تغيّر معرّف التصنيف (إعادة بناء/مزامنة) نستعيد التحديد بالاسم */
-    if (selId0 && !selNode && NX.ref.prodCatName) {
-      selNode = T().find(c => normName(c.nameAr) === normName(NX.ref.prodCatName)) || null;
-      if (selNode) NX.ref.prodCat = selNode.id;
-    }
-    const selDepth = selNode ? (path(selNode.id).length || 1) : 0;
-    const selBar = !selNode ? '<div class="cat-selbar cat-selbar-empty"><div class="mini text-muted">' + NX.esc(NX.t('cat.pickFirst')) + '</div></div>' : '<div class="cat-selbar" data-selbar="' + selNode.id + '">' +
-      '<div class="mini text-muted">' + NX.esc(NX.t('cat.selected')) + '</div>' +
-      '<div class="cat-selbar-nm" title="' + NX.esc(pathText(selNode.id)) + '">' + NX.esc(pathText(selNode.id)) + '</div>' +
-      '<div class="cat-selbar-meta"><span class="chip">' + NX.esc(NX.t('cat.levelOf', { n: selDepth, max: L })) + '</span>' +
-      '<span class="mini text-muted">' + NX.esc(NX.t('cat.childCount', { n: children(selNode.id).length })) + '</span></div>' +
-      (manage ? (selDepth < L
-        ? '<button class="btn xs primary" data-cat-addsel="1">' + NX.icon('plus') + NX.esc(NX.t('cat.addInside', { name: (NX.lang === 'ar' ? selNode.nameAr : (selNode.nameEn || selNode.nameAr)) })) + '</button>'
-        : '<div class="mini text-muted">' + NX.esc(NX.t('cat.maxLevel', { n: L })) + '</div>') : '') +
-      '</div>';
-
     box.innerHTML = '<div class="cat-top">' +
       '<div class="flex jcb aic"><b class="mini">' + NX.esc(NX.t('cat.title')) + '</b>' +
       (manage ? '<button class="btn xs" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button>' : '') +
       '</div>' +
       '<input class="inp sm mt8" id="catQ" placeholder="' + NX.esc(NX.t('cat.search')) + '" value="' + NX.esc(NX.ref.catQ || '') + '">' +
-      selBar +
       '</div>' +
       '<div class="cat-body">' +
       '<div class="cat-row ' + (!NX.ref.prodCat ? 'on' : '') + '" data-cat="__all__"><span class="cat-tw ghost"></span>' +
@@ -17116,13 +17097,6 @@ NX.cats = (function () {
         renderTree(box); return;
       }
       if (e.target.closest('[data-cat-new]')) { if (!manage) return; return catForm('', null); }
-      const addSel = e.target.closest('[data-cat-addsel]');
-      if (addSel) {
-        if (!manage) return;
-        const sel = NX.ref.prodCat;
-        if (!sel || sel === '__all__' || sel === '__none__') return;
-        return catForm(sel, null);
-      }
       const add = e.target.closest('[data-cat-add]');
       if (add) { if (!manage) return; return catForm(add.getAttribute('data-cat-add'), null); }
       const ren = e.target.closest('[data-cat-ren]');
