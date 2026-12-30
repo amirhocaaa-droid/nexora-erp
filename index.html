@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.17 — سعر البيع موحّد على كل المنصات', 'Version 5.17 — one price across all platforms'],
+    'app.ver': ['الإصدار 5.18 — شجرة تصنيفات جديدة بأربعة أقسام', 'Version 5.18 — new 4-section category tree'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3324,7 +3324,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.17';
+NX.APP_VERSION = '5.18';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16129,7 +16129,15 @@ NX.cats = (function () {
   const T = () => (NX.state.categories = NX.state.categories || []);
 
   /* ---------- الشجرة الافتراضية (٤ مستويات) ---------- */
+  /* ---------- الشجرة الافتراضية: أربعة جذور فقط (تُبنى الفروع يدوياً) ---------- */
   const DEFAULT_TREE = [
+    ['قطع كبيرة', 'Large appliances', []],
+    ['قطع صغيرة', 'Small appliances', []],
+    ['شاشات', 'TVs & screens', []],
+    ['اكسسوارات', 'Accessories', []]
+  ];
+
+  const LEGACY_TREE = [
     ['قطع كبيرة', 'Large appliances', [
       ['مكيفات', 'Air conditioners', [
         ['سبليت', 'Split', ['بارد فقط', 'حار وبارد', 'إنفرتر']],
@@ -16300,15 +16308,27 @@ NX.cats = (function () {
   }
   const SEP = '›';
   function isDefaultPath(names) {
-    let nodes = DEFAULT_TREE;
-    for (let i = 0; i < names.length; i++) {
-      const hit = nodes.find(nd => (typeof nd === 'string' ? nd : nd[0]) === names[i]);
-      if (!hit) return false;
-      if (i === names.length - 1) return true;
-      if (typeof hit === 'string') return false;
-      nodes = hit[2] || [];
-    }
-    return false;
+    const walkTree = (tree) => {
+      let nodes = tree;
+      for (let i = 0; i < names.length; i++) {
+        const hit = nodes.find(nd => (typeof nd === 'string' ? nd : nd[0]) === names[i])
+          || nodes.find(nd => normName(typeof nd === 'string' ? nd : nd[0]) === normName(names[i]));
+        if (!hit) return false;
+        if (i === names.length - 1) return true;
+        if (typeof hit === 'string') return false;
+        nodes = hit[2] || [];
+      }
+      return false;
+    };
+    return walkTree(DEFAULT_TREE) || walkTree(LEGACY_TREE);
+  }
+
+  /* هل حُذف هذا المسار؟ (مقارنة مطبّعة حتى لا يختلف «اكسسوارات» عن «إكسسوارات») */
+  function isRemovedPath(fullPath, removed) {
+    const key = fullPath.join(SEP);
+    if (removed[key]) return true;
+    const nk = fullPath.map(normName).join(SEP);
+    return Object.keys(removed).some(k => k.split(SEP).map(normName).join(SEP) === nk);
   }
 
   function ensureSeed() {
@@ -16321,8 +16341,8 @@ NX.cats = (function () {
         else { ar = node[0]; en = node[1] || node[0]; kids = node[2] || []; }
         if (!ar) return;
         const fullPath = (pathArr || []).concat([ar]);
-        if (removed[fullPath.join(SEP)]) return;        /* حذفه المستخدم → لا نُعيده */
-        let rec = children(parentId).find(c => c.nameAr === ar);
+        if (isRemovedPath(fullPath, removed)) return;        /* حذفه المستخدم → لا نُعيده */
+        let rec = children(parentId).find(c => c.nameAr === ar) || children(parentId).find(c => normName(c.nameAr) === normName(ar));
         if (!rec) { rec = addNode(ar, en, parentId, i); n++; }
         if (kids.length) walk(kids, rec.id, fullPath);
       });
@@ -16356,8 +16376,12 @@ NX.cats = (function () {
     const c = byId(id);
     if (!c) return false;
     const ids = descendants(id);
-    const names = path(id).map(x => x.nameAr);
-    if (isDefaultPath(names)) removedMap()[names.join(SEP)] = Date.now();
+    /* نتذكّر مسار كل عقدة محذوفة (الجذر والفروع) حتى يستطيع «استرجاع المحذوف» إعادتها */
+    const rm = removedMap();
+    ids.forEach(x => {
+      const nm = path(x).map(y => y.nameAr);
+      if (isDefaultPath(nm)) rm[nm.join(SEP)] = Date.now();
+    });
     /* المنتجات المرتبطة تنتقل للأب حتى لا تبقى معلّقة */
     (NX.state.products || []).forEach(p => { if (ids.indexOf(p.catId) >= 0) p.catId = c.parentId || ''; });
     /* حذف بشواهد (tomb) حتى لا ترجع من مزامنة الفريق أو النسخة الاحتياطية */
@@ -16371,10 +16395,43 @@ NX.cats = (function () {
     return true;
   }
   function restoreDefaults() {
+    const paths = Object.keys(removedMap());
     NX.state.meta.catRemoved = {};
-    const n = ensureSeed();
+    let n = 0;
+    /* إعادة بناء كل مسار كان محذوفاً، عقدة عقدة */
+    paths.forEach(ps => {
+      const names = String(ps).split(SEP).filter(Boolean);
+      let parent = '';
+      names.forEach((nm, i) => {
+        let rec = children(parent).find(c => c.nameAr === nm) || children(parent).find(c => normName(c.nameAr) === normName(nm));
+        if (!rec) {
+          const spec = findInTrees(names.slice(0, i + 1));
+          rec = addNode(nm, (spec && spec[1]) || nm, parent, children(parent).length);
+          n++;
+        }
+        parent = rec.id;
+      });
+    });
+    n += ensureSeed();
     NX.DB.save();
     return n;
+  }
+
+  /* بحث في الشجرة الافتراضية والقديمة عن مسار */
+  function findInTrees(names) {
+    const walkTree = (tree) => {
+      let nodes = tree, hit = null;
+      for (let i = 0; i < names.length; i++) {
+        hit = nodes.find(nd => (typeof nd === 'string' ? nd : nd[0]) === names[i])
+          || nodes.find(nd => normName(typeof nd === 'string' ? nd : nd[0]) === normName(names[i]));
+        if (!hit) return null;
+        if (i === names.length - 1) return typeof hit === 'string' ? [hit, hit, []] : hit;
+        if (typeof hit === 'string') return null;
+        nodes = hit[2] || [];
+      }
+      return null;
+    };
+    return walkTree(DEFAULT_TREE) || walkTree(LEGACY_TREE);
   }
   function removedCount() { return Object.keys(removedMap()).length; }
 
@@ -17311,7 +17368,65 @@ NX.cats = (function () {
     return out;
   }
 
+  /* ---------- بذرة الشجرة القديمة (للاختبارات أو من يريدها يدوياً) ---------- */
+  function seedLegacy() {
+    let n = 0;
+    const removed = removedMap();
+    const walk = (nodes, parentId, pathArr) => {
+      nodes.forEach((node, i) => {
+        let ar, en, kids;
+        if (typeof node === 'string') { ar = node; en = node; kids = []; }
+        else { ar = node[0]; en = node[1] || node[0]; kids = node[2] || []; }
+        if (!ar) return;
+        const fullPath = (pathArr || []).concat([ar]);
+        if (isRemovedPath(fullPath, removed)) return;
+        let rec = children(parentId).find(c => c.nameAr === ar) || children(parentId).find(c => normName(c.nameAr) === normName(ar));
+        if (!rec) { rec = addNode(ar, en, parentId, i); n++; }
+        else if (rec.nameAr !== ar) { rec.nameAr = ar; if (en) rec.nameEn = en; }
+        if (kids.length) walk(kids, rec.id, fullPath);
+      });
+    };
+    walk(LEGACY_TREE, '', []);
+    NX.DB.save();
+    return n;
+  }
+
+  /* ---------- إعادة بناء الشجرة من الصفر: أربعة جذور بلا فروع ----------
+     • يحفظ نسخة من تصنيفات المنتجات القديمة في state.catBackup (لا ضياع)
+     • يحذف كل العقد القديمة بشواهد (tomb) حتى لا ترجع من المزامنة
+     • المنتجات تصبح بلا تصنيف كما طلب المالك (تُنقل يدوياً بعد بناء الفروع)
+     ------------------------------------------------------------ */
+  function rebuildFour(force) {
+    const meta = NX.state.meta = NX.state.meta || {};
+    if (!force && meta.catsV2 === '4') return 0;
+    const old = T().slice();
+    NX.state.catBackup = {
+      at: new Date().toISOString(),
+      version: NX.APP_VERSION,
+      nodes: old.map(c => ({ id: c.id, nameAr: c.nameAr, parentId: c.parentId || '', level: c.level || 1 })),
+      products: (NX.state.products || []).filter(p => p.catId || p.category)
+        .map(p => ({ id: p.id, catId: p.catId || '', category: p.category || '' }))
+    };
+    /* حذف كل العقد بشواهد */
+    old.forEach(c => {
+      if (NX.DB.remove) NX.DB.remove('categories', c.id, { silent: true });
+    });
+    NX.state.categories = [];
+    /* المنتجات: بلا تصنيف حالياً */
+    (NX.state.products || []).forEach(p => { p.catId = ''; p.category = ''; });
+    /* بذر الجذور الأربعة */
+    meta.catRemoved = {};
+    ensureSeed();
+    meta.catsV2 = '4';
+    meta.catsBuiltAt = new Date().toISOString();
+    NX.DB.save();
+    NX.DB.log('categories', 'rebuild', '', 'شجرة جديدة: ' + T().map(c => c.nameAr).join(' · ') + ' · منتجات بلا تصنيف: ' + (NX.state.catBackup.products || []).length);
+    return 1;
+  }
+
   function init() {
+    /* إعادة بناء لمرة واحدة: أربعة جذور فارغة */
+    if (rebuildFour()) return 1;
     const renamed = renameLegacySplit();
     const fixedTree = repairTree();
     applyRemovals();
@@ -17327,7 +17442,7 @@ NX.cats = (function () {
   }
 
   return {
-    L, DEFAULT_TREE,
+    L, DEFAULT_TREE, LEGACY_TREE, seedLegacy, rebuildFour,
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
