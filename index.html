@@ -1154,7 +1154,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.24 — شريط الفروع يظهر لكل قسم دائماً', 'Version 5.24 — branch bar always visible'],
+    'app.ver': ['الإصدار 5.25 — قوائم منسدلة جاهزة لكل إضافة تصنيف', 'Version 5.25 — dropdown suggestions for every category add'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1880,6 +1880,11 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.none': ['بدون تصنيف', 'Uncategorized'],
     'cat.unassigned': ['بدون تصنيف', 'Uncategorized'],
     'cat.search': ['ابحث في التصنيفات…', 'Search categories…'],
+    'cat.pickFrom': ['اختر تصنيفاً من القائمة', 'Pick a category from the list'],
+    'cat.pickHint': ['قائمة جاهزة تناسب هذا المستوى — أو اكتب اسماً جديداً في الحقل أدناه', 'Ready-made list for this level — or type a new name below'],
+    'cat.pickNew': ['✚ اسم جديد (كتابة يدوية)', '✚ New name (type it)'],
+    'cat.addAnother': ['إضافة آخر داخل نفس القسم (بدون إغلاق)', 'Add another in the same section'],
+    'cat.dupBranch': ['الفرع «{name}» موجود بالفعل تحت هذا القسم', 'Branch "{name}" already exists here'],
     'cat.pickFirst': ['لم تحدد قسماً — اضغط على أي قسم لإضافة فرع تحته', 'No category selected — tap a category to add a branch under it'],
     'cat.selected': ['القسم المحدد', 'Selected category'],
     'cat.levelOf': ['المستوى {n} من {max}', 'Level {n} of {max}'],
@@ -3361,7 +3366,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.24';
+NX.APP_VERSION = '5.25';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -17338,26 +17343,98 @@ NX.cats = (function () {
   }
 
   /* ---------- نموذج إضافة/تعديل تصنيف ---------- */
+  /* ---------- مكتبة الاقتراحات: قوائم منسدلة جاهزة لكل مستوى ----------
+     تأتي من الشجرة القياسية (مكيفات، ثلاجات…) + من الأسماء التي استخدمتها أنت
+     في نفس القسم في مكان آخر — مع إمكانية كتابة اسم جديد دائماً.
+     ------------------------------------------------------------ */
+  function legacyNodeOf(pathNames) {
+    let nodes = LEGACY_TREE, found = null;
+    for (let i = 0; i < pathNames.length; i++) {
+      const hit = nodes.find(nd => normName(typeof nd === 'string' ? nd : nd[0]) === normName(pathNames[i]));
+      if (!hit) return null;
+      found = hit;
+      nodes = (typeof hit === 'string') ? [] : (hit[2] || []);
+    }
+    return found;
+  }
+
+  function suggestionsFor(parent) {
+    const out = [];
+    const push = (ar, en) => { if (ar) out.push({ ar: String(ar).trim(), en: String(en || '').trim() }); };
+    if (parent) {
+      const pnames = path(parent.id).map(x => x.nameAr);
+      const spec = legacyNodeOf(pnames);
+      if (spec && typeof spec !== 'string') (spec[2] || []).forEach(nd => push(typeof nd === 'string' ? nd : nd[0], typeof nd === 'string' ? '' : nd[1]));
+      /* نفس القسم موجود في مكان آخر؟ خُذ فروعه */
+      T().forEach(c => {
+        if (c.id === parent.id) return;
+        if (normName(c.nameAr) !== normName(parent.nameAr)) return;
+        children(c.id).forEach(k => push(k.nameAr, k.nameEn));
+      });
+    }
+    const have = parent ? children(parent.id).map(c => normName(c.nameAr)) : children('').map(c => normName(c.nameAr));
+    const seen = {};
+    return out.filter(x => {
+      const k = normName(x.ar);
+      if (!k || seen[k] || have.indexOf(k) >= 0) return false;
+      seen[k] = 1; return true;
+    });
+  }
+
   function catForm(parentId, c) {
     const editing = !!c;
     const parent = parentId ? byId(parentId) : null;
     const parentDepth = parent ? (path(parent.id).length || 1) : 0;
     if (!editing && parent && parentDepth >= L) return NX.toast(NX.t('cat.maxLevel', { n: L }), 'err');
+
+    const sugg = editing ? [] : suggestionsFor(parent);
+    const fields = [];
+    if (sugg.length) {
+      fields.push({
+        key: 'pick', label: NX.t('cat.pickFrom'), type: 'select', placeholder: false, full: true,
+        hint: NX.t('cat.pickHint'),
+        options: [{ value: '', label: NX.t('cat.pickNew') }].concat(sugg.map(x => ({ value: x.ar, label: x.ar })))
+      });
+      fields.push({ key: 'nameAr', label: NX.t('w.name') + ' (عربي)', required: false });
+    } else {
+      fields.push({ key: 'nameAr', label: NX.t('w.name') + ' (عربي)', required: true });
+    }
+    fields.push({ key: 'nameEn', label: NX.t('w.nameEn') });
+    if (!editing) fields.push({ key: 'again', label: NX.t('cat.addAnother'), type: 'checkbox' });
+
     NX.openForm({
-      title: editing ? NX.t('a.edit') + ' · ' + (c.nameAr || '') : NX.t('cat.addSub') + (parent ? ' · ' + (parent.nameAr || '') : ''),
-      fields: [
-        { key: 'nameAr', label: NX.t('w.name') + ' (عربي)', required: true },
-        { key: 'nameEn', label: NX.t('w.nameEn') }
-      ],
-      values: editing ? c : { nameAr: '', nameEn: '' },
+      title: editing
+        ? NX.t('a.edit') + ' · ' + (c.nameAr || '')
+        : NX.t('cat.addSub') + (parent ? ' · ' + pathText(parent.id) : ''),
+      fields,
+      values: editing ? c : { nameAr: '', nameEn: '', pick: '', again: false },
+      onMount(api) {
+        const pick = api.body.querySelector('[data-k="pick"]');
+        const arInp = api.body.querySelector('[data-k="nameAr"]');
+        const enInp = api.body.querySelector('[data-k="nameEn"]');
+        if (!pick) { if (arInp) arInp.focus(); return; }
+        const sync = () => {
+          const hit = sugg.find(x => x.ar === pick.value);
+          if (hit) {
+            if (arInp) arInp.value = hit.ar;
+            if (enInp?.value === '' || !enInp?.value) { if (enInp && hit.en) enInp.value = hit.en; }
+          }
+        };
+        pick.addEventListener('change', sync);
+        if (arInp) arInp.focus();
+      },
       onSubmit(vals) {
+        const nameAr = String(vals.pick || vals.nameAr || '').trim();
+        const nameEn = String(vals.nameEn || '').trim();
+        if (!editing && !nameAr) { NX.toast(NX.t('msg.required'), 'err'); return false; }
         if (editing) {
-          rename(c.id, vals.nameAr, vals.nameEn);
+          rename(c.id, nameAr || c.nameAr, nameEn);
           NX.toast(NX.t('msg.saved'), 'ok');
         } else {
-          const r = addChild(parentId || '', vals.nameAr, vals.nameEn);
+          const dup = children(parentId || '').find(x => normName(x.nameAr) === normName(nameAr));
+          if (dup) { NX.toast(NX.t('cat.dupBranch', { name: dup.nameAr }), 'err'); return false; }
+          const r = addChild(parentId || '', nameAr, nameEn);
           if (r && r.ok && r.rec) {
-            /* التركيز على الفرع الجديد حتى تضيف تحته مباشرة */
             const o = openSet();
             if (parentId) o[parentId] = true;
             o[r.rec.id] = true;
@@ -17370,9 +17447,12 @@ NX.cats = (function () {
         }
         if (parentId) { const o2 = openSet(); o2[parentId] = true; }
         NX.render();
+        /* «إضافة آخر»: أعد فتح النموذج على نفس القسم لتسلسل سريع */
+        if (!editing && vals.again) setTimeout(() => catForm(parentId || '', null), 220);
       }
     });
   }
+
 
   /* يمسح أي تصنيف افتراضي حذفه المستخدم لكنه رجع (من مزامنة/نسخة قديمة) */
   function applyRemovals() {
