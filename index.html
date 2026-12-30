@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.31 — زر «+» بجانب كل قسم + شريط الإضافة ثابت دائماً في الأسفل', 'Version 5.31 — “+” on every row + add bar always pinned at the bottom'],
+    'app.ver': ['الإصدار 5.32 — إصلاح اختفاء التصنيف المُعاد إنشاؤه بنفس مسار محذوف', 'Version 5.32 — fixed: re-created categories no longer vanish'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.31';
+NX.APP_VERSION = '5.32';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16508,11 +16508,26 @@ NX.cats = (function () {
   }
 
   /* ---------- إدارة ---------- */
+  /* إنشاء تصميف بنفس مسار حُذف سابقاً: نمسح شاهد الحذف حتى لا يُحذف فوراً عند أول تحديث */
+  function forgetRemovedPath(names) {
+    const rm = removedMap();
+    const nk = (names || []).map(normName).join(SEP);
+    if (!nk) return 0;
+    let n = 0;
+    Object.keys(rm).forEach(k => {
+      const kn = k.split(SEP).map(normName).join(SEP);
+      if (kn === nk || kn.indexOf(nk + SEP) === 0) { delete rm[k]; n++; }
+    });
+    return n;
+  }
+
   function addChild(parentId, nameAr, nameEn) {
     const parent = parentId ? byId(parentId) : null;
     if (parent && levelOf(parent) >= L) return { ok: false, reason: 'maxlevel' };
     const sibs = children(parentId || '');
     const rec = addNode(nameAr, nameEn, parentId || '', sibs.length);
+    /* امسح أي «حذف سابق» لنفس المسار — وإلا حذفه الحارس عند أول تحديث */
+    forgetRemovedPath(path(rec.id).map(x => x.nameAr));
     NX.DB.save();
     NX.DB.log('categories', 'create', rec.id, rec.nameAr);
     return { ok: true, rec };
@@ -16523,6 +16538,7 @@ NX.cats = (function () {
     c.nameAr = String(nameAr || c.nameAr).trim();
     if (nameEn) c.nameEn = String(nameEn).trim();
     c.updatedAt = new Date().toISOString();
+    forgetRemovedPath(path(c.id).map(x => x.nameAr));
     NX.DB.save();
     NX.DB.log('categories', 'update', id, c.nameAr);
     return true;
@@ -17675,11 +17691,17 @@ NX.cats = (function () {
     let n = 0;
     T().slice().forEach(c => {
       const names = path(c.id).map(x => x.nameAr);
-      if (names.length && removed[names.join(SEP)]) {
-        if (NX.DB.remove) NX.DB.remove('categories', c.id, { silent: true });
-        else NX.state.categories = T().filter(y => y.id !== c.id);
-        n++;
-      }
+      if (!names.length) return;
+      const nk = names.map(normName).join(SEP);
+      const hitKey = keys.find(k => k.split(SEP).map(normName).join(SEP) === nk);
+      if (!hitKey) return;
+      /* أُنشئ بعد الحذف؟ → المستخدم أعاده بنفسه، نمسح الشاهد ونُبقيه */
+      const stamp = NX.numOr(removed[hitKey], 0);
+      const made = c.createdAt ? Date.parse(c.createdAt) : 0;
+      if (made && stamp && made > stamp) { delete removed[hitKey]; n++; return; }
+      if (NX.DB.remove) NX.DB.remove('categories', c.id, { silent: true });
+      else NX.state.categories = T().filter(y => y.id !== c.id);
+      n++;
     });
     if (n) NX.DB.save();
     return n;
