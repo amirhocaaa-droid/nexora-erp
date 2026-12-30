@@ -510,7 +510,7 @@ textarea.inp{height:auto;min-height:68px;padding:8px 10px;resize:vertical}
 /* شجرة التصنيفات في صفحة المنتجات */
 .prod-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:1100px){.prod-split{grid-template-columns:1fr}}
-.cat-tree{position:sticky;top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden}
+.cat-tree{position:sticky;top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 110px)}
 .cat-top{padding:10px 12px;border-bottom:1px solid var(--line-2);background:var(--panel-2)}
 .cat-body{max-height:62vh;overflow:auto;padding:6px 4px}
 .cat-foot{padding:8px 10px;border-top:1px solid var(--line-2);background:var(--panel-2);display:flex;gap:6px}
@@ -622,8 +622,14 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
 .cat-actbar .btn{flex:0 0 auto}
 .cat-lock2{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(16,185,129,.12);color:var(--pos,#10b981)}
 .cat-lock2 svg{width:13px;height:13px}
-.cat-body{padding-top:0}
-.cat-body .cat-item:last-child{border-bottom:0}
+.cat-top{flex:0 0 auto}
+.cat-body{padding-top:0;flex:1 1 auto;overflow-y:auto;min-height:0}
+.cat-line{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.cat-line:last-child{border-bottom:0}
+.cat-line .cat-item{border-bottom:0;flex:1 1 auto}
+.cat-plus{width:36px;flex:0 0 36px;border:0;border-inline-start:1px solid transparent;background:transparent;color:var(--brand);font-size:18px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cat-plus:hover{background:var(--brand-soft);border-inline-start-color:var(--line)}
+.cat-actbar{flex:0 0 auto}
 
 </style>
 </head>
@@ -1201,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.29 — تصنيفات اكسترا نظيفة: بلا أرقام، بحث بأيقونة، أدوات الصيانة في Ctrl+K', 'Version 5.29 — clean eXtra categories: no counters, search icon, maintenance in Ctrl+K'],
+    'app.ver': ['الإصدار 5.31 — زر «+» بجانب كل قسم + شريط الإضافة ثابت دائماً في الأسفل', 'Version 5.31 — “+” on every row + add bar always pinned at the bottom'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1945,6 +1951,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.byBrand': ['تسوق حسب الماركة', 'Shop by brand'],
     'cat.emptyHere': ['لا توجد تصنيفات داخلية بعد — أضف تصنيفاً بالزر أدناه', 'No sub-categories yet — add one with the button below'],
     'cat.allBrands': ['كل الماركات', 'All brands'],
+    'cat.addHere': ['إضافة تصنيف داخل هذا القسم', 'Add a category here'],
     'cat.noDeeper': ['لا توجد أقسام أعمق — المنتجات تظهر في الجدول', 'No deeper sections — products are shown in the table'],
     'cat.maint': ['صيانة التصنيفات', 'Category maintenance'],
     'cat.expand': ['فتح القسم', 'Expand'],
@@ -3423,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.29';
+NX.APP_VERSION = '5.31';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -17147,18 +17154,31 @@ NX.cats = (function () {
     const qOpen = !!NX.ref.catSearchOpen || !!q;
 
     let curId = NX.ref.catDrillId || '';
-    if (curId && !byId(curId)) curId = NX.ref.catDrillId = '';
+    if (curId && !byId(curId)) {
+      /* المعرّف تغيّر (إعادة بناء/مزامنة/نسخة قديمة) → نربطه بالاسم قبل الاستسلام */
+      const wanted = String(NX.ref.catDrillName || NX.ref.prodCatName || '').trim();
+      const alt = wanted ? T().find(c => String(c.nameAr || '').trim() === wanted) : null;
+      curId = alt ? alt.id : '';
+      NX.ref.catDrillId = curId;
+      if (alt && (!NX.ref.prodCat || !byId(NX.ref.prodCat))) { NX.ref.prodCat = alt.id; NX.ref.prodCatName = alt.nameAr; }
+    }
     const cur = curId ? byId(curId) : null;
     const trail = cur ? path(cur.id) : [];
     const kids = children(cur ? cur.id : '');
     const nmOf = c => (NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr));
     const titleTxt = cur ? nmOf(cur) : NX.t('cat.title');
 
-    const row = (attrs, label, cls, chev) =>
-      '<button class="cat-item ' + (cls || '') + '" ' + attrs + '>' +
-        '<span class="cat-item-nm">' + label + '</span>' +
-        (chev ? '<span class="cat-chev">‹</span>' : '') +
-      '</button>';
+    /* سطر: الاسم + سهم ‹، وللأدمن زر «+» صغير على الطرف يضيف داخل القسم مباشرة */
+    const row = (attrs, label, cls, chev, addId) =>
+      '<div class="cat-line">' +
+        '<button class="cat-item ' + (cls || '') + '" ' + attrs + '>' +
+          '<span class="cat-item-nm">' + label + '</span>' +
+          (chev ? '<span class="cat-chev">‹</span>' : '') +
+        '</button>' +
+        (manage && addId
+          ? '<button class="cat-plus" data-cat-addsel="' + addId + '" title="' + NX.esc(NX.t('cat.addHere')) + '">+</button>'
+          : '') +
+      '</div>';
 
     /* ---------- أعلى الشاشة: العنوان (يمين) + العودة + أيقونة البحث ---------- */
     let head = '<div class="cat-top"><div class="cat-navline">' +
@@ -17179,12 +17199,12 @@ NX.cats = (function () {
     if (q) {
       const hits = T().filter(c => ((c.nameAr || '') + ' ' + (c.nameEn || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 60);
       body += hits.length
-        ? hits.map(c => row('data-drill="' + c.id + '"', NX.esc(pathText(c.id)), 'search', true)).join('')
+        ? hits.map(c => row('data-drill="' + c.id + '"', NX.esc(pathText(c.id)), 'search', true, c.id)).join('')
         : '<div class="cat-hint">' + NX.esc(NX.t('cat.noMatch')) + '</div>';
     } else if (!cur) {
       /* المستوى الأول: عرض الكل + الأقسام الأربعة + بدون تصنيف */
       body += row('data-showall=""', NX.esc(NX.t('cat.showAllAll')), 'all' + (!NX.ref.prodCat ? ' on' : ''), false);
-      body += kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'root' + (NX.ref.prodCat === c.id ? ' on' : ''), true)).join('');
+      body += kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'root' + (NX.ref.prodCat === c.id ? ' on' : ''), true, c.id)).join('');
       body += row('data-none="1"', NX.esc(NX.t('cat.unassigned')), 'none' + (NX.ref.prodCat === '__none__' ? ' on' : ''), false);
     } else {
       /* داخل قسم */
@@ -17206,7 +17226,7 @@ NX.cats = (function () {
       }
 
       body += kids.length
-        ? kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'branch' + (NX.ref.prodCat === c.id ? ' on' : ''), true)).join('')
+        ? kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'branch' + (NX.ref.prodCat === c.id ? ' on' : ''), true, c.id)).join('')
         : '<div class="cat-hint">' + NX.esc(manage ? NX.t('cat.emptyHere') : NX.t('cat.noDeeper')) + '</div>';
     }
     body += '</div>';
@@ -17224,7 +17244,14 @@ NX.cats = (function () {
             : '<button class="btn xs danger" data-cat-del="' + cur.id + '">' + NX.icon('trash') + NX.esc(NX.t('a.delete')) + '</button>') +
           '</div>';
       } else {
-        foot = '<div class="cat-actbar"><button class="btn sm primary" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button></div>';
+        /* في الشاشة الأولى: إن كان قسم محدّداً نعرض إضافة داخله مباشرة */
+        const selCat = (NX.ref.prodCat && NX.ref.prodCat !== '__none__') ? byId(NX.ref.prodCat) : null;
+        foot = '<div class="cat-actbar">' +
+          (selCat
+            ? '<button class="btn sm primary" data-cat-addsel="' + selCat.id + '">' + NX.icon('plus') + NX.esc(NX.t('cat.addInside', { name: nmOf(selCat) })) + '</button>' +
+              '<button class="btn xs" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button>'
+            : '<button class="btn sm primary" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button>') +
+          '</div>';
       }
     }
 
@@ -17244,6 +17271,7 @@ NX.cats = (function () {
       const node = byId(id);
       if (!node) return;
       NX.ref.catDrillId = node.id;
+      NX.ref.catDrillName = node.nameAr;
       NX.ref.prodCat = node.id;
       NX.ref.prodCatName = node.nameAr;
       NX.ref.catBrand = '';
