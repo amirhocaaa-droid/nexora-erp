@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.19 — حماية الشجرة: لا رجوع للإعدادات القديمة', 'Version 5.19 — tree guard: old settings never return'],
+    'app.ver': ['الإصدار 5.20 — زر إعادة بناء التصنيفات من جديد', 'Version 5.20 — rebuild categories button'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1899,6 +1899,10 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
     'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
     'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
+    'cat.rebuild': ['حذف التصنيفات وإعادة بنائها', 'Delete & rebuild categories'],
+    'cat.rebuildHint': ['يحذف كل التصنيفات الحالية ويبني الشجرة من جديد: قطع كبيرة · قطع صغيرة · شاشات · اكسسوارات. المنتجات لا تُحذف، ترجع بلا تصنيف.', 'Deletes all categories and rebuilds: 4 root sections. Products are kept, unassigned.'],
+    'cat.rebuildQ': ['سيُحذف كل التصنيفات الحالية (بلا رجعة) وتُبنى الشجرة من جديد بأربعة أقسام. المنتجات تبقى كما هي بلا تصنيف. متابعة؟', 'All current categories will be deleted and the tree rebuilt with four sections. Products stay, unassigned. Continue?'],
+    'cat.rebuilt': ['تم حذف التصنيفات وبناء الشجرة من جديد (٤ أقسام)', 'Categories deleted and tree rebuilt (4 sections)'],
     'cat.guardNote': ['الشجرة محمية: أي تصنيف من نسخة قديمة أو مزامنة قديمة يُحذف تلقائياً ولا يعود.', 'Protected tree: categories from old copies or old syncs are removed automatically and never return.'],
     'cat.repair': ['إصلاح التصنيفات', 'Repair categories'],
     'cat.repairHint': ['يدمج التصنيفات المكرّرة، يعيد ربط التصنيفات المعلّقة، ويصحّح المستويات والترتيب — مع الحفاظ على كل المنتجات.',
@@ -3337,7 +3341,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.19';
+NX.APP_VERSION = '5.20';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -16166,7 +16170,7 @@ NX.cats = (function () {
   const L = 4;                        /* عدد المستويات */
   /* بصمة الشجرة: كل عقدة تُنشأ بعد إعادة البناء تحمل هذه البصمة.
      أي عقدة قديمة (بلا بصمة) تُحذف عند كل تحميل أو مزامنة — فلا ترجع الشجرة القديمة أبداً. */
-  const TREE_EPOCH = '4roots-5.18';
+  const TREE_EPOCH = '4roots-5.20';
   const T = () => (NX.state.categories = NX.state.categories || []);
 
   /* ---------- الشجرة الافتراضية (٤ مستويات) ---------- */
@@ -17024,6 +17028,7 @@ NX.cats = (function () {
         '<button class="btn xs" data-cat-fw="1" title="' + NX.esc(NX.t('fw.hint')) + '">' + NX.icon('search') + NX.esc(NX.t('fw.btn')) + '</button>' +
         '<button class="btn xs" data-cat-repair="1" title="' + NX.esc(NX.t('cat.repairHint')) + '">' + NX.icon('settings') + NX.esc(NX.t('cat.repair')) + '</button>' +
         (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
+        '<button class="btn xs danger" data-cat-rebuild="1" title="' + NX.esc(NX.t('cat.rebuildHint')) + '">' + NX.icon('trash') + NX.esc(NX.t('cat.rebuild')) + '</button>' +
         '</div>' : '') +
       '<div class="cat-foot mini text-muted">' + NX.icon('check') + ' ' + NX.esc(NX.t('cat.guardNote')) + '</div>';
 
@@ -17065,6 +17070,16 @@ NX.cats = (function () {
         if (!ids.length) return NX.toast(NX.t('cat.noRows'), 'warn');
         const ok = await NX.confirm({ message: NX.t('cat.assignQ', { n: ids.length }), body: pathText(NX.ref.prodCat) });
         if (ok) { assign(ids, NX.ref.prodCat); NX.toast(NX.t('cat.assigned', { n: ids.length }), 'ok'); NX.render(); }
+        return;
+      }
+      const rb = e.target.closest('[data-cat-rebuild]');
+      if (rb) {
+        if (!manage) return;
+        const ok = await NX.confirm({ message: NX.t('cat.rebuildQ'), body: NX.t('cat.rebuildHint') });
+        if (!ok) return;
+        rebuildFour(true);
+        NX.toast(NX.t('cat.rebuilt'), 'ok');
+        NX.render();
         return;
       }
       const rst = e.target.closest('[data-cat-restore]');
@@ -17469,7 +17484,7 @@ NX.cats = (function () {
      ------------------------------------------------------------ */
   function rebuildFour(force) {
     const meta = NX.state.meta = NX.state.meta || {};
-    if (!force && meta.catsV2 === '4') return 0;
+    if (!force && meta.catsV2 === TREE_EPOCH) return 0;
     const old = T().slice();
     NX.state.catBackup = {
       at: new Date().toISOString(),
@@ -17488,7 +17503,7 @@ NX.cats = (function () {
     /* بذر الجذور الأربعة */
     meta.catRemoved = {};
     ensureSeed();
-    meta.catsV2 = '4';
+    meta.catsV2 = TREE_EPOCH;
     meta.catsBuiltAt = new Date().toISOString();
     /* لا تصنيف تلقائي بعد إعادة البناء: المنتجات تبقى بلا تصنيف كما طلب المالك */
     meta.fwVersion = NX.APP_VERSION;
