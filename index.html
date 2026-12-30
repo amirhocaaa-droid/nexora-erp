@@ -1142,7 +1142,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.18 — شجرة تصنيفات جديدة بأربعة أقسام', 'Version 5.18 — new 4-section category tree'],
+    'app.ver': ['الإصدار 5.19 — حماية الشجرة: لا رجوع للإعدادات القديمة', 'Version 5.19 — tree guard: old settings never return'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1899,6 +1899,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'fw.done': ['تم تصنيف {n} منتج', '{n} products classified'],
     'fw.nothing': ['اختر تصنيفاً لكلمة واحدة على الأقل', 'Pick a category for at least one word'],
     'fw.more': ['و{n} كلمة أخرى — استخدم البحث للوصول إليها', '{n} more words — use search to reach them'],
+    'cat.guardNote': ['الشجرة محمية: أي تصنيف من نسخة قديمة أو مزامنة قديمة يُحذف تلقائياً ولا يعود.', 'Protected tree: categories from old copies or old syncs are removed automatically and never return.'],
     'cat.repair': ['إصلاح التصنيفات', 'Repair categories'],
     'cat.repairHint': ['يدمج التصنيفات المكرّرة، يعيد ربط التصنيفات المعلّقة، ويصحّح المستويات والترتيب — مع الحفاظ على كل المنتجات.',
       'Merges duplicate categories, re-attaches orphaned ones, and fixes levels and order — keeping all products.'],
@@ -2431,6 +2432,18 @@ NX.icon = function (name) {
     send: '<path d="m21 3-9.5 18-2.4-7.1L2 11.5Z"/><path d="m21 3-9.9 10.9"/>'
   };
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (P[name] || P.info) + '</svg>';
+};
+
+/* ---------- هل الملف المفتوح أقدم من بيانات المستخدم؟ ----------
+   يحدث عند بقاء التبويب/الكاش على ملف قديم بعد تحديث الموقع.
+   في هذه الحالة نمنع أي «ترحيل» أو بذر للشجرة كي لا ترجع الإعدادات القديمة. */
+NX.versionNum = function (v) {
+  return String(v || '0').split('.').map(x => parseInt(x, 10) || 0).reduce((a, b) => a * 1000 + b, 0);
+};
+NX.isStaleBuild = function () {
+  const v = (NX.DB && NX.DB.loadedVersion) || (NX.state && NX.state.meta && NX.state.meta.appVersion);
+  if (!v) return false;
+  return NX.versionNum(v) > NX.versionNum(NX.APP_VERSION);
 };
 
 
@@ -3324,7 +3337,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.18';
+NX.APP_VERSION = '5.19';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -3454,6 +3467,8 @@ NX.DB = (function () {
     snapKeys().forEach(k => { const raw = NX.Store.get(k); if (raw) cands.push({ key: k, raw }); });
 
     let best = null;
+    /* إصدار البيانات المحمّلة (قبل أي حفظ) — أساس كشف الملفات القديمة */
+    NX.DB.loadedVersion = '';
     cands.forEach(c => {
       const st = parseState(c.raw);
       if (!st) return;
@@ -3462,6 +3477,7 @@ NX.DB = (function () {
     });
 
     if (!best) return null;
+    NX.DB.loadedVersion = (best.st.meta && best.st.meta.appVersion) || '';
     if (best.key !== NX.DB_KEY) adoptedFrom = best.key;
     lastRaw = best.key === NX.DB_KEY ? best.raw : '';
     return best.st;
@@ -3507,6 +3523,7 @@ NX.DB = (function () {
   function restoreSnapshot(key) {
     const st = parseState(NX.Store.get(key));
     if (!st) return false;
+    NX.DB.loadedVersion = (st.meta && st.meta.appVersion) || '';
     NX.state = st;
     lastRaw = '';
     save();
@@ -3518,6 +3535,8 @@ NX.DB = (function () {
     if (!st) return { ok: false };
     st.meta.updatedAt = new Date().toISOString();
     st.meta.saveCount = (st.meta.saveCount || 0) + 1;
+    /* بصمة الإصدار الذي كتب البيانات — لكشف الملفات القديمة المفتوحة */
+    st.meta.appVersion = NX.APP_VERSION;
     const raw = JSON.stringify(st);
     if (raw === lastRaw) return { ok: true, skipped: true };
     /* النسخة الواسعة أولاً (بلا حد عملي) — ثم نسخة سريعة في متصفح للبدء الفوري */
@@ -4104,6 +4123,7 @@ NX.boot = function () {
         NX.state = wide;
         NX.meta = wide.meta;
         NX.DB.mode = 'idb';
+        if (NX.cats && NX.cats.enforceEpoch) { try { NX.cats.enforceEpoch(true); } catch (e) { } }
         if (NX.render && NX.session) NX.render();
       }
     }).catch(() => { });
@@ -6255,6 +6275,20 @@ NX.startApp = function () {
         ? 'المتصفح يمنع التخزين داخل إطار المعاينة. كل الوظائف تعمل، لكن البيانات تُحفظ في الذاكرة فقط. نزّل الملف وافتحه مباشرة، أو استخدم النسخ الاحتياطي JSON.'
         : 'Storage is blocked inside the preview frame. Everything works, but data is memory-only. Download the file and open it directly, or use JSON backup.') + '</div></div>';
     document.querySelector('.content').prepend(note);
+  } else if (NX.isStaleBuild && NX.isStaleBuild()) {
+    /* الملف المفتوح أقدم من البيانات — لا نسمح له بإرجاع الإعدادات القديمة */
+    const note = document.createElement('div');
+    note.className = 'alert a-err';
+    note.setAttribute('data-stale-build', '1');
+    note.setAttribute('style', 'position:fixed;inset-inline:0;top:0;z-index:9999;margin:0;border-radius:0;box-shadow:0 2px 14px rgba(0,0,0,.25);align-items:flex-start');
+    note.innerHTML = NX.icon('alert') + '<div style="flex:1"><b>' +
+      (NX.lang === 'ar' ? 'أنت تفتح نسخة قديمة من الملف (' + NX.APP_VERSION + ') وبياناتك من إصدار أحدث (' + (NX.DB.loadedVersion || NX.state.meta.appVersion || '') + ').' : 'You are running an old build (' + NX.APP_VERSION + ') but your data is from a newer version (' + (NX.DB.loadedVersion || NX.state.meta.appVersion || '') + ').') + '</b>' +
+      '<div class="mini">' + (NX.lang === 'ar'
+        ? 'أغلق الصفحة، ارفع ملف الإصدار الجديد، ثم افتحها بنافذة متخفّية واعمل تحديث قوي (Ctrl + F5). هذه النسخة لن تغيّر التصنيفات.'
+        : 'Close the page, upload the new build, then open it in a private window and hard-refresh (Ctrl + F5). This build will not touch categories.') + '</div></div>' +
+      '<button class="btn xs" data-stale-x="1" style="flex:0 0 auto">✕</button>';
+    document.body.appendChild(note);
+    note.querySelector('[data-stale-x]').onclick = () => note.remove();
   } else if (NX.DB.recovered) {
     /* بيانات من إصدار سابق أو من لقطة داخلية — أُعيدت تلقائياً */
     const note = document.createElement('div');
@@ -13595,7 +13629,8 @@ NX.sync = (function () {
     if (!remote || !remote.meta) throw new Error('BAD_REMOTE');
     const before = JSON.stringify(NX.state);
     NX.state = mergeState(NX.state, remote);
-    /* بعد الدمج: دمج أي تصنيفات مكرّرة نتجت عن اختلاف المعرفات بين الأجهزة */
+    /* بعد الدمج: اطرد أي تصنيف من نسخة قديمة، ثم ادمج المكرّر */
+    if (NX.cats && NX.cats.enforceEpoch) { try { NX.cats.enforceEpoch(true); } catch (e) { } }
     if (NX.cats && NX.cats.repairTree) { try { NX.cats.repairTree(); } catch (e) { } }
     NX.DB.save();
     return before === JSON.stringify(NX.state) ? 0 : 1;
@@ -13735,6 +13770,9 @@ NX.sync = (function () {
     NX.state = remote;
     NX.state.meta = Object.assign(NX.DB.defaultMeta(), NX.state.meta);
     NX.state.meta.lastBackup = NX.state.meta.lastBackup || null;
+    /* نسخة الجهاز القديمة لا تُرجع الشجرة القديمة */
+    if (NX.cats && NX.cats.rebuildFour) { try { NX.cats.rebuildFour(); } catch (e) { } }
+    if (NX.cats && NX.cats.enforceEpoch) { try { NX.cats.enforceEpoch(true); } catch (e) { } }
     if (NX.cats && NX.cats.repairTree) { try { NX.cats.repairTree(); } catch (e) { } }
     NX.DB.save();
   }
@@ -16126,6 +16164,9 @@ NX.chat = (function () {
    ============================================================ */
 NX.cats = (function () {
   const L = 4;                        /* عدد المستويات */
+  /* بصمة الشجرة: كل عقدة تُنشأ بعد إعادة البناء تحمل هذه البصمة.
+     أي عقدة قديمة (بلا بصمة) تُحذف عند كل تحميل أو مزامنة — فلا ترجع الشجرة القديمة أبداً. */
+  const TREE_EPOCH = '4roots-5.18';
   const T = () => (NX.state.categories = NX.state.categories || []);
 
   /* ---------- الشجرة الافتراضية (٤ مستويات) ---------- */
@@ -16296,7 +16337,7 @@ NX.cats = (function () {
     const rec = {
       id: NX.uid('cat'), nameAr: String(nameAr || '').trim(), nameEn: String(nameEn || nameAr || '').trim(),
       parentId: parentId || '', level, order: NX.numOr(order, 0), active: true, demo: false,
-      createdAt: new Date().toISOString()
+      epoch: TREE_EPOCH, createdAt: new Date().toISOString()
     };
     T().push(rec);
     return rec;
@@ -16983,7 +17024,8 @@ NX.cats = (function () {
         '<button class="btn xs" data-cat-fw="1" title="' + NX.esc(NX.t('fw.hint')) + '">' + NX.icon('search') + NX.esc(NX.t('fw.btn')) + '</button>' +
         '<button class="btn xs" data-cat-repair="1" title="' + NX.esc(NX.t('cat.repairHint')) + '">' + NX.icon('settings') + NX.esc(NX.t('cat.repair')) + '</button>' +
         (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
-        '</div>' : '');
+        '</div>' : '') +
+      '<div class="cat-foot mini text-muted">' + NX.icon('check') + ' ' + NX.esc(NX.t('cat.guardNote')) + '</div>';
 
     const qi = box.querySelector('#catQ');
     if (qi) qi.addEventListener('input', e => {
@@ -17383,12 +17425,41 @@ NX.cats = (function () {
         let rec = children(parentId).find(c => c.nameAr === ar) || children(parentId).find(c => normName(c.nameAr) === normName(ar));
         if (!rec) { rec = addNode(ar, en, parentId, i); n++; }
         else if (rec.nameAr !== ar) { rec.nameAr = ar; if (en) rec.nameEn = en; }
+        rec.epoch = TREE_EPOCH;
         if (kids.length) walk(kids, rec.id, fullPath);
       });
     };
     walk(LEGACY_TREE, '', []);
     NX.DB.save();
     return n;
+  }
+
+  /* ---------- حارس الشجرة: يمنع رجوع أي تصنيف من الإصدار القديم ----------
+     • الجذور الأربعة الحالية تُعتمد وتُوسم بالبصمة
+     • أي عقدة بلا بصمة (قديمة، أو جاءت من مزامنة جهاز لم يُحدَّث) تُحذف بشاهد
+     • المنتجات المرتبطة بها تُفكّ (بلا تصنيف) — لا تُحذف
+     يعمل عند كل تحميل، وبعد كل مزامنة، وبعد استعادة نسخة احتياطية.
+     ------------------------------------------------------------ */
+  function enforceEpoch(silent) {
+    const cats = T();
+    if (!cats.length) return 0;
+    const rootNames = DEFAULT_TREE.map(n => normName(typeof n === 'string' ? n : n[0]));
+    /* الجذور الأربعة تُعتمد */
+    cats.forEach(c => {
+      if (!c.parentId && rootNames.indexOf(normName(c.nameAr)) >= 0) c.epoch = TREE_EPOCH;
+    });
+    const byIdMap = {};
+    cats.forEach(c => { byIdMap[c.id] = c; });
+    const dead = cats.filter(c => c.epoch !== TREE_EPOCH);
+    /* لا نحذف أباً وابنه معاً مرتين — الحذف بالمعرّف مرة واحدة */
+    if (!dead.length) return 0;
+    const deadIds = dead.map(c => c.id);
+    (NX.state.products || []).forEach(p => { if (deadIds.indexOf(p.catId) >= 0) p.catId = ''; });
+    deadIds.forEach(id => { if (NX.DB.remove) NX.DB.remove('categories', id, { silent: true }); });
+    NX.state.categories = T().filter(c => deadIds.indexOf(c.id) < 0);
+    NX.DB.save();
+    if (!silent) NX.DB.log('categories', 'guard', '', 'حُذف ' + deadIds.length + ' تصنيفاً من نسخة قديمة');
+    return deadIds.length;
   }
 
   /* ---------- إعادة بناء الشجرة من الصفر: أربعة جذور بلا فروع ----------
@@ -17419,30 +17490,37 @@ NX.cats = (function () {
     ensureSeed();
     meta.catsV2 = '4';
     meta.catsBuiltAt = new Date().toISOString();
+    /* لا تصنيف تلقائي بعد إعادة البناء: المنتجات تبقى بلا تصنيف كما طلب المالك */
+    meta.fwVersion = NX.APP_VERSION;
     NX.DB.save();
     NX.DB.log('categories', 'rebuild', '', 'شجرة جديدة: ' + T().map(c => c.nameAr).join(' · ') + ' · منتجات بلا تصنيف: ' + (NX.state.catBackup.products || []).length);
     return 1;
   }
 
   function init() {
+    /* ملف قديم مفتوح فوق بيانات أحدث → لا نلمس الشجرة إطلاقاً */
+    if (NX.isStaleBuild && NX.isStaleBuild()) return 0;
     /* إعادة بناء لمرة واحدة: أربعة جذور فارغة */
     if (rebuildFour()) return 1;
+    /* حارس: لا عودة لأي تصنيف قديم (من مزامنة أو نسخة احتياطية) */
+    const purged = enforceEpoch(true);
+    if (purged) { NX.state.meta.fwVersion = NX.APP_VERSION; NX.DB.save(); }
     const renamed = renameLegacySplit();
     const fixedTree = repairTree();
     applyRemovals();
     const added = ensureSeed();
-    const moved = migrateSplit() + renamed + firstWordPass();
+    const moved = migrateSplit() + renamed + (purged ? 0 : firstWordPass());
     if (added) {
       const n = classifyAll();
       NX.state.meta.catsSeeded = NX.APP_VERSION;
       NX.DB.save();
       if (n) NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
     } else if (moved) NX.DB.save();
-    return added || moved || fixedTree.merged || fixedTree.orphans || fixedTree.levels;
+    return added || moved || purged || fixedTree.merged || fixedTree.orphans || fixedTree.levels;
   }
 
   return {
-    L, DEFAULT_TREE, LEGACY_TREE, seedLegacy, rebuildFour,
+    L, DEFAULT_TREE, LEGACY_TREE, TREE_EPOCH, seedLegacy, rebuildFour, enforceEpoch,
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
