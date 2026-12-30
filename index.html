@@ -587,38 +587,43 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
 .cat-row.on .cat-ops{display:flex}
 
 /* ---------- شجرة التصنيفات: تنقّل بنمط اكسترا ---------- */
-.cat-navline{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cat-back{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--brand);font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px;border-radius:7px}
+.cat-top{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.cat-navline{display:flex;align-items:center;gap:10px}
+.cat-title{font-size:15.5px;font-weight:800;letter-spacing:-.2px;color:var(--ink)}
+.cat-back{display:inline-flex;align-items:center;gap:3px;border:0;background:transparent;color:var(--brand);font-size:12px;font-weight:700;cursor:pointer;padding:3px 6px;border-radius:8px}
 .cat-back:hover{background:var(--brand-soft)}
-.cat-back svg{width:13px;height:13px;transform:scaleX(-1)}
-.cat-title{font-size:13.5px;font-weight:800}
-.cat-crumb{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6;word-break:break-word}
+.cat-back i{font-style:normal;font-size:15px;line-height:1;opacity:.75;margin-top:-1px}
+.cat-sp{flex:1}
+.cat-sbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--muted);cursor:pointer;padding:0}
+.cat-sbtn svg{width:14px;height:14px}
+.cat-sbtn:hover,.cat-sbtn.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.cat-crumb{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.6;word-break:break-word}
 .cat-crumb .link{color:var(--brand);cursor:pointer;font-weight:600}
 .cat-crumb .cur{font-weight:800;color:var(--ink)}
 .cat-crumb i{font-style:normal;opacity:.5;margin:0 2px}
-.cat-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;cursor:pointer;
-  padding:11px 10px;border-radius:9px;text-align:start;color:var(--ink);font-size:12.5px;line-height:1.4}
+.cat-item{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;
+  padding:15px 14px;text-align:start;color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.35;border-radius:0}
 .cat-item:hover{background:var(--panel-2)}
 .cat-item.on{background:var(--brand-soft);color:var(--brand);font-weight:800}
 .cat-item-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal}
-.cat-item-n{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
-.cat-item.on .cat-item-n{background:var(--panel);border-color:transparent;color:var(--brand)}
-.cat-chev{width:14px;flex:0 0 14px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+.cat-chev{width:16px;flex:0 0 16px;text-align:center;color:var(--muted,#8a8f98);font-size:15px;font-weight:400;line-height:1}
+.cat-item:hover .cat-chev,.cat-item.on .cat-chev{color:var(--brand)}
 .cat-chev.ghost{visibility:hidden}
-.cat-item.all{border-bottom:1px solid var(--line);border-radius:9px;font-weight:700}
-.cat-item.none{opacity:.9}
-.cat-item.brand{color:var(--brand);font-weight:700}
-.cat-brands{display:flex;flex-wrap:wrap;gap:5px;padding:2px 8px 8px}
-.cat-chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 9px;font-size:11px;cursor:pointer;color:var(--ink-2)}
+.cat-item.all{font-weight:700}
+.cat-item.none{color:var(--ink-2)}
+.cat-item.brand{color:var(--brand);font-weight:700;border-bottom:1px solid var(--line)}
+.cat-item.search{font-size:12.5px}
+.cat-brands{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 10px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.cat-chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:11.5px;cursor:pointer;color:var(--ink-2)}
 .cat-chip:hover{border-color:var(--brand);color:var(--brand)}
 .cat-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.cat-chip b{font-weight:800;opacity:.75;font-size:10px}
-.cat-hint{font-size:11px;color:var(--muted);padding:10px;text-align:center;line-height:1.6}
-.cat-actbar{display:flex;gap:6px;align-items:center;padding:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cat-hint{font-size:11.5px;color:var(--muted);padding:16px 12px;text-align:center;line-height:1.7}
+.cat-actbar{display:flex;gap:6px;align-items:center;padding:9px 10px;border-top:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
 .cat-actbar .btn{flex:0 0 auto}
 .cat-lock2{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(16,185,129,.12);color:var(--pos,#10b981)}
 .cat-lock2 svg{width:13px;height:13px}
-.cat-body{padding-top:2px}
+.cat-body{padding-top:0}
+.cat-body .cat-item:last-child{border-bottom:0}
 
 </style>
 </head>
@@ -1196,7 +1201,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.28 — تصنيفات بنمط اكسترا (تنقّل + عودة + ماركات)', 'Version 5.28 — eXtra-style category navigation'],
+    'app.ver': ['الإصدار 5.29 — تصنيفات اكسترا نظيفة: بلا أرقام، بحث بأيقونة، أدوات الصيانة في Ctrl+K', 'Version 5.29 — clean eXtra categories: no counters, search icon, maintenance in Ctrl+K'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1939,6 +1944,9 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.showAllAll': ['عرض كل المنتجات', 'View all products'],
     'cat.byBrand': ['تسوق حسب الماركة', 'Shop by brand'],
     'cat.emptyHere': ['لا توجد تصنيفات داخلية بعد — أضف تصنيفاً بالزر أدناه', 'No sub-categories yet — add one with the button below'],
+    'cat.allBrands': ['كل الماركات', 'All brands'],
+    'cat.noDeeper': ['لا توجد أقسام أعمق — المنتجات تظهر في الجدول', 'No deeper sections — products are shown in the table'],
+    'cat.maint': ['صيانة التصنيفات', 'Category maintenance'],
     'cat.expand': ['فتح القسم', 'Expand'],
     'cat.collapse': ['إغلاق القسم', 'Collapse'],
     'cat.addSub': ['إضافة تصنيف داخل هذا القسم', 'Add a category inside this section'],
@@ -3415,7 +3423,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.28';
+NX.APP_VERSION = '5.29';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -7774,6 +7782,10 @@ NX.page('products', {
       }
     }
 
+    /* فلتر الماركة القادم من «تسوق حسب الماركة» في لوحة التصنيفات */
+    const brandSel = String(NX.ref.catBrand || '').trim();
+    if (brandSel) rows = rows.filter(r => String(r.brand || '').trim() === brandSel);
+
     view.innerHTML = NX.header(NX.t('prod.title'), NX.t('prod.sub'),
       '<button class="btn" id="btnPriceLog">' + NX.icon('history') + NX.t('pl.title') + '</button>' +
       (NX.canExport() ? '<button class="btn" id="btnExportP">' + NX.icon('download') + NX.t('a.exportExcel') + '</button>' : '') +
@@ -11870,6 +11882,15 @@ NX.page('accounting', {
     out.push({ id: 'act:alerts', group: NX.t('cmd.actions'), icon: 'alert', label: NX.t('al.title'), run: () => NX.openAlerts() });
     out.push({ id: 'act:backup', group: NX.t('cmd.actions'), icon: 'download', label: NX.t('cmd.export'), run: () => { NX.download('nexora-backup-' + NX.today() + '.json', NX.DB.exportJSON(), 'application/json'); NX.toast(NX.t('msg.exported'), 'ok'); } });
     out.push({ id: 'act:short', group: NX.t('cmd.actions'), icon: 'info', label: NX.t('sc.title'), run: () => NX.showShortcuts() });
+    /* صيانة التصنيفات: نُقلت من شاشة التصنيفات إلى لوحة الأوامر (Ctrl+K) */
+    if (NX.canManage('products') && NX.cats) {
+      out.push({ id: 'cat:auto', group: NX.t('cat.maint'), icon: 'layers', label: NX.t('cat.auto'), run: () => NX.cats.uiAuto() });
+      out.push({ id: 'cat:fw', group: NX.t('cat.maint'), icon: 'search', label: NX.t('fw.btn'), run: () => NX.cats.firstWordModal() });
+      out.push({ id: 'cat:repair', group: NX.t('cat.maint'), icon: 'settings', label: NX.t('cat.repair'), run: () => NX.cats.uiRepair() });
+      out.push({ id: 'cat:rebuild', group: NX.t('cat.maint'), icon: 'trash', label: NX.t('cat.rebuild'), run: () => NX.cats.uiRebuild() });
+      if (NX.cats.removedCount()) out.push({ id: 'cat:restore', group: NX.t('cat.maint'), icon: 'backup', label: NX.t('cat.restore', { n: NX.cats.removedCount() }), run: () => NX.cats.uiRestore() });
+      out.push({ id: 'cat:assign', group: NX.t('cat.maint'), icon: 'check', label: NX.t('cat.assignShown'), run: () => NX.cats.uiAssignShown() });
+    }
     return out;
   };
 
@@ -17115,91 +17136,87 @@ NX.cats = (function () {
 
   /* ---------- شجرة التصنيفات: تنقّل شاشة بشاشة (نمط اكسترا) ----------
      • مستوى واحد ظاهر في كل مرة، مع «العودة» ومسار في الأعلى
-     • أول سطر: «عرض كل …» ثم «تسوق حسب الماركة» ثم الفروع بأسهم ‹
-     • زر «إضافة تصنيف هنا» أسفل الشاشة (للمدير فقط)
+     • السطر الأول: «عرض كل …» ثم «تسوق حسب الماركة» ثم الفروع بأسهم ‹
+     • بلا أعداد وبلا أدوات صيانة: الشاشة للتنقّل فقط
+     • «عرض كل …» والماركة يُفلتران جدول المنتجات المجاور فوراً
      ------------------------------------------------------------ */
   function renderTree(box, opts) {
     if (!box) return;
-    const cntMap = counts();
-    const total = (NX.state.products || []).length;
-    const none = unassigned().length;
-    const q = String(NX.ref.catQ || '').trim();
     const manage = NX.canManage('products');
+    const q = String(NX.ref.catQ || '').trim();
+    const qOpen = !!NX.ref.catSearchOpen || !!q;
 
     let curId = NX.ref.catDrillId || '';
-    if (curId && !byId(curId)) { curId = NX.ref.catDrillId = ''; }
+    if (curId && !byId(curId)) curId = NX.ref.catDrillId = '';
     const cur = curId ? byId(curId) : null;
     const trail = cur ? path(cur.id) : [];
     const kids = children(cur ? cur.id : '');
     const nmOf = c => (NX.lang === 'ar' ? c.nameAr : (c.nameEn || c.nameAr));
-    const cnt = id => NX.num(cntMap[id] || 0, 0);
+    const titleTxt = cur ? nmOf(cur) : NX.t('cat.title');
 
-    const item = (attrs, label, count, cls, chev) =>
+    const row = (attrs, label, cls, chev) =>
       '<button class="cat-item ' + (cls || '') + '" ' + attrs + '>' +
-        '<span class="cat-item-nm">' + NX.esc(label) + '</span>' +
-        '<span class="cat-item-n">' + count + '</span>' +
-        (chev ? '<span class="cat-chev">‹</span>' : '<span class="cat-chev ghost"></span>') +
+        '<span class="cat-item-nm">' + label + '</span>' +
+        (chev ? '<span class="cat-chev">‹</span>' : '') +
       '</button>';
 
-    /* ---------- أعلى الشاشة: عودة + عنوان + مسار + بحث ---------- */
-    let head = '<div class="cat-top">' +
-      '<div class="cat-navline">' +
-        (cur ? '<button class="cat-back" data-drill-back="1">' + NX.icon('backup') + '<span>' + NX.esc(NX.t('cat.back')) + '</span></button>' : '<span></span>') +
-        '<b class="cat-title">' + NX.esc(cur ? nmOf(cur) : NX.t('cat.title')) + '</b>' +
+    /* ---------- أعلى الشاشة: العنوان (يمين) + العودة + أيقونة البحث ---------- */
+    let head = '<div class="cat-top"><div class="cat-navline">' +
+      '<b class="cat-title">' + NX.esc(titleTxt) + '</b>' +
+      (cur ? '<button class="cat-back" data-drill-back="1">' + NX.esc(NX.t('cat.back')) + '<i>›</i></button>' : '') +
+      '<span class="cat-sp"></span>' +
+      (manage || true ? '<button class="cat-sbtn' + (qOpen ? ' on' : '') + '" data-cat-search="1" title="' + NX.esc(NX.t('cat.search')) + '">' + NX.icon('search') + '</button>' : '') +
       '</div>' +
       (trail.length > 1 ? '<div class="cat-crumb">' + trail.map((c, i) =>
         '<span data-drill="' + (i === trail.length - 1 ? '' : c.id) + '" class="' + (i === trail.length - 1 ? 'cur' : 'link') + '">' + NX.esc(nmOf(c)) + '</span>'
       ).join(' <i>›</i> ') + '</div>' : '') +
-      '<input class="inp sm mt8" id="catQ" placeholder="' + NX.esc(NX.t('cat.search')) + '" value="' + NX.esc(NX.ref.catQ || '') + '">' +
+      (qOpen ? '<input class="inp sm mt8" id="catQ" autocomplete="off" placeholder="' + NX.esc(NX.t('cat.search')) + '" value="' + NX.esc(NX.ref.catQ || '') + '">' : '') +
       '</div>';
 
     /* ---------- جسم الشاشة ---------- */
     let body = '<div class="cat-body">';
 
     if (q) {
-      /* نتائج البحث مسطّحة مع المسار الكامل */
-      const hits = T().filter(c => ((c.nameAr || '') + ' ' + (c.nameEn || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 50);
+      const hits = T().filter(c => ((c.nameAr || '') + ' ' + (c.nameEn || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 60);
       body += hits.length
-        ? hits.map(c => item('data-drill="' + c.id + '"', pathText(c.id), cnt(c.id), 'search', true)).join('')
+        ? hits.map(c => row('data-drill="' + c.id + '"', NX.esc(pathText(c.id)), 'search', true)).join('')
         : '<div class="cat-hint">' + NX.esc(NX.t('cat.noMatch')) + '</div>';
-      body += '</div>';
     } else if (!cur) {
-      /* المستوى الأول: الأقسام الأربعة */
-      body += item('data-showall=""', NX.t('cat.showAllAll'), NX.num(total, 0), 'all' + (!NX.ref.prodCat ? ' on' : ''), false);
-      body += kids.map(c => item('data-drill="' + c.id + '"', nmOf(c), cnt(c.id), 'root' + (NX.ref.prodCat === c.id ? ' on' : ''), kids.length > 0 || true)).join('');
-      body += item('data-none="1"', NX.t('cat.unassigned'), NX.num(none, 0), 'none' + (NX.ref.prodCat === '__none__' ? ' on' : ''), false);
-      body += '</div>';
+      /* المستوى الأول: عرض الكل + الأقسام الأربعة + بدون تصنيف */
+      body += row('data-showall=""', NX.esc(NX.t('cat.showAllAll')), 'all' + (!NX.ref.prodCat ? ' on' : ''), false);
+      body += kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'root' + (NX.ref.prodCat === c.id ? ' on' : ''), true)).join('');
+      body += row('data-none="1"', NX.esc(NX.t('cat.unassigned')), 'none' + (NX.ref.prodCat === '__none__' ? ' on' : ''), false);
     } else {
-      /* داخل تصنيف */
-      const n = cntMap[cur.id] || 0;
-      body += item('data-showall="' + cur.id + '"', NX.t('cat.showAll', { name: nmOf(cur) }), NX.num(n, 0), 'all' + (NX.ref.prodCat === cur.id ? ' on' : ''), false);
+      /* داخل قسم */
+      body += row('data-showall="' + cur.id + '"', NX.esc(NX.t('cat.showAll', { name: nmOf(cur) })), 'all' + (NX.ref.prodCat === cur.id ? ' on' : ''), false);
 
       const brs = brandsUnder(cur.id);
       if (brs.length) {
-        const open = !!NX.ref.catBrandOpen;
+        const open = !!NX.ref.catBrandOpen || !!NX.ref.catBrand;
         body += '<button class="cat-item brand' + (NX.ref.catBrand ? ' on' : '') + '" data-brand-toggle="1">' +
           '<span class="cat-item-nm">' + NX.esc(NX.t('cat.byBrand')) + (NX.ref.catBrand ? ' · ' + NX.esc(NX.ref.catBrand) : '') + '</span>' +
-          '<span class="cat-item-n">' + NX.num(brs.length, 0) + '</span>' +
           '<span class="cat-chev">' + (open ? '▾' : '‹') + '</span></button>';
         if (open) {
-          body += '<div class="cat-brands">' + brs.slice(0, 30).map(b =>
-            '<button class="cat-chip' + (NX.ref.catBrand === b.name ? ' on' : '') + '" data-brand="' + NX.esc(b.name) + '">' + NX.esc(b.name) + ' <b>' + NX.num(b.n, 0) + '</b></button>'
-          ).join('') + '</div>';
+          body += '<div class="cat-brands">' +
+            '<button class="cat-chip' + (!NX.ref.catBrand ? ' on' : '') + '" data-brand="">' + NX.esc(NX.t('cat.allBrands')) + '</button>' +
+            brs.slice(0, 40).map(b =>
+              '<button class="cat-chip' + (NX.ref.catBrand === b.name ? ' on' : '') + '" data-brand="' + NX.esc(b.name) + '">' + NX.esc(b.name) + '</button>'
+            ).join('') + '</div>';
         }
       }
 
       body += kids.length
-        ? kids.map(c => item('data-drill="' + c.id + '"', nmOf(c), cnt(c.id), 'branch' + (NX.ref.prodCat === c.id ? ' on' : ''), true)).join('')
-        : '<div class="cat-hint">' + NX.esc(NX.t('cat.emptyHere')) + '</div>';
-      body += '</div>';
+        ? kids.map(c => row('data-drill="' + c.id + '"', NX.esc(nmOf(c)), 'branch' + (NX.ref.prodCat === c.id ? ' on' : ''), true)).join('')
+        : '<div class="cat-hint">' + NX.esc(manage ? NX.t('cat.emptyHere') : NX.t('cat.noDeeper')) + '</div>';
     }
+    body += '</div>';
 
-    /* ---------- أسفل الشاشة: إجراءات التصنيف الحالي ---------- */
+    /* ---------- أسفل الشاشة: إدارة القسم الحالي (للمدير فقط) ---------- */
     let foot = '';
     if (manage) {
       if (cur) {
         const locked = isCore(cur);
-        foot += '<div class="cat-actbar">' +
+        foot = '<div class="cat-actbar">' +
           '<button class="btn sm primary" data-cat-addsel="' + cur.id + '">' + NX.icon('plus') + NX.esc(NX.t('cat.addSub')) + '</button>' +
           '<button class="btn xs" data-cat-ren="' + cur.id + '">' + NX.icon('edit') + NX.esc(NX.t('a.edit')) + '</button>' +
           (locked
@@ -17207,18 +17224,8 @@ NX.cats = (function () {
             : '<button class="btn xs danger" data-cat-del="' + cur.id + '">' + NX.icon('trash') + NX.esc(NX.t('a.delete')) + '</button>') +
           '</div>';
       } else {
-        foot += '<div class="cat-actbar"><button class="btn sm primary" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button></div>';
+        foot = '<div class="cat-actbar"><button class="btn sm primary" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button></div>';
       }
-      foot += '<div class="cat-foot">' +
-        '<button class="btn xs" data-cat-auto="1">' + NX.icon('layers') + NX.esc(NX.t('cat.auto')) + '</button>' +
-        '<button class="btn xs" data-cat-fw="1" title="' + NX.esc(NX.t('fw.hint')) + '">' + NX.icon('search') + NX.esc(NX.t('fw.btn')) + '</button>' +
-        '<button class="btn xs" data-cat-repair="1" title="' + NX.esc(NX.t('cat.repairHint')) + '">' + NX.icon('settings') + NX.esc(NX.t('cat.repair')) + '</button>' +
-        (removedCount() ? '<button class="btn xs" data-cat-restore="1" title="' + NX.esc(NX.t('cat.restoreHint')) + '">' + NX.icon('backup') + NX.esc(NX.t('cat.restore', { n: removedCount() })) + '</button>' : '') +
-        '<button class="btn xs danger" data-cat-rebuild="1" title="' + NX.esc(NX.t('cat.rebuildHint')) + '">' + NX.icon('trash') + NX.esc(NX.t('cat.rebuild')) + '</button>' +
-        '</div>' +
-        (NX.ref.prodCat && NX.ref.prodCat !== '__none__'
-          ? '<div class="cat-foot"><button class="btn xs" data-cat-assign="1">' + NX.icon('check') + NX.esc(NX.t('cat.assignShown')) + '</button></div>' : '') +
-        '<div class="cat-foot mini text-muted">' + NX.icon('check') + ' ' + NX.esc(NX.t('cat.guardNote')) + '</div>';
     }
 
     box.innerHTML = head + body + foot;
@@ -17230,30 +17237,47 @@ NX.cats = (function () {
       const nx = box.querySelector('#catQ');
       if (nx) { nx.focus(); nx.setSelectionRange(nx.value.length, nx.value.length); }
     });
+    if (qi && qOpen) setTimeout(() => { try { qi.focus(); } catch (e) { } }, 30);
+
+    /* فتح قسم: ينتقل إلى شاشته ويُفلتر جدول المنتجات على القسم */
+    const openNode = id => {
+      const node = byId(id);
+      if (!node) return;
+      NX.ref.catDrillId = node.id;
+      NX.ref.prodCat = node.id;
+      NX.ref.prodCatName = node.nameAr;
+      NX.ref.catBrand = '';
+      NX.ref.catBrandOpen = false;
+      NX.ref.catQ = '';
+      NX.ref.catSearchOpen = false;
+      NX.render();
+    };
 
     box.onclick = async e => {
-      /* بحث: نتيجة → فتحها */
+      const srch = e.target.closest('[data-cat-search]');
+      if (srch) {
+        NX.ref.catSearchOpen = !qOpen;
+        if (!NX.ref.catSearchOpen) NX.ref.catQ = '';
+        renderTree(box);
+        return;
+      }
       const crumb = e.target.closest('[data-drill]');
       if (crumb && crumb.hasAttribute('data-drill')) {
         const id = crumb.getAttribute('data-drill');
-        NX.ref.catQ = '';
-        if (!id) { renderTree(box); return; }
-        const node = byId(id);
-        if (!node) return;
-        NX.ref.catDrillId = node.id;
-        NX.ref.prodCat = node.id;
-        NX.ref.prodCatName = node.nameAr;
-        NX.ref.catBrand = '';
-        NX.render();
+        if (!id) return;
+        openNode(id);
         return;
       }
       const back = e.target.closest('[data-drill-back]');
       if (back) {
+        if (q) { NX.ref.catQ = ''; NX.ref.catSearchOpen = false; renderTree(box); return; }
         if (!cur) return;
-        NX.ref.catDrillId = cur.parentId || '';
-        NX.ref.prodCat = cur.parentId || '';
-        NX.ref.prodCatName = cur.parentId && byId(cur.parentId) ? byId(cur.parentId).nameAr : '';
+        const pid = cur.parentId || '';
+        NX.ref.catDrillId = pid;
+        NX.ref.prodCat = pid;
+        NX.ref.prodCatName = pid && byId(pid) ? byId(pid).nameAr : '';
         NX.ref.catBrand = '';
+        NX.ref.catBrandOpen = false;
         NX.render();
         return;
       }
@@ -17271,11 +17295,12 @@ NX.cats = (function () {
         NX.render(); return;
       }
       const bt = e.target.closest('[data-brand-toggle]');
-      if (bt) { NX.ref.catBrandOpen = !NX.ref.catBrandOpen; renderTree(box); return; }
+      if (bt) { NX.ref.catBrandOpen = !(NX.ref.catBrandOpen || !!NX.ref.catBrand); renderTree(box); return; }
       const chip = e.target.closest('[data-brand]');
       if (chip) {
-        const b = chip.getAttribute('data-brand');
+        const b = String(chip.getAttribute('data-brand') || '').trim();
         NX.ref.catBrand = (NX.ref.catBrand === b) ? '' : b;
+        if (cur) { NX.ref.prodCat = cur.id; NX.ref.prodCatName = cur.nameAr; }
         NX.render(); return;
       }
       if (e.target.closest('[data-cat-new]')) { if (!manage) return; return catForm('', null); }
@@ -17307,53 +17332,49 @@ NX.cats = (function () {
         }
         return;
       }
-      const asg = e.target.closest('[data-cat-assign]');
-      if (asg) {
-        if (!manage) return;
-        const ids = NX.ref.prodCatIds || [];
-        if (!ids.length) return NX.toast(NX.t('cat.noRows'), 'warn');
-        const ok = await NX.confirm({ message: NX.t('cat.assignQ', { n: ids.length }), body: pathText(NX.ref.prodCat) });
-        if (ok) { assign(ids, NX.ref.prodCat); NX.toast(NX.t('cat.assigned', { n: ids.length }), 'ok'); NX.render(); }
-        return;
-      }
-      const rb = e.target.closest('[data-cat-rebuild]');
-      if (rb) {
-        if (!manage) return;
-        const ok = await NX.confirm({ message: NX.t('cat.rebuildQ'), body: NX.t('cat.rebuildHint') });
-        if (!ok) return;
-        rebuildFour(true);
-        NX.ref.catDrillId = ''; NX.ref.prodCat = '';
-        NX.toast(NX.t('cat.rebuilt'), 'ok');
-        NX.render();
-        return;
-      }
-      const rst = e.target.closest('[data-cat-restore]');
-      if (rst) {
-        if (!manage) return;
-        const ok = await NX.confirm({ message: NX.t('cat.restoreQ') });
-        if (ok) { const n2 = restoreDefaults(); NX.toast(NX.t('cat.restored', { n: n2 }), 'ok'); NX.render(); }
-        return;
-      }
-      const rep = e.target.closest('[data-cat-repair]');
-      if (rep) {
-        if (!manage) return;
-        const ok = await NX.confirm({ message: NX.t('cat.repairQ'), body: NX.t('cat.repairHint') });
-        if (!ok) return;
-        const r = repairTree();
-        NX.toast(NX.t('cat.repaired', { m: r.merged, c: r.movedChildren, p: r.movedProducts }), 'ok');
-        NX.render();
-        return;
-      }
-      const fwb = e.target.closest('[data-cat-fw]');
-      if (fwb) { if (!manage) return; return firstWordModal(); }
-      const auto = e.target.closest('[data-cat-auto]');
-      if (auto) {
-        if (!manage) return;
-        const ok = await NX.confirm({ message: NX.t('cat.autoQ') });
-        if (ok) { const n = classifyAll(true); NX.toast(NX.t('cat.autoDone', { n: n }), 'ok'); NX.render(); }
-        return;
-      }
     };
+  }
+
+  /* ---------- أدوات صيانة التصنيفات: انتقلت من شاشة التصنيفات إلى لوحة الأوامر (Ctrl+K) ---------- */
+  async function uiAuto() {
+    if (!NX.requireManage('products')) return;
+    const ok = await NX.confirm({ message: NX.t('cat.autoQ') });
+    if (!ok) return;
+    const n = classifyAll(true);
+    NX.toast(NX.t('cat.autoDone', { n: n }), 'ok');
+    NX.render();
+  }
+  async function uiRepair() {
+    if (!NX.requireManage('products')) return;
+    const ok = await NX.confirm({ message: NX.t('cat.repairQ'), body: NX.t('cat.repairHint') });
+    if (!ok) return;
+    const r = repairTree();
+    NX.toast(NX.t('cat.repaired', { m: r.merged, c: r.movedChildren, p: r.movedProducts }), 'ok');
+    NX.render();
+  }
+  async function uiRebuild() {
+    if (!NX.requireManage('products')) return;
+    const ok = await NX.confirm({ message: NX.t('cat.rebuildQ'), body: NX.t('cat.rebuildHint') });
+    if (!ok) return;
+    rebuildFour(true);
+    NX.ref.catDrillId = ''; NX.ref.prodCat = '';
+    NX.toast(NX.t('cat.rebuilt'), 'ok');
+    NX.render();
+  }
+  async function uiRestore() {
+    if (!NX.requireManage('products')) return;
+    const ok = await NX.confirm({ message: NX.t('cat.restoreQ') });
+    if (!ok) return;
+    const n = restoreDefaults();
+    NX.toast(NX.t('cat.restored', { n: n }), 'ok');
+    NX.render();
+  }
+  async function uiAssignShown() {
+    if (!NX.requireManage('products')) return;
+    const ids = NX.ref.prodCatIds || [];
+    if (!ids.length) return NX.toast(NX.t('cat.noRows'), 'warn');
+    const ok = await NX.confirm({ message: NX.t('cat.assignQ', { n: ids.length }), body: pathText(NX.ref.prodCat) });
+    if (ok) { assign(ids, NX.ref.prodCat); NX.toast(NX.t('cat.assigned', { n: ids.length }), 'ok'); NX.render(); }
   }
 
   /* ---------- تقرير التصنيف بأول كلمة ---------- */
@@ -17598,6 +17619,12 @@ NX.cats = (function () {
             o[r.rec.id] = true;
             NX.ref.prodCat = r.rec.id;
             NX.ref.prodCatName = r.rec.nameAr;
+            /* ندخل القسم الجديد فوراً (نمط اكسترا) */
+            NX.ref.catDrillId = r.rec.id;
+            NX.ref.catQ = '';
+            NX.ref.catSearchOpen = false;
+            NX.ref.catBrand = '';
+            NX.ref.catBrandOpen = false;
             NX.toast(NX.t('cat.addedInside', { name: r.rec.nameAr }), 'ok');
           } else {
             NX.toast(NX.t('msg.saved'), 'ok');
@@ -17888,7 +17915,7 @@ NX.cats = (function () {
     all, byId, children, path, pathIds, pathText, descendants, levelOf,
     ensureSeed, addChild, rename, remove, move, init,
     catOf, labelOf, counts, unassigned, classifyOne, classifyAll, assign, options, findPath, findPathFrom,
-    renderTree, catForm, openSet, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, repairTree, normName, firstWordPass, firstWordOf, fwResolve, fwReport, fwApply, firstWordModal, fwMap, FW, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
+    renderTree, catForm, openSet, uiAuto, uiRepair, uiRebuild, uiRestore, uiAssignShown, restoreDefaults, removedCount, isDefaultPath, applyRemovals, migrateSplit, renameLegacySplit, repairTree, normName, firstWordPass, firstWordOf, fwResolve, fwReport, fwApply, firstWordModal, fwMap, FW, normalize, parse, extractModel, extractSpecs, NOUNS, COLORS, BRANDS, analysisModal
   };
 })();
 
