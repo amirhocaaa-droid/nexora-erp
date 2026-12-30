@@ -571,6 +571,12 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
 .cat-row.core .cat-lock{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:rgba(16,185,129,.12);color:var(--pos,#10b981);opacity:.85}
 .cat-row.core .cat-lock svg{width:12px;height:12px}
 
+/* شريط القسم المحدد في شجرة التصنيفات */
+.cat-selbar{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.cat-selbar-nm{font-weight:700;font-size:12px;line-height:1.5;word-break:break-word}
+.cat-selbar-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cat-selbar .btn{margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -1147,7 +1153,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.22 — الأقسام الأربعة مثبّتة بلا زر حذف', 'Version 5.22 — four fixed sections without delete'],
+    'app.ver': ['الإصدار 5.23 — بناء الفروع المتسلسلة بسهولة', 'Version 5.23 — easy nested branches'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -1873,6 +1879,11 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'cat.none': ['بدون تصنيف', 'Uncategorized'],
     'cat.unassigned': ['بدون تصنيف', 'Uncategorized'],
     'cat.search': ['ابحث في التصنيفات…', 'Search categories…'],
+    'cat.selected': ['القسم المحدد', 'Selected category'],
+    'cat.levelOf': ['المستوى {n} من {max}', 'Level {n} of {max}'],
+    'cat.childCount': ['{n} فرع تحته', '{n} sub-branches'],
+    'cat.addInside': ['إضافة فرع داخل «{name}»', 'Add branch inside "{name}"'],
+    'cat.addedInside': ['أُضيف «{name}» — أضف فروعاً تحته من الزر', 'Added "{name}" — add branches under it'],
     'cat.newRoot': ['قسم جديد', 'New section'],
     'cat.addSub': ['إضافة نوع فرعي', 'Add subcategory'],
     'cat.maxLevel': ['وصلنا الحد الأقصى {n} مستويات', 'Reached the maximum {n} levels'],
@@ -3348,7 +3359,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.22';
+NX.APP_VERSION = '5.23';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -17030,11 +17041,24 @@ NX.cats = (function () {
     const roots = children('').filter(c => !q || subtreeMatches(c, q));
     const manage = NX.canManage('products');
 
+    const selId0 = (NX.ref.prodCat && NX.ref.prodCat !== '__all__' && NX.ref.prodCat !== '__none__') ? NX.ref.prodCat : '';
+    const selNode = selId0 ? byId(selId0) : null;
+    const selBar = selNode ? '<div class="cat-selbar" data-selbar="' + selNode.id + '">' +
+      '<div class="mini text-muted">' + NX.esc(NX.t('cat.selected')) + '</div>' +
+      '<div class="cat-selbar-nm" title="' + NX.esc(pathText(selNode.id)) + '">' + NX.esc(pathText(selNode.id)) + '</div>' +
+      '<div class="cat-selbar-meta"><span class="chip">' + NX.esc(NX.t('cat.levelOf', { n: levelOf(selNode), max: L })) + '</span>' +
+      '<span class="mini text-muted">' + NX.esc(NX.t('cat.childCount', { n: children(selNode.id).length })) + '</span></div>' +
+      (manage ? (levelOf(selNode) < L
+        ? '<button class="btn xs primary" data-cat-addsel="1">' + NX.icon('plus') + NX.esc(NX.t('cat.addInside', { name: (NX.lang === 'ar' ? selNode.nameAr : (selNode.nameEn || selNode.nameAr)) })) + '</button>'
+        : '<div class="mini text-muted">' + NX.esc(NX.t('cat.maxLevel', { n: L })) + '</div>') : '') +
+      '</div>' : '';
+
     box.innerHTML = '<div class="cat-top">' +
       '<div class="flex jcb aic"><b class="mini">' + NX.esc(NX.t('cat.title')) + '</b>' +
       (manage ? '<button class="btn xs" data-cat-new="1">' + NX.icon('plus') + NX.esc(NX.t('cat.newRoot')) + '</button>' : '') +
       '</div>' +
       '<input class="inp sm mt8" id="catQ" placeholder="' + NX.esc(NX.t('cat.search')) + '" value="' + NX.esc(NX.ref.catQ || '') + '">' +
+      selBar +
       '</div>' +
       '<div class="cat-body">' +
       '<div class="cat-row ' + (!NX.ref.prodCat ? 'on' : '') + '" data-cat="__all__"><span class="cat-tw ghost"></span>' +
@@ -17071,6 +17095,13 @@ NX.cats = (function () {
         renderTree(box); return;
       }
       if (e.target.closest('[data-cat-new]')) { if (!manage) return; return catForm('', null); }
+      const addSel = e.target.closest('[data-cat-addsel]');
+      if (addSel) {
+        if (!manage) return;
+        const sel = NX.ref.prodCat;
+        if (!sel || sel === '__all__' || sel === '__none__') return;
+        return catForm(sel, null);
+      }
       const add = e.target.closest('[data-cat-add]');
       if (add) { if (!manage) return; return catForm(add.getAttribute('data-cat-add'), null); }
       const ren = e.target.closest('[data-cat-ren]');
@@ -17301,10 +17332,23 @@ NX.cats = (function () {
       ],
       values: editing ? c : { nameAr: '', nameEn: '' },
       onSubmit(vals) {
-        if (editing) rename(c.id, vals.nameAr, vals.nameEn);
-        else addChild(parentId || '', vals.nameAr, vals.nameEn);
-        NX.toast(NX.t('msg.saved'), 'ok');
-        if (parentId) { const o = openSet(); o[parentId] = true; }
+        if (editing) {
+          rename(c.id, vals.nameAr, vals.nameEn);
+          NX.toast(NX.t('msg.saved'), 'ok');
+        } else {
+          const r = addChild(parentId || '', vals.nameAr, vals.nameEn);
+          if (r && r.ok && r.rec) {
+            /* التركيز على الفرع الجديد حتى تضيف تحته مباشرة */
+            const o = openSet();
+            if (parentId) o[parentId] = true;
+            o[r.rec.id] = true;
+            NX.ref.prodCat = r.rec.id;
+            NX.toast(NX.t('cat.addedInside', { name: r.rec.nameAr }), 'ok');
+          } else {
+            NX.toast(NX.t('msg.saved'), 'ok');
+          }
+        }
+        if (parentId) { const o2 = openSet(); o2[parentId] = true; }
         NX.render();
       }
     });
