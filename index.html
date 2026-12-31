@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.32 — إصلاح اختفاء التصنيف المُعاد إنشاؤه بنفس مسار محذوف', 'Version 5.32 — fixed: re-created categories no longer vanish'],
+    'app.ver': ['الإصدار 5.33 — قالب الإدخال: عمود «مسار المنتجات» + ورقة «المسارات» تتحدث مع كل تصنيف', 'Version 5.33 — import template: “product path” column + auto-updated paths sheet'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.32';
+NX.APP_VERSION = '5.33';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -12947,6 +12947,7 @@ NX.prodImport = (function () {
   const COLUMNS = [
     { key: 'group',    label: 'القسم (قسم المورد)', w: 20, list: true },
     { key: 'category', label: 'فئة المنتج', w: 16, list: true },
+    { key: 'catPath',  label: 'مسار المنتجات', w: 44, list: true },
     { key: 'supplier', label: 'اسم المورد', w: 24, list: true },
     { key: 'name',     label: 'اسم المنتج', w: 34 },
     { key: 'sku',      label: 'SKU', w: 16 },
@@ -12974,6 +12975,42 @@ NX.prodImport = (function () {
     if (NX.catalog) return NX.catalog.categories(false);
     return NX.uniq((NX.CATEGORIES || []).concat(NX.state.products.map(p => String(p.category || '').trim()).filter(Boolean)));
   }
+  /* ---------- مسارات التصنيفات: تُقرأ من الشجرة الحالية وقت بناء القالب ---------- */
+  const PATH_SEP = ' / ';
+  function pathTree() {
+    const out = [];
+    if (!NX.cats) return out;
+    const walk = (pid, prefix) => {
+      NX.cats.children(pid).forEach(c => {
+        const names = prefix.concat([c.nameAr]);
+        const kids = NX.cats.children(c.id);
+        out.push({ id: c.id, name: c.nameAr, names: names, text: names.join(PATH_SEP), leaf: kids.length === 0 });
+        if (kids.length) walk(c.id, names);
+      });
+    };
+    walk('', []);
+    return out;
+  }
+  function pathLists() {
+    const nodes = pathTree();
+    return { all: nodes.map(x => x.text), leaf: nodes.filter(x => x.leaf).map(x => x.text), nodes: nodes };
+  }
+  /* تحويل نص المسار إلى تصنيف فعلي (يقبل / و › و > و |) */
+  function resolvePath(textRaw) {
+    const parts = String(textRaw || '').split(/\s*[\/›>|]\s*/).map(x => x.trim()).filter(Boolean);
+    if (!parts.length) return { id: '', name: '', err: '' };
+    if (!NX.cats) return { id: '', name: '', err: parts.join(PATH_SEP) };
+    let pid = '';
+    for (let i = 0; i < parts.length; i++) {
+      const kids = NX.cats.children(pid);
+      const hit = kids.find(c => norm(c.nameAr) === norm(parts[i])) || kids.find(c => norm(c.nameEn || '') === norm(parts[i]));
+      if (!hit) return { id: '', name: '', err: parts.slice(0, i + 1).join(PATH_SEP) };
+      pid = hit.id;
+    }
+    const node = NX.cats.byId(pid);
+    return { id: pid, name: node ? node.nameAr : '', err: '' };
+  }
+
   function brandNames() {
     if (NX.catalog) return NX.catalog.brands(false);
     return NX.uniq(NX.state.products.map(p => String(p.brand || '').trim()).filter(Boolean)).sort();
@@ -12984,6 +13021,7 @@ NX.prodImport = (function () {
     ensureCoreSections();
     const g = groups(), sup = supplierNames(), br = brandNames(), cat = categoryNames();
     const cols = activeCols();
+    const PL = pathLists();
 
     /* صف مثال (يُتجاهل تلقائياً) + صفوف فارغة قابلة للكتابة داخل ورقة محمية */
     const LOCKED_HDR = 1;        /* نمط الغلاف */
@@ -12991,8 +13029,11 @@ NX.prodImport = (function () {
     const UNLOCKED_NUM = 6;      /* خلية رقمية غير مقفلة */
     const DATA_ROWS = 1000;      /* صفوف مُجهّزة + ما بعدها بلا حد (نمط العمود غير مقفل) */
     const rowsData = [cols.map(c => ({ v: c.label, s: LOCKED_HDR }))];
+    const samplePath = PL.leaf[0] || PL.all[0] || '';
     const sampleVals = {
-      group: g[0] || 'سيل أوت', category: cat[0] || 'قطع صغيرة', supplier: sup[0] || '',
+      group: g[0] || 'سيل أوت',
+      category: samplePath ? String(samplePath).split(PATH_SEP).pop() : (cat[0] || 'قطع صغيرة'),
+      catPath: samplePath, supplier: sup[0] || '',
       name: 'مثال: تلفزيون 55 بوصة 4K', sku: 'مثال-SKU-1001', model: 'مثال-MODEL-55',
       barcode: 'مثال-1234567890123', brand: 'Samsung', cost: 1455, shelf: 1899, sell: 1799, qty: 10
     };
@@ -13015,6 +13056,20 @@ NX.prodImport = (function () {
     const maxLen = Math.max.apply(null, LISTS.map(l => l.items.length).concat([1]));
     for (let i = 0; i < maxLen; i++) hidden.push(LISTS.map(l => l.items[i] || ''));
 
+    /* ورقة «المسارات»: كل المسارات + المسارات النهائية (للنقل السريع/البحث) */
+    const pathRowsData = [[
+      { v: 'كل المسارات (' + PL.all.length + ')', s: LOCKED_HDR },
+      { v: 'المسارات النهائية (' + PL.leaf.length + ')', s: LOCKED_HDR }
+    ]];
+    const maxP = Math.max(PL.all.length, PL.leaf.length, 1);
+    for (let i = 0; i < maxP; i++) {
+      pathRowsData.push([
+        { v: PL.all[i] || '', s: UNLOCKED },
+        { v: PL.leaf[i] || '', s: UNLOCKED }
+      ]);
+    }
+    const pathRangeAll = "'المسارات'!$A$2:$A$" + Math.max(2, PL.all.length + 1);
+
     const validations = LISTS.filter(l => colIdx(l.key) >= 0)
       .sort((a, b) => colIdx(a.key) - colIdx(b.key))
       .map(l => ({
@@ -13027,6 +13082,17 @@ NX.prodImport = (function () {
           : 'اضغط «نعم» للمتابعة، وسيُنشئ النظام هذه القيمة تلقائياً'
       }));
 
+    /* قائمة منسدلة للمسار: من ورقة «المسارات» — تقبل الكتابة اليدوية أيضاً (warning) */
+    if (colIdx('catPath') >= 0) {
+      validations.push({
+        sqref: L(colIdx('catPath')) + '2:' + L(colIdx('catPath')) + last,
+        range: pathRangeAll,
+        warn: true,
+        errorTitle: 'مسار غير موجود',
+        error: 'هذا المسار غير موجود في شجرة التصنيفات. راجع ورقة «المسارات» وانسخ المسار الصحيح.'
+      });
+    }
+
     const guide = [
       ['طريقة الإدخال — المنتجات وأوامر الشراء'],
       [''],
@@ -13037,7 +13103,11 @@ NX.prodImport = (function () {
       [''],
       ['قواعد الإدخال'],
       ['١', 'صف المثال يبدأ بكلمة «مثال» والنظام يتجاهله تلقائياً — اكتب فوقه أو احذفه.'],
-      ['٢', 'القوائم المنسدلة: القسم (قسم المورد) · فئة المنتج · اسم المورد · اسم البراند.'],
+      ['٢', 'القوائم المنسدلة: القسم (قسم المورد) · فئة المنتج · مسار المنتجات · اسم المورد · اسم البراند.'],
+      ['٢-أ', 'مسار المنتجات: أول عمود بعد فئة المنتج. المستويات مفصولة بـ / مثل: قطع كبيرة / مكيفات / سبليت / حار وبارد.'],
+      ['٢-ب', 'ورقة «المسارات» تحمل كل المسارات الحالية في عمودين (كل المستويات + المسارات النهائية) — انسخ منها أو ابحث فيها.'],
+      ['٢-ج', 'المسار يُحدّث تلقائياً عند كل تحميل للقالب: أضف تصنيفاتك في النظام ثم حمّل القالب من جديد.'],
+      ['٢-د', 'إن لم يوجد المسار أو تعارض مع «فئة المنتج» يظهر الصف بالأحمر في المعاينة ولا يُستورد — صحّح الملف وارفعه من جديد.'],
       ['٣', 'القسم وفئة المنتج: القيمة يجب أن تكون من القائمة — تُدار من الإعدادات في النظام.'],
       ['٤', 'اسم المورد والبراند: يمكنك كتابة اسم جديد وسيُنشأ تلقائياً عند الاستيراد.'],
       ['٥', 'العمود الإلزامي: الموديل. بقية الأعمدة اختيارية.'],
@@ -13055,6 +13125,7 @@ NX.prodImport = (function () {
         cols: cols.map(c => ({ w: c.w || 14, style: c.num ? UNLOCKED_NUM : UNLOCKED })),
         rows: rowsData, validations
       },
+      { name: 'المسارات', protect: 'nexora', freeze: 1, rows: pathRowsData, cols: [46, 46] },
       { name: 'القوائم', hidden: true, protect: 'nexora', rows: hidden, cols: [22, 20, 28, 20] },
       { name: 'تعليمات', protect: 'nexora', cols: [6, 90], rows: guide }
     ];
@@ -13114,6 +13185,7 @@ NX.prodImport = (function () {
     const alias = {
       group: ['القسم (قسم المورد)', 'القسم', 'قسم المورد', 'قسم الموردين', 'section', 'group'],
       category: ['فئة المنتج', 'الفئة', 'فئة', 'category', 'product category'],
+      catPath: ['مسار المنتجات', 'مسار المنتج', 'مسار التصنيف', 'المسار', 'catpath', 'category path', 'cat path', 'path'],
       supplier: ['اسم المورد', 'المورد', 'supplier'],
       name: ['اسم المنتج', 'المنتج', 'name', 'product name'],
       sku: ['sku', 'الsku'],
@@ -13149,7 +13221,9 @@ NX.prodImport = (function () {
       const sku = String(g('sku') || '').trim();
       const brand = String(g('brand') || '').trim();
       const name = String(g('name') || '').trim();
-      const raw = { group: String(g('group') || '').trim(), category: String(g('category') || '').trim(), supplier: String(g('supplier') || '').trim(), name, sku, model, barcode, brand, cost: num(g('cost')), shelf: num(g('shelf')), sell: num(g('sell')), qty: num(g('qty')) };
+      const catPathTxt = String(g('catPath') || '').trim();
+      const pr = catPathTxt ? resolvePath(catPathTxt) : { id: '', name: '', err: '' };
+      const raw = { group: String(g('group') || '').trim(), category: String(g('category') || '').trim(), catPath: catPathTxt, pathId: pr.id || '', pathName: pr.name || '', supplier: String(g('supplier') || '').trim(), name, sku, model, barcode, brand, cost: num(g('cost')), shelf: num(g('shelf')), sell: num(g('sell')), qty: num(g('qty')) };
       const rowNo = hIdx + 2 + i;
 
       /* كشف التكرار */
@@ -13179,8 +13253,17 @@ NX.prodImport = (function () {
 
       const isSample = /^مثال/.test(name) || /^مثال/.test(model) || /^مثال/.test(barcode) || /^مثال/.test(sku);
       let status = 'new', reason = 'منتج جديد — سيُنشأ سجل جديد';
+      let blocked = false;                 /* صف مرفوض: لا يُستورد حتى تصحّح الملف وترفعه من جديد */
       if (isSample) { status = 'sample'; reason = 'صف مثال من القالب — يُتجاهل تلقائياً'; }
-      else if (!model) { status = 'error'; reason = 'بدون رقم موديل — لا يمكن التحقق من هوية المنتج'; }
+      else if (!model) { status = 'error'; blocked = true; reason = 'بدون رقم موديل — لا يمكن التحقق من هوية المنتج'; }
+      else if (catPathTxt && pr.err) {
+        status = 'error'; blocked = true;
+        reason = 'مسار غير موجود: «' + pr.err + '» — راجع ورقة «المسارات» وصحّح الملف ثم ارفعه من جديد';
+      }
+      else if (catPathTxt && raw.category && norm(pr.name) !== norm(raw.category)) {
+        status = 'error'; blocked = true;
+        reason = 'تعارض: «فئة المنتج» (' + raw.category + ') لا تطابق آخر مستوى في المسار (' + pr.name + ') — صحّح الملف ثم ارفعه من جديد';
+      }
       else if (match && how === 'barcode') { status = 'exists'; reason = 'الباركود مطابق لمنتج موجود'; }
       else if (match && how === 'sku') { status = 'exists'; reason = 'SKU مطابق لمنتج موجود'; }
       else if (match && how === 'model') { status = 'exists'; reason = 'الموديل مطابق لمنتج موجود'; }
@@ -13194,8 +13277,8 @@ NX.prodImport = (function () {
       if (raw.group && !findGroup(raw.group)) notes.push(NX.t('pi.warnGroup', { g: raw.group }));
       if (notes.length && status !== 'error' && status !== 'sample') reason += ' — ' + notes.join(' · ');
 
-      const action = status === 'exists' ? 'update' : (status === 'similar' || status === 'error' || status === 'sample' ? 'skip' : 'create');
-      return { rowNo, raw, match, similar, status, reason, action, how };
+      const action = (blocked || status === 'sample') ? 'skip' : (status === 'exists' ? 'update' : (status === 'similar' || status === 'error' ? 'skip' : 'create'));
+      return { rowNo, raw, match, similar, status, reason, action, how, blocked };
     });
     return { header, map, items, sheetName: sheet.name, fileName: parsed.fileName || (file && file.name) || '' };
   }
@@ -13207,7 +13290,13 @@ NX.prodImport = (function () {
     const label = { new: NX.t('pi.sNew'), exists: NX.t('pi.sExists'), similar: NX.t('pi.sSimilar'), error: NX.t('pi.sError'), sample: NX.t('pi.sSample') };
     const badgeCls = { new: 'b-info', exists: 'b-warn', similar: 'b-neg', error: 'b-mute', sample: 'b-mute' };
 
+    const blockedRows = it.filter(x => x.blocked);
     const body = '<div class="alert a-info">' + NX.icon('info') + '<div>' + NX.t('pi.previewHint') + '</div></div>' +
+      (blockedRows.length
+        ? '<div class="alert a-warn mt10">' + NX.icon('warn') + '<div><b>' + NX.num(blockedRows.length, 0) + ' صف مرفوض</b> — لا يُستورد حتى تصحّحه: ' +
+          'الأسباب مبيّنة في عمود الحالة. صحّح الملف في Excel ثم ارفعه من جديد. (الصفوف: ' +
+          blockedRows.slice(0, 12).map(x => x.rowNo).join(', ') + (blockedRows.length > 12 ? ' …' : '') + ')</div></div>'
+        : '') +
       '<div class="grid g-kpi mt12">' +
       NX.kpi({ label: NX.t('pi.kRows'), value: NX.num(it.filter(x => x.status !== 'sample').length, 0), icon: 'layers' }) +
       NX.kpi({ label: NX.t('pi.sNew'), value: NX.num(count('new'), 0), icon: 'plus', k: 'k-info' }) +
@@ -13228,11 +13317,14 @@ NX.prodImport = (function () {
         '<td class="wrap"><b>' + NX.esc(x.raw.name || ('—')) + '</b><div class="mini mono">' + NX.esc(x.raw.model || '') + (x.raw.barcode ? ' · ' + NX.esc(x.raw.barcode) : '') + '</div>' +
         '<div class="mini">' + NX.esc(x.raw.group || '—') + (x.raw.category ? ' · ' + NX.esc(x.raw.category) : '') + ' · ' + NX.esc(x.raw.supplier || NX.t('pi.noSupplier')) + ' · ' +
         NX.money(x.raw.cost) + ' / ' + NX.money(x.raw.shelf) + ' / ' + NX.money(x.raw.sell) + '</div>' +
+        (x.raw.catPath ? '<div class="mini ' + (x.blocked && !x.raw.pathId ? 'text-neg' : 'text-muted') + '">' + NX.icon('tag') + ' ' + NX.esc(x.raw.catPath) + '</div>' : '') +
         '<div class="mini ' + (x.status === 'similar' || x.status === 'error' ? 'text-neg' : 'text-muted') + '">' + NX.esc(x.reason) + '</div></td>' +
         '<td>' + NX.badge(label[x.status], badgeCls[x.status]) + '</td>' +
-        '<td><select class="inp" data-act="' + i + '" style="min-width:130px">' +
-        ['update', 'create', 'skip'].map(a => '<option value="' + a + '"' + (x.action === a ? ' selected' : '') + '>' + NX.t('pi.a.' + a) + '</option>').join('') +
-        '</select></td></tr>').join('') +
+        '<td>' + (x.blocked
+          ? '<span class="badge b-mute" title="' + NX.esc(x.reason) + '">مرفوض — صحّح الملف</span>'
+          : '<select class="inp" data-act="' + i + '" style="min-width:130px">' +
+            ['update', 'create', 'skip'].map(a => '<option value="' + a + '"' + (x.action === a ? ' selected' : '') + '>' + NX.t('pi.a.' + a) + '</option>').join('') +
+            '</select>') + '</td></tr>').join('') +
       '</tbody></table></div>';
 
     const m = NX.modal({
@@ -13305,7 +13397,8 @@ NX.prodImport = (function () {
         if (r.model) upd.model = r.model;
         if (sup) upd.supplierId = sup.id;
         if (groupId) upd.supplierGroupId = groupId;
-        if (r.category) upd.category = r.category;
+        if (r.pathId) { upd.catId = r.pathId; upd.category = r.pathName || r.category || ''; }
+        else if (r.category) upd.category = r.category;
         if (r.cost > 0) {
           upd.lastCostExVat = r.cost;
           upd.costIncVat = NX.round(r.cost * (1 + vatRate / 100), 2);
@@ -13328,7 +13421,7 @@ NX.prodImport = (function () {
       const rec = NX.DB.add('products', {
         name: name, nameEn: '', brand: r.brand || '', model: r.model || '', barcode: r.barcode || '',
         sku: r.sku || ('SKU-' + Math.random().toString(36).slice(2, 8).toUpperCase()),
-        category: r.category || '', supplierGroupId: groupId, weight: 0,
+        category: r.pathId ? (r.pathName || r.category || '') : (r.category || ''), catId: r.pathId || '', supplierGroupId: groupId, weight: 0,
         lastCostExVat: r.cost || 0, vatRate: vatRate,
         costIncVat: NX.round((r.cost || 0) * (1 + vatRate / 100), 2),
         shelfPrice: r.shelf || 0, sellPrice: r.sell || 0,
