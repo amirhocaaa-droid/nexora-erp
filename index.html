@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.33 — قالب الإدخال: عمود «مسار المنتجات» + ورقة «المسارات» تتحدث مع كل تصنيف', 'Version 5.33 — import template: “product path” column + auto-updated paths sheet'],
+    'app.ver': ['الإصدار 5.34 — صفحة قوالب Excel: إزالة صندوق الملفات المحفوظة/السجل', 'Version 5.34 — Excel templates page: saved-files/history box removed'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.33';
+NX.APP_VERSION = '5.34';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -8719,67 +8719,13 @@ NX.page('templates', {
     NX.ref.tpl = NX.ref.tpl || { tab: 'list', platform: '' };
     if (params && params.platform) NX.ref.tpl.platform = params.platform;
 
-    const rows = st.templates.filter(t => !NX.ref.tpl.platform || t.platformId === NX.ref.tpl.platform).map(t => {
-      const pf = st.platforms.find(p => p.id === t.platformId);
-      return { id: t.id, name: t.name, platform: pf ? pf.name : '—', platformId: t.platformId, type: t.type || '', fileName: t.fileName,
-        sheets: (t.sheetsInfo || []).length, columns: (t.columns || []).length, mapped: Object.keys(t.mapping || {}).length,
-        createdAt: t.createdAt, kind: t.kind, raw: t };
-    }).sort((a, b) => (a.createdAt || '') < (b.createdAt || '') ? 1 : -1);
-
-    const runs = st.templateRuns.map(r => {
-      const t = st.templates.find(x => x.id === r.templateId);
-      const pf = st.platforms.find(p => p.id === r.platformId);
-      return { id: r.id, ts: r.ts, template: t ? t.name : '—', platform: pf ? pf.name : '—', products: r.products, written: r.written, unmatched: r.unmatched, file: r.fileName, mode: r.mode };
-    });
-
     view.innerHTML = NX.header(NX.t('tpl.title'), NX.t('tpl.sub'),
       (NX.canManage('templates') ? '<button class="btn primary" id="btnUploadTpl">' + NX.icon('upload') + NX.t('tpl.upload') + '</button>' : '')) +
       '<div class="alert a-info mb16">' + NX.icon('shield') + '<div><b>' + NX.t('tpl.structureOk') + '</b>' +
       '<div class="mini">' + (NX.lang === 'ar'
         ? 'يتم تعديل قيم الخانات المحددة فقط داخل ملف Excel الأصلي وإعادة تجميعه، وتبقى بقية أجزاء الملف كما هي حرفياً.'
         : 'Only the targeted cell values inside the original workbook are modified; every other part of the file stays byte-identical.') + '</div></div></div>' +
-      '<div class="card"><div class="tabs"><button data-tab="list" class="' + (NX.ref.tpl.tab === 'list' ? 'active' : '') + '">' + NX.t('tpl.files') + ' (' + rows.length + ')</button>' +
-      '<button data-tab="runs" class="' + (NX.ref.tpl.tab === 'runs' ? 'active' : '') + '">' + NX.t('tpl.history') + ' (' + runs.length + ')</button></div>' +
-      '<div id="tplBody" class="p-0"></div></div>';
-
-    const body = view.querySelector('#tplBody');
-    if (NX.ref.tpl.tab === 'list') {
-      if (!rows.length) {
-        body.innerHTML = '<div class="card-b">' + NX.empty(NX.t('tpl.noTemplates'), 'excel') + '</div>';
-      } else {
-        body.appendChild(NX.table({
-          columns: [
-            { key: 'name', label: NX.t('tpl.name'), render: r => '<b>' + NX.esc(r.name) + '</b><div class="mini mono">' + NX.esc(r.fileName || '') + '</div>' },
-            { key: 'platform', label: NX.t('w.platform') },
-            { key: 'type', label: NX.t('tpl.type') },
-            { key: 'sheets', label: NX.t('tpl.sheet'), num: true, dec: 0 },
-            { key: 'columns', label: NX.t('tpl.columns'), num: true, dec: 0 },
-            { key: 'mapped', label: NX.t('tpl.mapping'), render: r => '<span class="badge ' + (r.mapped >= 3 ? 'b-pos' : 'b-warn') + '">' + r.mapped + '</span>' },
-            { key: 'createdAt', label: NX.t('w.createdAt'), render: r => NX.date(r.createdAt) }
-          ],
-          rows, searchKeys: ['name', 'platform', 'type', 'fileName'],
-          filters: [{ key: 'platformId', label: NX.t('w.platform'), options: NX.opt.platforms() }],
-          actions: r => '<button class="btn xs primary" data-tpl-open="' + r.id + '" title="' + NX.t('tpl.generate') + '">' + NX.icon('excel') + '</button>' +
-            '<button class="btn xs" data-tpl-dl="' + r.id + '" title="' + NX.t('a.download') + '">' + NX.icon('download') + '</button>' +
-            (NX.canManage('templates') ? '<button class="btn xs danger" data-tpl-del="' + r.id + '" title="' + NX.t('tpl.remove') + '">' + NX.icon('trash') + '</button>' : '')
-        }));
-      }
-    } else {
-      body.appendChild(NX.table({
-        columns: [
-          { key: 'ts', label: NX.t('aud.when'), render: r => NX.date(r.ts) + ' <span class="mini">' + String(r.ts || '').slice(11, 16) + '</span>', sortVal: r => r.ts },
-          { key: 'template', label: NX.t('tpl.name') },
-          { key: 'platform', label: NX.t('w.platform') },
-          { key: 'mode', label: NX.t('tpl.fillMode') },
-          { key: 'products', label: NX.t('w.products'), num: true, dec: 0 },
-          { key: 'written', label: NX.t('tpl.rowsWritten'), num: true, dec: 0 },
-          { key: 'unmatched', label: NX.t('tpl.unmatched'), render: r => '<span class="badge ' + (r.unmatched ? 'b-warn' : 'b-pos') + '">' + NX.num(r.unmatched, 0) + '</span>' },
-          { key: 'file', label: NX.t('tpl.generatedFile'), render: r => '<span class="mono mini">' + NX.esc(r.file || '') + '</span>' }
-        ],
-        rows: runs.sort((a, b) => (a.ts || '') < (b.ts || '') ? 1 : -1), exportName: 'template-runs', sheetName: 'Runs',
-        searchKeys: ['template', 'platform', 'file', 'mode']
-      }));
-    }
+      '';
 
     view.addEventListener('click', async e => {
       const t = e.target.closest('[data-tab]');
@@ -8927,6 +8873,8 @@ NX.page('templates', {
     }
 
     /* ---------- workspace: map, select, generate ---------- */
+    NX.tplOpen = workspace;      /* يُستدعى بعد الرفع أو برمجياً */
+
     async function workspace(tplId) {
       const tpl = st.templates.find(x => x.id === tplId);
       if (!tpl) return;
