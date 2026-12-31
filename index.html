@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.35 — إزالة تبويب «قوالب Excel» من القائمة الجانبية', 'Version 5.35 — “Excel templates” tab removed from the sidebar'],
+    'app.ver': ['الإصدار 5.36 — إزالة شريط البحث والفلاتر وزر تصدير Excel من كل الجداول', 'Version 5.36 — table search/filters/export bar removed everywhere'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.35';
+NX.APP_VERSION = '5.36';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5911,22 +5911,12 @@ NX.table = function (cfg) {
   const cols = cfg.columns.slice();
   if (hasActions && !cols.some(c => c.key === '__a')) cols.push({ key: '__a', label: NX.t('w.actions'), nosort: true, align: 'end', width: '1%' });
 
-  const filterHtml = (cfg.filters || []).map(f =>
-    '<select class="pill-select" data-filter="' + f.key + '">' +
-    '<option value="">' + NX.esc(f.label) + '</option>' +
-    f.options.map(o => '<option value="' + NX.esc(o.value) + '">' + NX.esc(o.label) + '</option>').join('') +
-    '</select>').join('');
+  /* شريط الجدول (بحث/فلاتر/تصدير Excel) أُزيل بناءً على طلب المالك:
+     يبقى فقط أي زر خاص تمرّره الصفحة نفسها عبر cfg.toolbar */
+  const filterHtml = '';
 
   wrap.innerHTML =
-    ((cfg.searchable === false && !filterHtml && !cfg.toolbar) ? '' :
-      '<div class="toolbar">' +
-      (cfg.searchable === false ? '' :
-        '<div class="search">' + NX.icon('search') + '<input type="search" placeholder="' + NX.esc(cfg.searchPlaceholder || NX.t('a.search')) + '" data-q="1"></div>') +
-      filterHtml +
-      (cfg.toolbar || '') +
-      '<div class="spacer"></div>' +
-      (cfg.exportName && NX.canExport() ? '<button class="btn sm" data-export="1">' + NX.icon('download') + NX.t('a.exportExcel') + '</button>' : '') +
-      '</div>') +
+    ((cfg.toolbar) ? '<div class="toolbar">' + cfg.toolbar + '</div>' : '') +
     '<div class="tw"><table class="dt"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>' +
     '<div class="pager"></div>';
 
@@ -6045,6 +6035,7 @@ NX.table = function (cfg) {
     if (f) { st.filters[f.getAttribute('data-filter')] = f.value; st.page = 1; render(); }
   });
   wrap.refresh = function (rows) { if (rows) cfg.rows = rows; render(); };
+  wrap._render = render;          /* إعادة رسم الجدول (بعد تعديل st.q/st.filters برمجياً) */
   render();
   return wrap;
 };
