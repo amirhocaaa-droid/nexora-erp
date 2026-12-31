@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.36 — إزالة شريط البحث والفلاتر وزر تصدير Excel من كل الجداول', 'Version 5.36 — table search/filters/export bar removed everywhere'],
+    'app.ver': ['الإصدار 5.37 — إزالة الوصف الصغير تحت عنوان كل صفحة', 'Version 5.37 — page subtitles removed everywhere'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.36';
+NX.APP_VERSION = '5.37';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -5881,7 +5881,8 @@ NX.openForm = function (cfg) {
 
 /* ---------- page header ---------- */
 NX.header = function (title, sub, actions) {
-  return '<div class="hdr"><div><h2>' + NX.esc(title) + '</h2>' + (sub ? '<p>' + NX.esc(sub) + '</p>' : '') + '</div>' +
+  /* الوصف الصغير تحت العنوان أُلغي بطلب المالك — يبقى العنوان الكبير فقط */
+  return '<div class="hdr"><div><h2>' + NX.esc(title) + '</h2></div>' +
     (actions ? '<div class="btn-row">' + actions + '</div>' : '') + '</div>';
 };
 NX.kpi = function (o) {
