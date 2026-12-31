@@ -647,8 +647,6 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
           <div>
             <h2 style="margin:0;font-size:18px" data-i18n="login.title">تسجيل الدخول</h2>
-            <p class="mini" style="margin:2px 0 0" data-i18n="login.sub">أدخل بيانات حسابك للمتابعة</p>
-            <span class="badge b-pos" style="margin-top:7px;display:inline-block" data-i18n="app.ver">الإصدار 2.5.1 — أوامر سريعة وتنبيهات</span>
           </div>
           <div class="btn-row" style="flex-wrap:nowrap;flex:0 0 auto">
             <button class="icon-btn" id="loginLang" title="AR / EN">AR</button>
@@ -674,10 +672,6 @@ select.nx-native{position:absolute!important;opacity:0!important;pointer-events:
         </div>
         <div class="mini" style="text-align:center;margin-top:8px;opacity:.85">
           <a href="#" id="loginJoin" data-i18n="login.joinDevice">ربط هذا الجهاز بمساحة الفريق</a>
-        </div>
-        <div class="alert a-info mt16" style="font-size:11.5px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-          <span data-i18n="login.note">البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.</span>
         </div>
       </div>
     </div>
@@ -1207,7 +1201,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.37 — إزالة الوصف الصغير تحت عنوان كل صفحة', 'Version 5.37 — page subtitles removed everywhere'],
+    'app.ver': ['الإصدار 5.38 — تبسيط بطاقة الدخول', 'Version 5.38 — simplified login card'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3424,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.37';
+NX.APP_VERSION = '5.38';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
