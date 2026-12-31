@@ -1207,7 +1207,7 @@ NX.I18N = NX.I18N || { ar: {}, en: {} };
     'chat.ev.sales': ['استيراد مبيعات', 'Sales import'],
     'chat.ev.priceImport': ['استيراد أسعار', 'Price import'],
     'chat.ev.import': ['استيراد بيانات', 'Data import'],
-    'app.ver': ['الإصدار 5.34 — صفحة قوالب Excel: إزالة صندوق الملفات المحفوظة/السجل', 'Version 5.34 — Excel templates page: saved-files/history box removed'],
+    'app.ver': ['الإصدار 5.35 — إزالة تبويب «قوالب Excel» من القائمة الجانبية', 'Version 5.35 — “Excel templates” tab removed from the sidebar'],
     'login.note': ['البيانات تُحفظ محلياً في متصفحك بشكل دائم، مع نسخ احتياطي JSON وإمكانية التصدير.', 'Data is persisted locally in your browser, with JSON backup and export.'],
     'login.hero': ['نظام مركزي واحد\nلمحاسبة وتشغيل تجارتك الرقمية', 'One central system\nfor multi-channel commerce'],
     'login.heroSub': ['من المورد وطلب الشراء… إلى التسعير الذكي وقوالب المنصات… إلى صافي الربح الحقيقي بعد كل العمولات والضرائب.', 'From suppliers and purchase orders to smart pricing, marketplace templates and true net profit after fees and VAT.'],
@@ -3430,7 +3430,7 @@ NX.XLSX = (function () {
 NX.DB_KEY = 'NXERP_DB_V1';
 /* أسماء بديلة (من إصدارات/نسخ سابقة) تُقرأ تلقائياً حتى لا تضيع البيانات */
 NX.DB_ALIASES = ['NXERP_DB', 'NEXORA_DB', 'nexora_db', 'nexoraDB', 'NXERP_DB_V2'];
-NX.APP_VERSION = '5.34';
+NX.APP_VERSION = '5.35';
 
 /* ---------- safe storage (works even when localStorage is blocked) ---------- */
 NX.Store = (function () {
@@ -6127,8 +6127,7 @@ NX.NAV = [
     group: 'nav.channels', items: [
       { route: 'pricing', icon: 'calc', label: 'nav.pricing' },
       { route: 'platforms', icon: 'store', label: 'nav.platforms' },
-      { route: 'marketing', icon: 'money', label: 'nav.marketing' },
-      { route: 'templates', icon: 'excel', label: 'nav.templates' }
+      { route: 'marketing', icon: 'money', label: 'nav.marketing' }
     ]
   },
   {
